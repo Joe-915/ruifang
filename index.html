@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>永聯物流開發 園區服務平台 · 瑞芳園區</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--blue:#007aff;--text:#111827;--sub:#6b7280;--border:#e5e7eb}
+[hidden]{display:none!important}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Microsoft JhengHei","PingFang TC",sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#334155;color:var(--text);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:20px 10px}
+.app{width:100%;max-width:1000px;min-height:85vh;background:var(--bg);border-radius:24px;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:hidden}
+.hdr{padding:20px 28px 16px;background:#fff;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hdr .brand{font-size:13px;font-weight:700;color:var(--blue);letter-spacing:1px}
+.hdr h1{font-size:22px;font-weight:800;margin-top:2px}
+.admin-link{font-size:13px;font-weight:700;color:#5856d6;background:#f3e8ff;border:1px solid rgba(88,86,214,.35);padding:8px 14px;border-radius:20px;text-decoration:none;white-space:nowrap}
+.wrap{padding:8px 28px 28px}
+.sec{margin:18px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--border)}
+.sec-t{font-size:16px;font-weight:800}.sec-s{font-size:12.5px;color:var(--sub);margin-top:4px}
+.ann{border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-top:12px;background:#fff}
+.ann.pin{border-color:#fbbf24;background:#fffbeb}
+.ann-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;color:#fff}
+.date{font-size:12px;color:var(--sub)}
+.ann-t{font-size:16.5px;font-weight:800;margin-top:8px;line-height:1.5}
+.ann-b{font-size:14px;line-height:1.75;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.ann-b a{color:var(--blue);word-break:break-all}
+.more{display:block;width:100%;margin-top:12px;padding:12px;border:1px dashed #cbd5e1;border-radius:14px;background:#fff;font-size:14px;font-weight:700;color:#334155;cursor:pointer}
+.banner{margin:16px 0 8px;padding:20px 24px;background:linear-gradient(135deg,#1e293b,#0f172a);border-radius:20px;color:#fff}
+.banner .t{font-size:20px;font-weight:800}.banner .d{font-size:14px;color:#cbd5e1;margin-top:4px;line-height:1.6}
+.guide{background:#fff7ed;border:1.5px solid #fdba74;border-left:6px solid #f97316;border-radius:14px;padding:14px 18px;margin-bottom:16px}
+.guide .t{font-size:16px;font-weight:800;color:#c2410c}.guide .d{font-size:13px;color:#7c2d12;margin-top:6px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.item{background:var(--card);border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.04);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:inherit;transition:transform .15s}
+.item:active{transform:scale(.98)}
+.item .ic{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.item .t{font-size:16px;font-weight:700}.item .d{font-size:12px;color:var(--sub);line-height:1.5;white-space:pre-line}
+.item.off{opacity:.55}.item .soon{font-size:11.5px;font-weight:800;color:#9ca3af}
+.help{margin-top:16px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.help .t{font-size:16px;font-weight:800}.help .d{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.7}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btn{display:inline-block;text-align:center;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap}
+.btn.call{background:#dc2626;color:#fff}.btn.line{background:#06c755;color:#fff}
+.foot{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 4px}
+@media (max-width:600px){body{padding:0}.app{border-radius:0;min-height:100vh}.hdr{padding:16px;flex-wrap:nowrap;align-items:flex-start}.hdr h1{font-size:19px}.admin-link{padding:6px 10px;font-size:12px}.wrap{padding:4px 14px 24px}.grid{gap:12px}.item{padding:18px 10px}.help{grid-template-columns:1fr}.btns{flex-direction:row}.btn{flex:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div><div class="brand" id="brand"></div><h1 id="title"></h1></div>
+    <a class="admin-link" href="admin.html">🔐 管理</a>
+  </div>
+  <div class="wrap">
+    <div class="sec"><div class="sec-t">📢 園區最新公告</div><div class="sec-s">園區最新消息 · 免登入即可查看</div></div>
+    <div id="annList"></div>
+    <button class="more" id="annMore" hidden>📂 查看過往公告</button>
+    <div id="annOld" hidden></div>
+
+    <div class="banner"><div class="t" id="bT"></div><div class="d" id="bD"></div></div>
+
+    <div class="sec"><div class="sec-t">🏢 租戶與訪客服務</div><div class="sec-s">免登入即可使用 · 點擊圖示填表</div></div>
+    <div class="guide"><div class="t" id="gT"></div><div class="d" id="gD"></div></div>
+    <div class="grid" id="svc"></div>
+
+    <div class="help">
+      <div><div class="t" id="cN"></div><div class="d" id="cD"></div></div>
+      <div class="btns"><a class="btn call" id="cCall">📞 撥打電話</a><a class="btn line" id="cLine" target="_blank" rel="noopener">💬 LINE 傳照片</a></div>
+    </div>
+    <div class="foot">© 永聯物流開發股份有限公司 瑞芳園區管理中心</div>
+  </div>
+</div>
+<script>
+const FALLBACK = null; // 若 content.json 讀不到，顯示提示
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+function annHtml(a){
+  const dt = (a.date||'').replace(/-/g,'/');
+  return '<div class="ann'+(a.pinned?' pin':'')+'"><div class="ann-h">'+(a.pinned?'<span class="tag" style="background:#f59e0b">📌 置頂</span>':'')+
+    (a.tag?'<span class="tag" style="background:'+esc(a.tagColor||'#2563eb')+'">'+esc(a.tag)+'</span>':'')+
+    '<span class="date">'+esc(dt)+'</span></div><div class="ann-t">'+esc(a.title)+'</div><div class="ann-b">'+linkify(a.body)+'</div></div>';
+}
+function render(c){
+  document.title = '永聯物流開發 ' + (c.site.title||'園區服務平台');
+  $('brand').textContent = c.site.brand; $('title').textContent = c.site.title;
+  $('bT').textContent = c.banner.title; $('bD').textContent = c.banner.desc;
+  $('gT').textContent = c.guide.title; $('gD').textContent = c.guide.desc;
+  const t = today(), list = (c.announcements||[]).slice().sort((a,b)=>(b.pinned-a.pinned)||String(b.date).localeCompare(String(a.date)));
+  const cur = list.filter(a => !a.until || a.until >= t), old = list.filter(a => a.until && a.until < t);
+  $('annList').innerHTML = cur.length ? cur.map(annHtml).join('') : '<div class="ann"><div class="ann-b" style="color:#6b7280">目前沒有新的公告。</div></div>';
+  if (old.length){ $('annMore').hidden=false; $('annMore').onclick=()=>{ $('annOld').hidden=!$('annOld').hidden; }; $('annOld').innerHTML = old.map(annHtml).join(''); }
+  $('svc').innerHTML = (c.services||[]).map(s => {
+    const on = !!(s.url && s.url.trim());
+    return '<a class="item'+(on?'':' off')+'" '+(on?'href="'+esc(s.url)+'"':'href="javascript:void(0)"')+'><div class="ic" style="background:'+esc(s.iconBg||'#e5f1ff')+'">'+esc(s.icon)+'</div><div class="t">'+esc(s.title)+'</div><div class="d">'+esc(s.desc)+'</div>'+(on?'':'<div class="soon">即將開放</div>')+'</a>';
+  }).join('');
+  const k = c.contact||{};
+  $('cN').textContent = '📞 ' + (k.name||'園區管理中心');
+  $('cD').innerHTML = esc('電話：'+(k.phone||'')) + '<br>' + esc(k.ext||'') + '<br>' + esc(k.hours||'') + (k.line? '<br>' + esc('現場照片請傳 LINE 官方帳號 '+k.line) : '');
+  $('cCall').href = 'tel:' + String(k.phone||'').replace(/[^0-9+]/g,'');
+  if (k.line){ $('cLine').href = 'https://line.me/R/ti/p/' + encodeURIComponent(k.line); } else { $('cLine').style.display='none'; }
+}
+fetch('content.json?t=' + Date.now(), {cache:'no-store'}).then(r => { if(!r.ok) throw 0; return r.json(); }).then(render).catch(() => {
+  $('annList').innerHTML = '<div class="ann"><div class="ann-b">內容載入失敗，請稍後再試，或撥打 02-8751-9639。</div></div>';
+});
+</script>
+</body>
+</html>
