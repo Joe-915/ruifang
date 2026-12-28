@@ -1,27 +1,4 @@
-function parseTxt(txt){
-  const TAG = {'藍':'#2563eb','紅':'#dc2626','橘':'#f59e0b','綠':'#16a34a','灰':'#6b7280'};
-  const BG = {'藍':'#e5f1ff','綠':'#dcfce7','黃':'#fef3c7','紫':'#f3e8ff','紅':'#fee2e2'};
-  const raw = {網站:{}, 聯絡:{}, 公告:[], 按鈕:[]}; let cur = null;
-  txt.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(line => {
-    const l = line.trim(); if (!l || l[0] === '#' || l[0] === '＃') return;
-    const h = l.match(/^[\[［【]\s*(.+?)\s*[\]］】]$/);
-    if (h) { const n = h[1]; if (n === '公告' || n === '按鈕') { cur = {}; raw[n].push(cur); } else { cur = raw[n] = raw[n] || {}; } return; }
-    const i = l.search(/[=＝]/); if (i < 0 || !cur) return;
-    const k = l.slice(0, i).trim(), v = l.slice(i + 1).trim();
-    cur[k] = (cur[k] !== undefined && (k === '內容' || k === '說明')) ? cur[k] + '\n' + v : v;
-  });
-  const w = raw.網站, c = raw.聯絡;
-  return {
-    site: { brand: w['上方小字'] || '', title: w['標題'] || '' },
-    banner: { title: w['橫幅標題'] || '', desc: w['橫幅說明'] || '' },
-    guide: { title: w['提示標題'] || '', desc: w['提示內容'] || '' },
-    contact: { name: c['名稱'], phone: c['電話'], ext: c['分機'], hours: c['服務時間'], line: c['LINE'] || c['line'] },
-    announcements: raw.公告.filter(a => a['標題'] || a['內容']).map(a => ({ title: a['標題'] || '', body: a['內容'] || '', date: a['日期'] || '', until: a['到期'] || '',
-      pinned: /^(是|y|yes|true|1)$/i.test(a['置頂'] || ''), tag: a['標籤'] || '', tagColor: TAG[a['顏色']] || a['顏色'] || '#2563eb' })),
-    services: raw.按鈕.map(s => ({ icon: s['圖示'] || '', title: s['名稱'] || '', desc: s['說明'] || '', url: s['連結'] || '', iconBg: BG[s['底色']] || s['底色'] || '#e5f1ff' }))
-  };
-}
-fetch('content.txt?t=' + Date.now(), {cache:'no-store'}).then(r => { if(!r.ok) throw 0; return r.text(); }).then(t => render(parseTxt(t))).catch(() => {<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
@@ -124,7 +101,30 @@ function render(c){
   $('cCall').href = 'tel:' + String(k.phone||'').replace(/[^0-9+]/g,'');
   if (k.line){ $('cLine').href = 'https://line.me/R/ti/p/' + encodeURIComponent(k.line); } else { $('cLine').style.display='none'; }
 }
-fetch('content.json?t=' + Date.now(), {cache:'no-store'}).then(r => { if(!r.ok) throw 0; return r.json(); }).then(render).catch(() => {
+function parseTxt(txt){
+  const TAG = {'藍':'#2563eb','紅':'#dc2626','橘':'#f59e0b','綠':'#16a34a','灰':'#6b7280'};
+  const BG = {'藍':'#e5f1ff','綠':'#dcfce7','黃':'#fef3c7','紫':'#f3e8ff','紅':'#fee2e2'};
+  const raw = {網站:{}, 聯絡:{}, 公告:[], 按鈕:[]}; let cur = null;
+  txt.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(line => {
+    const l = line.trim(); if (!l || l[0] === '#' || l[0] === '＃') return;
+    const h = l.match(/^[\[［【]\s*(.+?)\s*[\]］】]$/);
+    if (h) { const n = h[1]; if (n === '公告' || n === '按鈕') { cur = {}; raw[n].push(cur); } else { cur = raw[n] = raw[n] || {}; } return; }
+    const i = l.search(/[=＝]/); if (i < 0 || !cur) return;
+    const k = l.slice(0, i).trim(), v = l.slice(i + 1).trim();
+    cur[k] = (cur[k] !== undefined && (k === '內容' || k === '說明')) ? cur[k] + '\n' + v : v;
+  });
+  const w = raw.網站, c = raw.聯絡;
+  return {
+    site: { brand: w['上方小字'] || '', title: w['標題'] || '' },
+    banner: { title: w['橫幅標題'] || '', desc: w['橫幅說明'] || '' },
+    guide: { title: w['提示標題'] || '', desc: w['提示內容'] || '' },
+    contact: { name: c['名稱'], phone: c['電話'], ext: c['分機'], hours: c['服務時間'], line: c['LINE'] || c['line'] },
+    announcements: raw.公告.filter(a => a['標題'] || a['內容']).map(a => ({ title: a['標題'] || '', body: a['內容'] || '', date: a['日期'] || '', until: a['到期'] || '',
+      pinned: /^(是|y|yes|true|1)$/i.test(a['置頂'] || ''), tag: a['標籤'] || '', tagColor: TAG[a['顏色']] || a['顏色'] || '#2563eb' })),
+    services: raw.按鈕.map(s => ({ icon: s['圖示'] || '', title: s['名稱'] || '', desc: s['說明'] || '', url: s['連結'] || '', iconBg: BG[s['底色']] || s['底色'] || '#e5f1ff' }))
+  };
+}
+fetch('content.txt?t=' + Date.now(), {cache:'no-store'}).then(r => { if(!r.ok) throw 0; return r.text(); }).then(t => render(parseTxt(t))).catch(() => {
   $('annList').innerHTML = '<div class="ann"><div class="ann-b">內容載入失敗，請稍後再試，或撥打 02-8751-9639。</div></div>';
 });
 </script>
