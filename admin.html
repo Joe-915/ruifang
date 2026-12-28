@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>管理 · 瑞芳園區服務平台</title>
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Microsoft JhengHei","PingFang TC",sans-serif}
+body{background:#334155;padding:20px 10px;color:#111827}
+.app{max-width:900px;margin:0 auto;background:#f2f2f7;border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.hdr{background:#fff;padding:18px 24px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hdr h1{font-size:20px;font-weight:800;color:#5856d6}.hdr a{font-size:13px;color:#007aff;font-weight:700;text-decoration:none}
+.wrap{padding:18px 24px 30px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:18px;margin-bottom:16px}
+.card h2{font-size:16px;font-weight:800;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+label{display:block;font-size:12.5px;font-weight:700;color:#6b7280;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;background:#fff}
+textarea{min-height:90px;resize:vertical;line-height:1.6}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.sub{border:1px solid #e5e7eb;border-radius:14px;padding:12px 14px;margin-top:12px;background:#fafafa}
+.sub-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+button{border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:800;cursor:pointer}
+.pri{background:#007aff;color:#fff}.ok{background:#16a34a;color:#fff}.del{background:#fee2e2;color:#dc2626;padding:6px 12px;font-size:12.5px}.add{background:#e5f1ff;color:#007aff;padding:6px 12px;font-size:12.5px}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#374151;margin-top:10px}.chk input{width:auto}
+.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;padding:12px 24px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#msg{font-size:13.5px;font-weight:700}
+.hint{font-size:12.5px;color:#6b7280;line-height:1.7;margin-top:6px}
+@media(max-width:600px){body{padding:0}.app{border-radius:0}.row,.row3{grid-template-columns:1fr}.wrap{padding:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr"><h1>🔐 園區服務平台 · 管理</h1><a href="index.html">← 回首頁</a></div>
+
+  <div class="wrap" id="login">
+    <div class="card">
+      <h2>管理員登入</h2>
+      <p class="hint">請貼上你的 GitHub 管理金鑰（只會保存在這台裝置的瀏覽器中，不會傳給別人）。換裝置時需要重新輸入。</p>
+      <label>管理金鑰</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…">
+      <div style="margin-top:12px"><button class="pri" id="btnLogin">登入</button></div>
+      <p class="hint" id="loginMsg"></p>
+    </div>
+  </div>
+
+  <div id="editor" hidden>
+    <div class="wrap">
+      <div class="card"><h2>📢 公告 <button class="add" id="addAnn">＋ 新增公告</button></h2>
+        <p class="hint">「公告到期日」過後會自動從首頁撤下，移到「過往公告」。勾選「置頂」會排在最上面並以黃色標示。</p>
+        <div id="annBox"></div></div>
+      <div class="card"><h2>🏢 服務按鈕</h2>
+        <p class="hint">「表單連結」留空時，首頁會顯示「即將開放」。</p>
+        <div id="svcBox"></div></div>
+      <div class="card"><h2>📣 首頁文字</h2>
+        <div class="row"><div><label>上方小字</label><input data-k="site.brand"></div><div><label>標題</label><input data-k="site.title"></div></div>
+        <label>橫幅標題</label><input data-k="banner.title"><label>橫幅說明</label><textarea data-k="banner.desc"></textarea>
+        <label>橘色提示框標題</label><input data-k="guide.title"><label>橘色提示框內容</label><textarea data-k="guide.desc"></textarea></div>
+      <div class="card"><h2>📞 管理中心聯絡資訊</h2>
+        <div class="row"><div><label>名稱</label><input data-k="contact.name"></div><div><label>電話</label><input data-k="contact.phone"></div></div>
+        <label>分機</label><input data-k="contact.ext"><label>服務時間</label><input data-k="contact.hours"><label>LINE 官方帳號 ID</label><input data-k="contact.line"></div>
+    </div>
+    <div class="bar"><span id="msg"></span><div style="display:flex;gap:8px"><button id="btnOut" style="background:#f3f4f6;color:#374151">登出</button><button class="ok" id="btnSave">💾 儲存並發布</button></div></div>
+  </div>
+</div>
+<script>
+/* ===== 設定：GitHub 帳號與儲存庫（建立後填入） ===== */
+const OWNER = 'joe-915';
+const REPO  = 'ruifang';
+const BRANCH = 'main', PATH = 'content.json';
+/* ================================================ */
+const $ = id => document.getElementById(id);
+const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
+let C = null, SHA = null;
+const tok = () => localStorage.getItem('alp_gh_tok') || '';
+const hdr = () => ({ 'Authorization': 'Bearer ' + tok(), 'Accept': 'application/vnd.github+json' });
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')), c => c.charCodeAt(0)));
+const b64e = s => { const b = new TextEncoder().encode(s); let r=''; b.forEach(x => r += String.fromCharCode(x)); return btoa(r); };
+const get = (o,k) => k.split('.').reduce((a,p)=>a&&a[p], o);
+const set = (o,k,v) => { const p=k.split('.'); let a=o; p.slice(0,-1).forEach(x=>{a[x]=a[x]||{}; a=a[x];}); a[p[p.length-1]]=v; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function msg(t, bad){ $('msg').textContent = t; $('msg').style.color = bad ? '#dc2626' : '#16a34a'; }
+
+async function load(){
+  const r = await fetch(API + '?ref=' + BRANCH + '&t=' + Date.now(), { headers: hdr(), cache: 'no-store' });
+  if (r.status === 401 || r.status === 403) throw new Error('金鑰無效或沒有權限');
+  if (!r.ok) throw new Error('讀取失敗（' + r.status + '）');
+  const j = await r.json(); SHA = j.sha; C = JSON.parse(b64d(j.content));
+}
+function draw(){
+  document.querySelectorAll('[data-k]').forEach(el => el.value = get(C, el.dataset.k) ?? '');
+  $('annBox').innerHTML = (C.announcements||[]).map((a,i) => `
+    <div class="sub"><div class="sub-h"><span>公告 ${i+1}</span><button class="del" data-del="${i}">刪除</button></div>
+      <label>標題</label><input data-a="${i}.title" value="${esc(a.title)}">
+      <label>內容</label><textarea data-a="${i}.body">${esc(a.body)}</textarea>
+      <div class="row3"><div><label>標籤文字</label><input data-a="${i}.tag" value="${esc(a.tag)}"></div>
+        <div><label>標籤顏色</label><select data-a="${i}.tagColor">${[['#2563eb','藍（一般）'],['#dc2626','紅（重要）'],['#f59e0b','橘（提醒）'],['#16a34a','綠（活動）'],['#6b7280','灰（其他）']].map(([v,n])=>`<option value="${v}" ${a.tagColor===v?'selected':''}>${n}</option>`).join('')}</select></div>
+        <div><label>發布日期</label><input type="date" data-a="${i}.date" value="${esc(a.date)}"></div></div>
+      <div class="row"><div><label>公告到期日（留空＝不下架）</label><input type="date" data-a="${i}.until" value="${esc(a.until)}"></div>
+        <div><label class="chk"><input type="checkbox" data-a="${i}.pinned" ${a.pinned?'checked':''}> 📌 置頂</label></div></div>
+    </div>`).join('') || '<p class="hint">目前沒有公告。</p>';
+  $('svcBox').innerHTML = (C.services||[]).map((s,i) => `
+    <div class="sub"><div class="sub-h"><span>${esc(s.icon)} 按鈕 ${i+1}</span></div>
+      <div class="row"><div><label>名稱</label><input data-s="${i}.title" value="${esc(s.title)}"></div><div><label>圖示（表情符號）</label><input data-s="${i}.icon" value="${esc(s.icon)}"></div></div>
+      <label>說明</label><textarea data-s="${i}.desc" style="min-height:60px">${esc(s.desc)}</textarea>
+      <label>表單連結</label><input data-s="${i}.url" value="${esc(s.url)}" placeholder="https://forms.cloud.microsoft/r/…">
+    </div>`).join('');
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { collect(); if(confirm('確定刪除這則公告？')){ C.announcements.splice(+b.dataset.del,1); draw(); msg('已刪除（記得按儲存並發布）'); } });
+}
+function collect(){
+  document.querySelectorAll('[data-k]').forEach(el => set(C, el.dataset.k, el.value.trim()));
+  document.querySelectorAll('[data-a]').forEach(el => { const [i,k]=el.dataset.a.split('.'); C.announcements[i][k] = el.type==='checkbox' ? el.checked : el.value.trim(); });
+  document.querySelectorAll('[data-s]').forEach(el => { const [i,k]=el.dataset.s.split('.'); C.services[i][k] = el.value.trim(); });
+}
+async function save(){
+  collect(); msg('儲存中…');
+  const body = { message: '更新首頁內容 ' + new Date().toLocaleString('zh-TW'), content: b64e(JSON.stringify(C, null, 2) + '\n'), sha: SHA, branch: BRANCH };
+  const r = await fetch(API, { method: 'PUT', headers: { ...hdr(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 409) { msg('內容在別處被修改過，請重新整理頁面後再改', true); return; }
+  if (!r.ok) { msg('儲存失敗（' + r.status + '），請確認金鑰權限', true); return; }
+  SHA = (await r.json()).content.sha;
+  msg('✅ 已發布！約 1 分鐘後首頁會更新');
+}
+async function start(){
+  try { await load(); $('login').hidden = true; $('editor').hidden = false; draw(); }
+  catch(e){ $('loginMsg').textContent = '❌ ' + e.message; $('loginMsg').style.color = '#dc2626'; }
+}
+$('btnLogin').onclick = () => { localStorage.setItem('alp_gh_tok', $('tok').value.trim()); start(); };
+$('btnOut').onclick = () => { localStorage.removeItem('alp_gh_tok'); location.reload(); };
+$('btnSave').onclick = save;
+$('addAnn').onclick = () => { collect(); const d = new Date(), t = d.toISOString().slice(0,10), u = new Date(d.getTime()+15*864e5).toISOString().slice(0,10);
+  C.announcements = C.announcements || []; C.announcements.unshift({ title:'', body:'', tag:'公告', tagColor:'#2563eb', date:t, until:u, pinned:false }); draw(); };
+if (tok()) start();
+</script>
+</body>
+</html>
