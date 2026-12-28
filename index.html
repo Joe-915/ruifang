@@ -1,55 +1,42 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>永聯物流開發 園區服務平台 · 瑞芳園區</title>
-<style>
-:root{--bg:#f2f2f7;--card:#fff;--blue:#007aff;--text:#111827;--sub:#6b7280;--border:#e5e7eb}
-[hidden]{display:none!important}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Microsoft JhengHei","PingFang TC",sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#334155;color:var(--text);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:20px 10px}
-.app{width:100%;max-width:1000px;min-height:85vh;background:var(--bg);border-radius:24px;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:hidden}
-.hdr{padding:20px 28px 16px;background:#fff;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.hdr .brand{font-size:13px;font-weight:700;color:var(--blue);letter-spacing:1px}
-.hdr h1{font-size:22px;font-weight:800;margin-top:2px}
-.admin-link{font-size:13px;font-weight:700;color:#5856d6;background:#f3e8ff;border:1px solid rgba(88,86,214,.35);padding:8px 14px;border-radius:20px;text-decoration:none;white-space:nowrap}
-.wrap{padding:8px 28px 28px}
-.sec{margin:18px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--border)}
-.sec-t{font-size:16px;font-weight:800}.sec-s{font-size:12.5px;color:var(--sub);margin-top:4px}
-.ann{border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-top:12px;background:#fff}
-.ann.pin{border-color:#fbbf24;background:#fffbeb}
-.ann-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tag{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;color:#fff}
-.date{font-size:12px;color:var(--sub)}
-.ann-t{font-size:16.5px;font-weight:800;margin-top:8px;line-height:1.5}
-.ann-b{font-size:14px;line-height:1.75;margin-top:6px;white-space:pre-wrap;word-break:break-word}
-.ann-b a{color:var(--blue);word-break:break-all}
-.more{display:block;width:100%;margin-top:12px;padding:12px;border:1px dashed #cbd5e1;border-radius:14px;background:#fff;font-size:14px;font-weight:700;color:#334155;cursor:pointer}
-.banner{margin:16px 0 8px;padding:20px 24px;background:linear-gradient(135deg,#1e293b,#0f172a);border-radius:20px;color:#fff}
-.banner .t{font-size:20px;font-weight:800}.banner .d{font-size:14px;color:#cbd5e1;margin-top:4px;line-height:1.6}
-.guide{background:#fff7ed;border:1.5px solid #fdba74;border-left:6px solid #f97316;border-radius:14px;padding:14px 18px;margin-bottom:16px}
-.guide .t{font-size:16px;font-weight:800;color:#c2410c}.guide .d{font-size:13px;color:#7c2d12;margin-top:6px;line-height:1.7}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.item{background:var(--card);border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.04);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:inherit;transition:transform .15s}
-.item:active{transform:scale(.98)}
-.item .ic{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px}
-.item .t{font-size:16px;font-weight:700}.item .d{font-size:12px;color:var(--sub);line-height:1.5;white-space:pre-line}
-.item.off{opacity:.55}.item .soon{font-size:11.5px;font-weight:800;color:#9ca3af}
-.help{margin-top:16px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
-.help .t{font-size:16px;font-weight:800}.help .d{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.7}
-.btns{display:flex;flex-direction:column;gap:8px}
-.btn{display:inline-block;text-align:center;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap}
-.btn.call{background:#dc2626;color:#fff}.btn.line{background:#06c755;color:#fff}
-.foot{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 4px}
-@media (max-width:600px){body{padding:0}.app{border-radius:0;min-height:100vh}.hdr{padding:16px;flex-wrap:nowrap;align-items:flex-start}.hdr h1{font-size:19px}.admin-link{padding:6px 10px;font-size:12px}.wrap{padding:4px 14px 24px}.grid{gap:12px}.item{padding:18px 10px}.help{grid-template-columns:1fr}.btns{flex-direction:row}.btn{flex:1}}
+/* ===== 編輯模式 ===== */
+.ebar{position:sticky;top:0;z-index:50;width:100%;max-width:1000px;border-radius:14px 14px 0 0;background:#5856d6;color:#fff;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;font-weight:700}
+.ebar .sp{flex:1;min-width:160px}
+.ebar button{border:none;border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:800;cursor:pointer}
+.b-save{background:#22c55e;color:#fff}.b-add{background:#fff;color:#5856d6}.b-out{background:rgba(255,255,255,.2);color:#fff}
+body.editing [data-p]{outline:2px dashed #a5b4fc;outline-offset:2px;border-radius:6px;cursor:text;min-height:1em}
+body.editing [data-p]:focus{outline:2px solid #5856d6;background:#eef2ff}
+body.editing .item{cursor:default}
+.ectl{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #d1d5db;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#374151;width:100%;text-align:left}
+body.editing .ectl{display:flex}
+.ectl label{display:flex;align-items:center;gap:4px;font-weight:700}
+.ectl input,.ectl select{padding:6px 8px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:#fff}
+.ectl input[type=url]{flex:1;min-width:0;width:100%}
+.item .ectl label{flex:1 1 100%}
+body{flex-direction:column;align-items:center}
+body.editing .app{border-radius:0 0 24px 24px}
+.ectl .del{margin-left:auto;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer}
+.ann.old{opacity:.6}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.mbox{background:#fff;border-radius:20px;padding:22px;max-width:400px;width:100%}
+.mbox h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.mbox p{font-size:13.5px;color:#4b5563;line-height:1.7}
+.mbox input{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:12px;font-size:15px;margin:12px 0}
+.mbox .row{display:flex;gap:8px;justify-content:flex-end}
+.mbox button{border:none;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:800;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
+<div class="ebar" id="ebar" hidden>
+  <span class="sp">✏️ 編輯模式：點虛線框裡的文字直接修改</span>
+  <button class="b-add" id="bAdd">＋ 新增公告</button>
+  <button class="b-save" id="bSave">💾 儲存</button>
+  <button class="b-out" id="bOut">登出</button>
+</div>
 <div class="app">
   <div class="hdr">
-    <div><div class="brand" id="brand"></div><h1 id="title"></h1></div>
-    <a class="admin-link" href="admin.html">🔐 管理</a>
+    <div><div class="brand" id="brand" data-p="site.brand"></div><h1 id="title" data-p="site.title"></h1></div>
+    <a class="admin-link" href="#admin" id="adminBtn">🔐 管理</a>
   </div>
   <div class="wrap">
     <div class="sec"><div class="sec-t">📢 園區最新公告</div><div class="sec-s">園區最新消息 · 免登入即可查看</div></div>
@@ -57,50 +44,87 @@ body{background:#334155;color:var(--text);min-height:100vh;display:flex;justify-
     <button class="more" id="annMore" hidden>📂 查看過往公告</button>
     <div id="annOld" hidden></div>
 
-    <div class="banner"><div class="t" id="bT"></div><div class="d" id="bD"></div></div>
+    <div class="banner"><div class="t" id="bT" data-p="banner.title"></div><div class="d" id="bD" data-p="banner.desc"></div></div>
 
     <div class="sec"><div class="sec-t">🏢 租戶與訪客服務</div><div class="sec-s">免登入即可使用 · 點擊圖示填表</div></div>
-    <div class="guide"><div class="t" id="gT"></div><div class="d" id="gD"></div></div>
+    <div class="guide"><div class="t" id="gT" data-p="guide.title"></div><div class="d" id="gD" data-p="guide.desc"></div></div>
     <div class="grid" id="svc"></div>
 
     <div class="help">
-      <div><div class="t" id="cN"></div><div class="d" id="cD"></div></div>
+      <div><div class="t">📞 <span data-p="contact.name" id="cN"></span></div>
+        <div class="d">電話：<span data-p="contact.phone" id="cP"></span><br><span data-p="contact.ext" id="cE"></span><br><span data-p="contact.hours" id="cH"></span><br>現場照片請傳 LINE 官方帳號 <span data-p="contact.line" id="cL"></span></div></div>
       <div class="btns"><a class="btn call" id="cCall">📞 撥打電話</a><a class="btn line" id="cLine" target="_blank" rel="noopener">💬 LINE 傳照片</a></div>
     </div>
     <div class="foot">© 永聯物流開發股份有限公司 瑞芳園區管理中心</div>
   </div>
 </div>
-<script>
-const FALLBACK = null; // 若 content.json 讀不到，顯示提示
+<script type="module">
+/* ===== Firebase 設定（建立專案後填入） ===== */
+const FB = {
+  apiKey: "AIzaSyCzbxvhP5cVcYsoIpq-0wvkKW0az3fhwdk",
+  authDomain: "alp-ruifang-portal.firebaseapp.com",
+  projectId: "alp-ruifang-portal",
+  appId: "1:972907891631:web:b0eb8e7efd429192ca7d5a"
+};
+const ADMINS = ['joe.wong@alp.global'];
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+/* ========================================= */
+const READY = !FB.apiKey.startsWith('REPLACE');
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
-function annHtml(a){
-  const dt = (a.date||'').replace(/-/g,'/');
-  return '<div class="ann'+(a.pinned?' pin':'')+'"><div class="ann-h">'+(a.pinned?'<span class="tag" style="background:#f59e0b">📌 置頂</span>':'')+
+const TAGS = [['#2563eb','藍'],['#dc2626','紅'],['#f59e0b','橘'],['#16a34a','綠'],['#6b7280','灰']];
+const BGS = [['#e5f1ff','藍'],['#dcfce7','綠'],['#fef3c7','黃'],['#f3e8ff','紫'],['#fee2e2','紅']];
+let C = null, editing = false, fb = null;
+
+function toast(t, ms){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 3000); }
+const getP = (o,p) => p.split('.').reduce((a,k)=>a==null?a:a[k], o);
+const setP = (o,p,v) => { const ks = p.split('.'); let a = o; ks.slice(0,-1).forEach(k => { a = a[k] = a[k] ?? {}; }); a[ks[ks.length-1]] = v; };
+
+function annHtml(a, i){
+  const dt = (a.date||'').replace(/-/g,'/'), old = a.until && a.until < today();
+  const tagOpts = TAGS.map(([v,n]) => '<option value="'+v+'"'+(a.tagColor===v?' selected':'')+'>'+n+'</option>').join('');
+  return '<div class="ann'+(a.pinned?' pin':'')+(editing&&old?' old':'')+'"><div class="ann-h">'+(a.pinned?'<span class="tag" style="background:#f59e0b">📌 置頂</span>':'')+
     (a.tag?'<span class="tag" style="background:'+esc(a.tagColor||'#2563eb')+'">'+esc(a.tag)+'</span>':'')+
-    '<span class="date">'+esc(dt)+'</span></div><div class="ann-t">'+esc(a.title)+'</div><div class="ann-b">'+linkify(a.body)+'</div></div>';
+    '<span class="date">'+esc(dt)+(editing&&old?'（已到期，首頁不顯示）':'')+'</span></div>'+
+    '<div class="ann-t" data-p="announcements.'+i+'.title">'+esc(a.title)+'</div>'+
+    '<div class="ann-b" data-p="announcements.'+i+'.body">'+(editing?esc(a.body):linkify(a.body))+'</div>'+
+    '<div class="ectl"><label>發布 <input type="date" data-i="announcements.'+i+'.date" value="'+esc(a.date)+'"></label>'+
+    '<label>到期 <input type="date" data-i="announcements.'+i+'.until" value="'+esc(a.until)+'"></label>'+
+    '<label><input type="checkbox" data-i="announcements.'+i+'.pinned"'+(a.pinned?' checked':'')+'> 置頂</label>'+
+    '<label>標籤 <input type="text" size="5" data-i="announcements.'+i+'.tag" value="'+esc(a.tag)+'"></label>'+
+    '<label>顏色 <select data-i="announcements.'+i+'.tagColor">'+tagOpts+'</select></label>'+
+    '<button class="del" data-del="'+i+'">🗑 刪除</button></div></div>';
 }
-function render(c){
+function render(){
+  const c = C;
   document.title = '永聯物流開發 ' + (c.site.title||'園區服務平台');
-  $('brand').textContent = c.site.brand; $('title').textContent = c.site.title;
-  $('bT').textContent = c.banner.title; $('bD').textContent = c.banner.desc;
-  $('gT').textContent = c.guide.title; $('gD').textContent = c.guide.desc;
-  const t = today(), list = (c.announcements||[]).slice().sort((a,b)=>(b.pinned-a.pinned)||String(b.date).localeCompare(String(a.date)));
-  const cur = list.filter(a => !a.until || a.until >= t), old = list.filter(a => a.until && a.until < t);
-  $('annList').innerHTML = cur.length ? cur.map(annHtml).join('') : '<div class="ann"><div class="ann-b" style="color:#6b7280">目前沒有新的公告。</div></div>';
-  if (old.length){ $('annMore').hidden=false; $('annMore').onclick=()=>{ $('annOld').hidden=!$('annOld').hidden; }; $('annOld').innerHTML = old.map(annHtml).join(''); }
-  $('svc').innerHTML = (c.services||[]).map(s => {
+  document.querySelectorAll('.hdr [data-p], .banner [data-p], .guide [data-p], .help [data-p]').forEach(el => el.textContent = getP(c, el.dataset.p) ?? '');
+  const t = today(), idx = (c.announcements||[]).map((a,i)=>[a,i]).sort(([a],[b])=>(b.pinned-a.pinned)||String(b.date).localeCompare(String(a.date)));
+  const cur = editing ? idx : idx.filter(([a]) => !a.until || a.until >= t), old = editing ? [] : idx.filter(([a]) => a.until && a.until < t);
+  $('annList').innerHTML = cur.length ? cur.map(([a,i])=>annHtml(a,i)).join('') : '<div class="ann"><div class="ann-b" style="color:#6b7280">目前沒有新的公告。</div></div>';
+  $('annMore').hidden = !old.length; $('annOld').hidden = true;
+  $('annMore').onclick = () => { $('annOld').hidden = !$('annOld').hidden; };
+  $('annOld').innerHTML = old.map(([a,i])=>annHtml(a,i)).join('');
+  $('svc').innerHTML = (c.services||[]).map((s,i) => {
     const on = !!(s.url && s.url.trim());
-    return '<a class="item'+(on?'':' off')+'" '+(on?'href="'+esc(s.url)+'"':'href="javascript:void(0)"')+'><div class="ic" style="background:'+esc(s.iconBg||'#e5f1ff')+'">'+esc(s.icon)+'</div><div class="t">'+esc(s.title)+'</div><div class="d">'+esc(s.desc)+'</div>'+(on?'':'<div class="soon">即將開放</div>')+'</a>';
+    const bgOpts = BGS.map(([v,n]) => '<option value="'+v+'"'+(s.iconBg===v?' selected':'')+'>'+n+'</option>').join('');
+    return '<a class="item'+(on||editing?'':' off')+'" '+(on&&!editing?'href="'+esc(s.url)+'"':'')+'><div class="ic" style="background:'+esc(s.iconBg||'#e5f1ff')+'"><span data-p="services.'+i+'.icon">'+esc(s.icon)+'</span></div><div class="t" data-p="services.'+i+'.title">'+esc(s.title)+'</div><div class="d" data-p="services.'+i+'.desc">'+esc(s.desc)+'</div>'+(on||editing?'':'<div class="soon">即將開放</div>')+
+      '<div class="ectl"><label style="flex:1">表單連結 <input type="url" data-i="services.'+i+'.url" value="'+esc(s.url)+'" placeholder="貼上表單網址；留空＝即將開放"></label><label>底色 <select data-i="services.'+i+'.iconBg">'+bgOpts+'</select></label></div></a>';
   }).join('');
   const k = c.contact||{};
-  $('cN').textContent = '📞 ' + (k.name||'園區管理中心');
-  $('cD').innerHTML = esc('電話：'+(k.phone||'')) + '<br>' + esc(k.ext||'') + '<br>' + esc(k.hours||'') + (k.line? '<br>' + esc('現場照片請傳 LINE 官方帳號 '+k.line) : '');
   $('cCall').href = 'tel:' + String(k.phone||'').replace(/[^0-9+]/g,'');
-  if (k.line){ $('cLine').href = 'https://line.me/R/ti/p/' + encodeURIComponent(k.line); } else { $('cLine').style.display='none'; }
+  $('cLine').href = 'https://line.me/R/ti/p/' + encodeURIComponent(k.line||'');
+  document.querySelectorAll('[data-p]').forEach(el => { if (!editing) { el.removeAttribute('contenteditable'); return; } try { el.contentEditable = 'plaintext-only'; } catch (e) { el.contentEditable = 'true'; } });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = e => { e.preventDefault(); collect(); if (confirm('確定刪除這則公告？')) { C.announcements.splice(+b.dataset.del, 1); render(); } });
 }
+function collect(){
+  document.querySelectorAll('[data-p]').forEach(el => setP(C, el.dataset.p, el.innerText.replace(/\u00a0/g,' ').trim()));
+  document.querySelectorAll('[data-i]').forEach(el => setP(C, el.dataset.i, el.type === 'checkbox' ? el.checked : el.value.trim()));
+}
+
+/* ---- 讀取內容：Firebase → content.txt（備援） ---- */
 function parseTxt(txt){
   const TAG = {'藍':'#2563eb','紅':'#dc2626','橘':'#f59e0b','綠':'#16a34a','灰':'#6b7280'};
   const BG = {'藍':'#e5f1ff','綠':'#dcfce7','黃':'#fef3c7','紫':'#f3e8ff','紅':'#fee2e2'};
@@ -124,9 +148,70 @@ function parseTxt(txt){
     services: raw.按鈕.map(s => ({ icon: s['圖示'] || '', title: s['名稱'] || '', desc: s['說明'] || '', url: s['連結'] || '', iconBg: BG[s['底色']] || s['底色'] || '#e5f1ff' }))
   };
 }
-fetch('content.txt?t=' + Date.now(), {cache:'no-store'}).then(r => { if(!r.ok) throw 0; return r.text(); }).then(t => render(parseTxt(t))).catch(() => {
-  $('annList').innerHTML = '<div class="ann"><div class="ann-b">內容載入失敗，請稍後再試，或撥打 02-8751-9639。</div></div>';
-});
+async function loadContent(){
+  if (READY) {
+    try {
+      const r = await fetch('https://firestore.googleapis.com/v1/projects/' + FB.projectId + '/databases/(default)/documents/site/content?key=' + FB.apiKey, { cache: 'no-store' });
+      if (r.ok) { const j = await r.json(); const s = j.fields && j.fields.data && j.fields.data.stringValue; if (s) return JSON.parse(s); }
+    } catch (e) {}
+  }
+  const r = await fetch('content.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; return parseTxt(await r.text());
+}
+
+/* ---- Firebase 登入（信箱連結） ---- */
+async function fbInit(){
+  if (fb) return fb;
+  const [{ initializeApp }, A, F] = await Promise.all([import(SDK+'firebase-app.js'), import(SDK+'firebase-auth.js'), import(SDK+'firebase-firestore.js')]);
+  const app = initializeApp(FB); const auth = A.getAuth(app); auth.languageCode = 'zh-TW';
+  fb = { A, F, auth, db: F.getFirestore(app) };
+  await new Promise(res => { const u = A.onAuthStateChanged(auth, () => { u(); res(); }); });
+  return fb;
+}
+const isAdmin = u => u && ADMINS.includes(String(u.email||'').toLowerCase());
+function modal(html){ const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = '<div class="mbox">' + html + '</div>'; document.body.appendChild(m); m.onclick = e => { if (e.target === m) m.remove(); }; return m; }
+async function openAdmin(){
+  if (!READY) { modal('<h3>🔐 管理員登入</h3><p>信箱登入功能設定中，完成後即可使用。</p><div class="row"><button onclick="this.closest(\'.modal\').remove()">關閉</button></div>'); return; }
+  const f = await fbInit();
+  if (isAdmin(f.auth.currentUser)) return startEdit();
+  const m = modal('<h3>🔐 管理員登入</h3><p>輸入管理員信箱，我們會寄一封登入信給你。到信箱點信中的連結，就會直接進入編輯模式。</p><input type="email" id="mEmail" value="' + esc(localStorage.getItem('alp_login_email') || ADMINS[0]) + '"><div class="row"><button id="mCancel">取消</button><button id="mSend" style="background:#5856d6;color:#fff">寄送登入信</button></div>');
+  m.querySelector('#mCancel').onclick = () => m.remove();
+  m.querySelector('#mSend').onclick = async () => {
+    const email = m.querySelector('#mEmail').value.trim().toLowerCase();
+    if (!ADMINS.includes(email)) { toast('此信箱沒有管理權限'); return; }
+    try {
+      await f.A.sendSignInLinkToEmail(f.auth, email, { url: location.origin + location.pathname + '?login=1', handleCodeInApp: true });
+      localStorage.setItem('alp_login_email', email);
+      m.querySelector('.mbox').innerHTML = '<h3>📧 登入信已寄出</h3><p>請到 <b>' + esc(email) + '</b> 收信，點信中的「登入」連結（寄件者為 noreply@…firebaseapp.com，若沒看到請檢查垃圾郵件）。</p><p>點連結後會自動回到首頁並進入編輯模式。</p><div class="row"><button onclick="this.closest(\'.modal\').remove()">好</button></div>';
+    } catch (e) { toast('寄送失敗：' + (e.code || e.message), 5000); }
+  };
+}
+async function finishLinkLogin(){
+  const f = await fbInit();
+  if (!f.A.isSignInWithEmailLink(f.auth, location.href)) return;
+  let email = localStorage.getItem('alp_login_email') || prompt('請輸入你剛才用來登入的信箱：', ADMINS[0]);
+  try { await f.A.signInWithEmailLink(f.auth, (email||'').trim(), location.href); history.replaceState(null, '', location.pathname); }
+  catch (e) { history.replaceState(null, '', location.pathname); toast('登入連結已失效，請重新按「管理」寄送一次', 5000); return; }
+  if (isAdmin(f.auth.currentUser)) startEdit(); else toast('此信箱沒有管理權限');
+}
+function startEdit(){ editing = true; document.body.classList.add('editing'); $('ebar').hidden = false; $('adminBtn').hidden = true; render(); toast('已進入編輯模式'); }
+async function save(){
+  collect();
+  const f = await fbInit();
+  try {
+    await f.F.setDoc(f.F.doc(f.db, 'site', 'content'), { data: JSON.stringify(C), updatedAt: f.F.serverTimestamp(), updatedBy: f.auth.currentUser.email });
+    toast('✅ 已儲存，首頁已更新');
+  } catch (e) { toast('儲存失敗：' + (e.code || e.message), 5000); }
+}
+$('adminBtn').onclick = e => { e.preventDefault(); openAdmin(); };
+$('bSave').onclick = save;
+$('bAdd').onclick = () => { collect(); C.announcements = C.announcements || []; const d = new Date(), t = today(), u = new Date(d.getTime()+15*864e5);
+  C.announcements.unshift({ title:'（點這裡輸入公告標題）', body:'（點這裡輸入公告內容）', date:t, until:u.getFullYear()+'-'+String(u.getMonth()+1).padStart(2,'0')+'-'+String(u.getDate()).padStart(2,'0'), pinned:false, tag:'公告', tagColor:'#2563eb' }); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+$('bOut').onclick = async () => { if (!confirm('要登出並離開編輯模式嗎？（未儲存的修改會遺失）')) return; const f = await fbInit(); await f.A.signOut(f.auth); location.href = location.pathname; };
+
+loadContent().then(c => { C = c; render();
+  if (READY && /[?&](login=1|apiKey=|oobCode=)/.test(location.search)) finishLinkLogin();
+  else if (location.hash === '#admin') openAdmin();
+}).catch(() => { $('annList').innerHTML = '<div class="ann"><div class="ann-b">內容載入失敗，請稍後再試，或撥打 02-8751-9639。</div></div>'; });
 </script>
 </body>
 </html>
