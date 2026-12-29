@@ -1345,6 +1345,275 @@
       window.addEventListener('load', function(){ setTimeout(flush, 2000); });
     })();
     </script>
+    <style>
+    /* ===== 最高管理員：簡易管理中心 ===== */
+    body.alp-admin #adminPanel { display: none !important; }
+    .alp-editing > button:not(#eb_text):not(#eb_cancel) { display: none !important; }
+    #alpCloud { display: none; margin: 14px 20px 0; background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 4px 18px rgba(0,0,0,.08); border: 2px solid #1f2937; }
+    body.alp-admin #alpCloud { display: block; }
+    #alpCloud .ac-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    #alpCloud .ac-head b { font-size: 17px; }
+    #alpCloud .ac-state { font-size: 12px; color: #6b7280; }
+    #alpCloud .ac-big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #alpCloud .ac-big button { border: none; border-radius: 14px; padding: 16px 10px; font-size: 16px; font-weight: 800; cursor: pointer; color: #fff; line-height: 1.35; }
+    #alpCloud .ac-big small { display: block; font-size: 11.5px; font-weight: 600; opacity: .85; margin-top: 4px; }
+    #alpCloud .ac-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    #alpCloud .ac-stat { background: #f3f4f6; border-radius: 12px; padding: 8px 12px; font-size: 13px; cursor: pointer; border: none; text-align: left; }
+    #alpCloud .ac-stat b { font-size: 16px; }
+    #alpCloud .ac-stat .pend { color: #b91c1c; font-weight: 800; }
+    #alpCloud .ac-links { margin-top: 10px; font-size: 12.5px; color: #6b7280; }
+    #alpCloud .ac-links a { color: #2563eb; font-weight: 700; cursor: pointer; text-decoration: none; }
+    @media (max-width: 600px) { #alpCloud { margin: 12px 14px 0; } }
+    .alp-fab { display: none; position: fixed; right: 16px; bottom: 18px; z-index: 9998; background: #1f2937; color: #fff; border: none; border-radius: 999px; padding: 13px 18px; font-size: 15px; font-weight: 800; box-shadow: 0 8px 22px rgba(0,0,0,.35); cursor: pointer; }
+    body.alp-admin .alp-fab { display: block; }
+    body.edit-mode .alp-fab { display: none !important; }
+    .alp-ov { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 10001; overflow: auto; padding: 14px; }
+    .alp-box { background: #fff; max-width: 760px; margin: 0 auto; border-radius: 18px; padding: 18px; }
+    .alp-box h3 { margin: 0 0 4px; font-size: 18px; }
+    .alp-sub { font-size: 12.5px; color: #6b7280; margin-bottom: 12px; line-height: 1.6; }
+    .alp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    .alp-tile { color: #374151; display: flex; gap: 10px; align-items: flex-start; text-align: left; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 14px; padding: 12px; cursor: pointer; font-size: 14px; }
+    .alp-tile:hover { background: #eef2ff; border-color: #c7d2fe; }
+    .alp-tile .i { font-size: 24px; line-height: 1; }
+    .alp-tile b { color: #111827; display: block; font-size: 14.5px; margin-bottom: 2px; }
+    .alp-tile span { font-size: 12px; color: #6b7280; line-height: 1.5; }
+    .alp-close { float: right; border: none; background: #f3f4f6; border-radius: 10px; padding: 6px 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .alp-more { margin-top: 14px; font-size: 13px; color: #4b5563; cursor: pointer; font-weight: 700; }
+    .alp-toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 10050; box-shadow: 0 6px 20px rgba(0,0,0,.3); max-width: 90vw; }
+    /* 資料檢視 */
+    .alp-dv .bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .alp-dv .chip { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .alp-dv .chip.on { background: #1f2937; color: #fff; border-color: #1f2937; }
+    .alp-dv .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .alp-dv .tools input { flex: 1; min-width: 160px; border: 1px solid #d1d5db; border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+    .alp-dv .tools button, .alp-dv .tools a { border: none; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 800; cursor: pointer; text-decoration: none; }
+    .alp-card { border: 1px solid #e5e7eb; border-left: 6px solid #9ca3af; border-radius: 12px; padding: 10px 12px; margin-top: 10px; background: #fff; }
+    .alp-card.s0 { border-left-color: #dc2626; } .alp-card.s1 { border-left-color: #d97706; } .alp-card.s2 { border-left-color: #16a34a; } .alp-card.s3 { border-left-color: #9ca3af; }
+    .alp-card .top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+    .alp-card .tag { background: #eef2ff; color: #3730a3; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 800; }
+    .alp-card .time { font-size: 12.5px; color: #6b7280; }
+    .alp-card select, .alp-card input { border: 1px solid #d1d5db; border-radius: 8px; padding: 5px 8px; font-size: 13px; box-sizing: border-box; min-width: 0; width: 100%; }
+    .alp-card select { width: auto; }
+    .alp-card .mg { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px; margin-top: 8px; }
+    .alp-card dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; margin: 8px 0 0; font-size: 13.5px; }
+    .alp-card dt { color: #6b7280; font-weight: 700; }
+    .alp-card dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
+    .alp-empty { text-align: center; color: #9ca3af; padding: 30px 0; }
+</style>
+<script>
+/* ===== 最高管理員：雲端管理中心（資料檢視、處理狀態、網站設定同步給所有人） ===== */
+(function () {
+  var GAS = 'https://script.google.com/macros/s/AKfycbzcHrHSEVzuMCh8Q-t85OyrtVKgED3k-4XgTn7IKplrl-xhciBHXqd7MilLGb4HKsRw/exec';
+  var LV = 'alp_cfg_ver', TK = 'alp_admin_token';
+  var STATUS = ['待處理', '處理中', '已完成', '取消'];
+  var LEAD = ['收到時間', '處理狀態', '負責同事', '處理備註'];
+  var data = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function post(p) { return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) }).then(function (r) { return r.json(); }); }
+  function tok() { try { return sessionStorage.getItem(TK) || ''; } catch (e) { return ''; } }
+  function toast(t, ms) { var d = document.createElement('div'); d.className = 'alp-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, ms || 2600); }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---- 1. 開頁時：取得管理員在雲端存的最新網站設定（公告、文字、選項…），讓每位訪客看到一樣的內容 ---- */
+  try {
+    fetch(GAS + '?action=cfg').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.ver) return;
+      var lv = parseInt(localStorage.getItem(LV) || '0', 10);
+      if (j.ver <= lv) return;
+      var cur = {}; try { cur = JSON.parse(localStorage.getItem('alp_cfg') || '{}') || {}; } catch (e) {}
+      var n = j.cfg || {}; if (cur.adminHash) n.adminHash = cur.adminHash; if (cur.accts) n.accts = cur.accts;
+      localStorage.setItem('alp_cfg', JSON.stringify(n)); localStorage.setItem(LV, String(j.ver));
+      if (!sessionStorage.getItem('alp_cfg_reload')) { sessionStorage.setItem('alp_cfg_reload', '1'); location.reload(); }
+    }).catch(function () {});
+  } catch (e) {}
+
+  /* ---- 2. 登入：用同一組密碼取得雲端管理權限（密碼不存檔，只留一個 6 小時有效的通行碼） ---- */
+  window.alpCloudLogin = function (pwd) {
+    setState('連線雲端中…');
+    post({ action: 'login', pwd: pwd }).then(function (r) {
+      if (r && r.ok) {
+        sessionStorage.setItem(TK, r.token);
+        if (!r.ver) { try { var c = JSON.parse(localStorage.getItem('alp_cfg') || '{}'); if (c && Object.keys(c).length) window.alpCfgSaved(c, true); } catch (e) {} }
+        loadData();
+      } else setState(r && r.error === 'locked' ? '⚠️ 密碼錯誤太多次，請 15 分鐘後再登入' : '⚠️ 雲端密碼不符，無法讀取表單資料（請重新登入）');
+    }).catch(function () { setState('⚠️ 無法連線雲端，請檢查網路'); });
+  };
+  window.alpCloudPwd = function (oldP, newP) {
+    if (!tok()) return;
+    post({ action: 'pwd', token: tok(), oldPwd: oldP, newPwd: newP }).then(function (r) { toast(r && r.ok ? '☁️ 雲端密碼也已同步更新' : '⚠️ 雲端密碼更新失敗'); });
+  };
+
+  /* ---- 3. 管理員修改任何設定 → 自動同步到雲端，所有人都看得到 ---- */
+  var cfgTimer = null;
+  window.alpCfgSaved = function (c, silent) {
+    if (!document.body.classList.contains('alp-admin') && !silent) return;
+    if (!tok()) { if (!silent) toast('⚠️ 尚未連上雲端：這次修改只存在這台電腦'); return; }
+    clearTimeout(cfgTimer);
+    cfgTimer = setTimeout(function () {
+      var copy = JSON.parse(JSON.stringify(c || {})); delete copy.adminHash; delete copy.accts;
+      post({ action: 'saveCfg', token: tok(), cfg: copy }).then(function (r) {
+        if (r && r.ok) { localStorage.setItem(LV, String(r.ver)); if (!silent) toast('☁️ 已儲存並同步，所有人重新開啟網頁就會看到'); }
+        else toast('⚠️ 同步失敗（登入可能已過期，請重新登入）');
+      }).catch(function () { toast('⚠️ 同步失敗，請檢查網路'); });
+    }, 700);
+  };
+
+  /* ---- 4. 角色切換：顯示／隱藏管理中心 ---- */
+  window.alpOnRole = function (role) {
+    var on = role === 'admin';
+    document.body.classList.toggle('alp-admin', on);
+    if (!on) { try { sessionStorage.removeItem(TK); } catch (e) {} data = null; }
+  };
+
+  function setState(t) { var s = $('acState'); if (s) s.textContent = t; }
+
+  function loadData() {
+    if (!tok()) return Promise.resolve();
+    setState('讀取資料中…');
+    return post({ action: 'list', token: tok() }).then(function (r) {
+      if (!r || !r.ok) { setState(r && r.error === 'auth' ? '⚠️ 登入已過期，請登出後重新登入' : '⚠️ 讀取失敗'); return; }
+      data = r; renderStats();
+      setState('✅ 已連線 · 今日還可寄 ' + r.mailLeft + ' 封通知信');
+    }).catch(function () { setState('⚠️ 無法連線雲端'); });
+  }
+
+  function rowsOf(sheet) {
+    return sheet.rows.map(function (r) { var o = { _sheet: sheet.name, _key: sheet.key, _row: r.row, _h: sheet.header }; sheet.header.forEach(function (h, i) { o[h] = r.v[i]; }); return o; });
+  }
+  function renderStats() {
+    var box = $('acStats'); if (!box || !data) return;
+    if (!data.sheets.length) { box.innerHTML = '<span class="ac-state">目前還沒有任何表單資料。</span>'; return; }
+    box.innerHTML = data.sheets.map(function (s) {
+      var rows = rowsOf(s), p = rows.filter(function (o) { return (o['處理狀態'] || '待處理') === '待處理'; }).length;
+      return '<button class="ac-stat" data-k="' + esc(s.key) + '">' + esc(s.name) + '　<b>' + rows.length + '</b> 筆' + (p ? '　<span class="pend">待處理 ' + p + '</span>' : '') + '</button>';
+    }).join('');
+    box.querySelectorAll('.ac-stat').forEach(function (b) { b.onclick = function () { openViewer(b.getAttribute('data-k')); }; });
+    var a = $('acSheet'); if (a) a.href = data.url;
+  }
+
+  /* ---- 5. 全部表單資料（可篩選、搜尋、直接改處理狀態） ---- */
+  function openViewer(key) {
+    if (!tok()) { alert('尚未連上雲端資料，請登出後重新登入。'); return; }
+    var ov = document.createElement('div'); ov.className = 'alp-ov';
+    ov.innerHTML = '<div class="alp-box alp-dv"><button class="alp-close" id="dvX">✕ 關閉</button><h3>📊 全部表單資料</h3>' +
+      '<div class="alp-sub">客戶送出的資料都在這裡。可直接改「處理狀態／負責同事／處理備註」，會同步到 Google 試算表。</div>' +
+      '<div class="tools"><input id="dvQ" placeholder="🔍 搜尋公司、姓名、車牌、編號…"><button id="dvR" style="background:#e5e7eb;">↻ 重新整理</button><button id="dvX2" style="background:#16a34a;color:#fff;">⬇ 下載 Excel</button><a id="dvS" target="_blank" style="background:#1f2937;color:#fff;">開啟試算表</a></div>' +
+      '<div class="bar" id="dvT"></div><div class="bar" id="dvF"></div><div id="dvL"><div class="alp-empty">讀取中…</div></div></div>';
+    document.body.appendChild(ov);
+    var cur = { key: key || 'all', st: 'all', q: '' };
+    ov.querySelector('#dvX').onclick = function () { ov.remove(); };
+    ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    ov.querySelector('#dvQ').oninput = function () { cur.q = this.value.trim().toLowerCase(); draw(); };
+    ov.querySelector('#dvR').onclick = function () { $('dvL').innerHTML = '<div class="alp-empty">讀取中…</div>'; loadData().then(draw); };
+    ov.querySelector('#dvX2').onclick = exportXlsx;
+    function draw() {
+      if (!data) { $('dvL').innerHTML = '<div class="alp-empty">無法讀取資料</div>'; return; }
+      ov.querySelector('#dvS').href = data.url;
+      var all = []; data.sheets.forEach(function (s) { all = all.concat(rowsOf(s)); });
+      var tabs = [['all', '全部', all.length]].concat(data.sheets.map(function (s) { return [s.key, s.name, s.rows.length]; }));
+      $('dvT').innerHTML = tabs.map(function (t) { return '<button class="chip' + (cur.key === t[0] ? ' on' : '') + '" data-k="' + esc(t[0]) + '">' + esc(t[1]) + ' (' + t[2] + ')</button>'; }).join('');
+      $('dvT').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cur.key = b.getAttribute('data-k'); draw(); }; });
+      $('dvF').innerHTML = [['all', '全部狀態']].concat(STATUS.map(function (s) { return [s, s]; })).map(function (t) { return '<button class="chip' + (cur.st === t[0] ? ' on' : '') + '" data-s="' + esc(t[0]) + '">' + esc(t[1]) + '</button>'; }).join('');
+      $('dvF').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cur.st = b.getAttribute('data-s'); draw(); }; });
+      var list = all.filter(function (o) {
+        if (cur.key !== 'all' && o._key !== cur.key) return false;
+        if (cur.st !== 'all' && (o['處理狀態'] || '待處理') !== cur.st) return false;
+        if (cur.q) { var txt = o._h.map(function (h) { return o[h]; }).join(' ').toLowerCase(); if (txt.indexOf(cur.q) < 0) return false; }
+        return true;
+      }).sort(function (a, b) { return String(b['收到時間']).localeCompare(String(a['收到時間'])); });
+      if (!list.length) { $('dvL').innerHTML = '<div class="alp-empty">沒有符合的資料</div>'; return; }
+      $('dvL').innerHTML = list.slice(0, 300).map(function (o, i) {
+        var st = o['處理狀態'] || '待處理', si = STATUS.indexOf(st);
+        var fields = o._h.filter(function (h) { return LEAD.indexOf(h) < 0 && String(o[h] || '').trim(); }).map(function (h) {
+          var v = String(o[h]);
+          var cell = h === '照片連結' ? v.split(/\n/).map(function (u, j) { return /^https?:/.test(u) ? '<a href="' + esc(u) + '" target="_blank">📷 照片 ' + (j + 1) + '</a>' : esc(u); }).join('　') : esc(v);
+          return '<dt>' + esc(h) + '</dt><dd>' + cell + '</dd>';
+        }).join('');
+        return '<div class="alp-card s' + (si < 0 ? 0 : si) + '" data-i="' + i + '"><div class="top"><span><span class="tag">' + esc(o._sheet) + '</span>　<span class="time">' + esc(o['收到時間']) + '</span></span>' +
+          '<select class="st">' + STATUS.map(function (s) { return '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+          '<div class="mg"><input class="ow" placeholder="負責同事" value="' + esc(o['負責同事']) + '"><input class="nt" placeholder="處理備註" value="' + esc(o['處理備註']) + '"></div>' +
+          '<dl>' + fields + '</dl></div>';
+      }).join('') + (list.length > 300 ? '<div class="alp-empty">只顯示最新 300 筆，其餘請用搜尋或開啟試算表。</div>' : '');
+      $('dvL').querySelectorAll('.alp-card').forEach(function (card) {
+        var o = list[+card.getAttribute('data-i')];
+        var save = function (field, val) {
+          var p = { action: 'status', token: tok(), sheet: o._sheet, row: o._row };
+          p[field] = val;
+          post(p).then(function (r) {
+            if (r && r.ok) { o[field === 'status' ? '處理狀態' : field === 'owner' ? '負責同事' : '處理備註'] = val; syncBack(o); toast('✅ 已更新'); if (field === 'status') { card.className = 'alp-card s' + STATUS.indexOf(val); renderStats(); } }
+            else toast(r && r.error === 'auth' ? '⚠️ 登入已過期，請重新登入' : '⚠️ 更新失敗');
+          }).catch(function () { toast('⚠️ 更新失敗，請檢查網路'); });
+        };
+        card.querySelector('.st').onchange = function () { save('status', this.value); };
+        card.querySelector('.ow').onchange = function () { save('owner', this.value); };
+        card.querySelector('.nt').onchange = function () { save('note', this.value); };
+      });
+    }
+    function syncBack(o) {
+      data.sheets.forEach(function (s) { if (s.name !== o._sheet) return; s.rows.forEach(function (r) { if (r.row !== o._row) return; s.header.forEach(function (h, i) { if (LEAD.indexOf(h) >= 0 && o[h] !== undefined) r.v[i] = o[h]; }); }); });
+    }
+    if (data) draw(); else loadData().then(draw);
+  }
+  function exportXlsx() {
+    if (!data || !window.XLSX) { alert('資料尚未讀取完成'); return; }
+    var wb = XLSX.utils.book_new();
+    data.sheets.forEach(function (s) {
+      var ws = XLSX.utils.aoa_to_sheet([s.header].concat(s.rows.map(function (r) { return r.v; })));
+      ws['!cols'] = s.header.map(function (h) { return { wch: h === '處理備註' || h === '照片連結' ? 30 : Math.max(12, String(h).length * 2 + 2) }; });
+      XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0, 31));
+    });
+    var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
+    XLSX.writeFile(wb, '瑞芳園區_全部表單資料_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.xlsx');
+  }
+  window.alpOpenCloud = openViewer;
+
+  /* ---- 6. 修改網站內容：一個清楚的選單，點了再去改 ---- */
+  function clickBtn(id) { var b = $(id); if (b) b.click(); else alert('找不到此功能'); }
+  function openEditMenu() {
+    var ov = document.createElement('div'); ov.className = 'alp-ov';
+    var T = [
+      ['eb_text', '✏️', '修改頁面上的文字', '整頁變成可編輯，直接點文字打字，改完按「儲存」'],
+      ['eb_ann', '📢', '公告', '新增、修改、刪除首頁的園區公告'],
+      ['eb_list', '🍽️', '餐點與報修項目', '咖啡廳菜單、報修類別與細項'],
+      ['eb_fields', '✅', '表單欄位', '哪些欄位必填、選填或隱藏，也可新增欄位'],
+      ['eb_misc', '📝', '提示字與下拉選項', '輸入框提示、選項清單、系統訊息'],
+      ['eb_qr', '📱', '報修 QR Code', '產生並下載報修用的 QR Code'],
+      ['eb_pwd', '🔑', '變更管理員密碼', '修改登入密碼（雲端會一起更新）']
+    ];
+    var A = [
+      ['eb_acct', '👥', '帳號審核', '審核次要管理員的申請'],
+      ['eb_pub', '📤', '備份／匯出網頁檔', '下載含目前設定的網頁檔備份'],
+      ['eb_db', '🗄️', '資料庫連線（舊）', '舊版自訂資料庫設定，一般不需使用'],
+      ['eb_reset', '↩', '還原預設', '清除所有修改，回到原始內容']
+    ];
+    var tile = function (t) { return '<button class="alp-tile" data-b="' + t[0] + '"><span class="i">' + t[1] + '</span><span><b>' + t[2] + '</b><span>' + t[3] + '</span></span></button>'; };
+    ov.innerHTML = '<div class="alp-box"><button class="alp-close">✕ 關閉</button><h3>⚙️ 修改網站內容</h3>' +
+      '<div class="alp-sub">點選要修改的項目。儲存後會自動同步，所有人重新開啟網頁就會看到新內容。</div>' +
+      '<div class="alp-tiles">' + T.map(tile).join('') + '</div>' +
+      '<div class="alp-more">▸ 進階功能</div><div class="alp-tiles" id="alpAdv" style="display:none;margin-top:8px;">' + A.map(tile).join('') + '</div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('.alp-close').onclick = function () { ov.remove(); };
+    ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    ov.querySelector('.alp-more').onclick = function () { var a = ov.querySelector('#alpAdv'); var s = a.style.display === 'none'; a.style.display = s ? 'grid' : 'none'; this.textContent = (s ? '▾' : '▸') + ' 進階功能'; };
+    ov.querySelectorAll('.alp-tile').forEach(function (b) { b.onclick = function () { ov.remove(); clickBtn(b.getAttribute('data-b')); }; });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var panel = document.createElement('div'); panel.id = 'alpCloud';
+    panel.innerHTML = '<div class="ac-head"><b>👑 最高管理員 管理中心</b><span class="ac-state" id="acState">—</span></div>' +
+      '<div class="ac-big"><button id="acAll" style="background:#2563eb;">📊 查看全部表單資料<small>所有客戶送出的表單、照片、處理狀態</small></button>' +
+      '<button id="acEdit" style="background:#7c3aed;">✏️ 修改網站內容<small>公告、文字、菜單、欄位…點了再改</small></button></div>' +
+      '<div class="ac-stats" id="acStats"></div>' +
+      '<div class="ac-links">試算表：<a id="acSheet" target="_blank">開啟 Google 試算表</a>　·　<a id="acXlsx">⬇ 下載全部 Excel</a></div>';
+    var ap = $('adminPanel'); if (ap && ap.parentNode) ap.parentNode.insertBefore(panel, ap.nextSibling); else document.body.appendChild(panel);
+    $('acAll').onclick = function () { openViewer(); };
+    $('acEdit').onclick = openEditMenu;
+    $('acXlsx').onclick = function () { if (data) exportXlsx(); else loadData().then(exportXlsx); };
+    var fab = document.createElement('button'); fab.className = 'alp-fab'; fab.textContent = '⚙️ 管理選單'; fab.onclick = openEditMenu; document.body.appendChild(fab);
+  });
+})();
+</script>
+
     <script type="application/json" id="alp-baked-cfg">{}</script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -1396,7 +1665,7 @@
             const $ = id => document.getElementById(id);
             function bakedCfg() { try { const t = $('alp-baked-cfg'); return JSON.parse((t && t.textContent) || '{}') || {}; } catch (e) { return {}; } }
             function loadCfg() { try { const l = localStorage.getItem(CFG_KEY); if (l) return JSON.parse(l) || {}; } catch (e) {} return bakedCfg(); }
-            function saveCfg(c) { localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
+            function saveCfg(c) { localStorage.setItem(CFG_KEY, JSON.stringify(c)); try { if (window.alpCfgSaved) window.alpCfgSaved(c); } catch (e) {} }
             const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
             const MSG_DEF = {
@@ -1624,7 +1893,7 @@
             /* ---- 欄位設定視窗 ---- */
             function fxOpenPanel() {
                 if (editing) setEditMode(false, true);
-                const m = edModal('✅ 欄位設定（必填／選填／隱藏、自訂欄位）', '每個表單的每個欄位都可以設成「必填」、「選填」或「隱藏」，也可以新增自己的欄位。按「儲存」後立即生效（存在這台裝置）。要讓所有人看到，請再到「📤 發佈／備份」下載更新後的網頁檔並上線。');
+                const m = edModal('✅ 欄位設定（必填／選填／隱藏、自訂欄位）', '每個表單的每個欄位都可以設成「必填」、「選填」或「隱藏」，也可以新增自己的欄位。按「儲存」後立即生效，並自動同步給所有人。');
                 const sel = [];
                 const SEL = 'border:1px solid #d1d5db;border-radius:8px;padding:5px 6px;font-size:13.5px;font-weight:700;background:#fff;';
                 const COL = { req: '#dc2626', opt: '#475569', hide: '#9ca3af' };
@@ -1685,7 +1954,7 @@
                 edButtons(m, '💾 儲存欄位設定', () => {
                     sel.forEach(([k, s]) => fxSaveState(k, s.value));
                     if (typeof logAction === 'function') logAction('管理員修改欄位必填／選填設定');
-                    m.ov.remove(); alert('欄位設定已儲存並套用。\n要讓所有人看到，請到「📤 發佈／備份」下載更新後的網頁檔並上線。');
+                    m.ov.remove(); alert('欄位設定已儲存並套用，已同步給所有人。');
                 });
                 const rs = document.createElement('button'); rs.type = 'button'; rs.textContent = '↩ 欄位設定全部還原預設（不影響自訂欄位）';
                 rs.style.cssText = BTN + 'width:100%;margin-top:8px;background:#fff;border:1px solid #fecaca;color:#dc2626;';
@@ -1725,7 +1994,9 @@
             }
             function currentAdminHash() { return (loadCfg().adminHash) || localStorage.getItem('alp_admin_hash_v2') || ADMIN_HASH_DEFAULT; }
             function checkAdmin(email, pwd) {
-                return ADMIN_EMAILS.includes(email.trim().toLowerCase()) && sha256(ADMIN_SALT + pwd) === currentAdminHash();
+                const ok = ADMIN_EMAILS.includes(email.trim().toLowerCase()) && sha256(ADMIN_SALT + pwd) === currentAdminHash();
+                if (ok) { try { if (window.alpCloudLogin) window.alpCloudLogin(pwd); } catch (e) {} }
+                return ok;
             }
             function changeAdminPwd() {
                 const oldP = prompt('請輸入目前的管理員密碼：'); if (oldP === null) return;
@@ -1736,7 +2007,8 @@
                 const nh = sha256(ADMIN_SALT + n1);
                 localStorage.setItem('alp_admin_hash_v2', nh);
                 const cc = loadCfg(); cc.adminHash = nh; saveCfg(cc); cfg = cc;
-                alert('最高管理員密碼已變更。若要讓所有裝置都生效，請到「📤 發佈／備份」下載更新後的網頁檔並上線。');
+                try { if (window.alpCloudPwd) window.alpCloudPwd(oldP, n1); } catch (e) {}
+                alert('最高管理員密碼已變更，下次請用新密碼登入。');
             }
 
             /* ===== 次要管理員帳號（由最高管理員審核） ===== */
@@ -1767,7 +2039,8 @@
             document.body.appendChild(bar);
 
             function updateEditBar(role) {
-                bar.style.display = (role === 'admin') ? 'flex' : 'none';
+                bar.style.display = 'none';
+                try { if (window.alpOnRole) window.alpOnRole(role); } catch (e) {}
                 if (role !== 'admin' && editing) setEditMode(false, false);
             }
 
@@ -1776,6 +2049,7 @@
                 const btn = $('eb_text'), cancel = $('eb_cancel');
                 if (on) {
                     editing = true;
+                    bar.classList.add('alp-editing'); bar.style.display = 'flex';
                     document.body.classList.add('edit-mode');
                     edEnable(edShell, true);
                     btn.innerText = '💾 儲存文字'; btn.style.background = '#16a34a'; cancel.style.display = '';
@@ -1795,6 +2069,7 @@
                     }
                     edEnable(edShell, false);
                     editing = false;
+                    bar.classList.remove('alp-editing'); bar.style.display = 'none';
                     document.body.classList.remove('edit-mode');
                     edApplyInline(edShell);
                     btn.innerText = '✏️ 編輯頁面文字'; btn.style.background = '#5856d6'; cancel.style.display = 'none';
@@ -1939,7 +2214,7 @@
             }
             function edOpenPublish() {
                 if (editing) setEditMode(false, true);
-                const m = edModal('📤 發佈／備份', '目前的修改只存在「這台裝置的這個瀏覽器」，其他人開啟網頁看不到。要讓所有人看到新內容，請下載更新後的網頁檔，並取代網站上的原檔。');
+                const m = edModal('📤 發佈／備份', '修改內容已自動同步到雲端，不需要在這裡發佈。這裡只用來下載備份檔。');
                 const mk = (txt, bg, fn) => { const b = document.createElement('button'); b.style.cssText = BTN + 'width:100%;margin-top:12px;background:' + bg + ';color:#fff;'; b.textContent = txt; b.onclick = fn; m.box.appendChild(b); };
                 mk('📥 下載已寫入修改的網頁檔（供上線取代）', '#16a34a', () => { edBakeAndDownload(); });
                 mk('📤 匯出設定檔（備份）', '#0ea5e9', () => { edDownload('園區平台設定檔.json', JSON.stringify(loadCfg(), null, 2), 'application/json'); });
@@ -2161,7 +2436,7 @@
             function edOpenAnn() {
                 if (editing) setEditMode(false, true);
                 if (dbOn()) { openListLink('ann', '公告清單'); return; }
-                const m = edModal('📢 公告管理', '在這裡新增、修改、刪除園區公告。公告會顯示在首頁最上方，任何人（免登入）點開即可閱讀。儲存後只在這台裝置生效，請到「📤 發佈／備份」下載更新後的網頁檔並上線，所有人才看得到。');
+                const m = edModal('📢 公告管理', '在這裡新增、修改、刪除園區公告。公告會顯示在首頁最上方，任何人（免登入）點開即可閱讀。儲存後會自動同步，所有人重新開啟網頁就會看到。');
                 const body = el('div', ''); m.box.appendChild(body);
                 const cl = document.createElement('button'); cl.style.cssText = BTN + 'width:100%;margin-top:18px;background:#f3f4f6;color:#333;'; cl.textContent = '關閉'; cl.onclick = () => m.ov.remove(); m.box.appendChild(cl);
                 let draft = null, status = '';
@@ -2192,7 +2467,7 @@
                         const rec = { id: d.id, title: tI.value.trim(), body: bI.value.trim(), date: dt, tag: sel.value, pin: pc.checked, exp: eI.value || addDays(dt, ANN_DAYS) };
                         const arr = getAnn().filter(x => x.id !== rec.id); arr.push(rec); saveAll(arr);
                         logAction('管理員' + (editing_ ? '修改' : '發布') + '公告：' + rec.title);
-                        draft = null; status = '✅ 已儲存（尚未發佈到網站，請記得下載更新後的網頁檔）'; render();
+                        draft = null; status = '✅ 已儲存並同步，所有人都看得到'; render();
                     };
                     row.appendChild(sv);
                     if (editing_ || draft) { const cn = document.createElement('button'); cn.style.cssText = BTN + 'flex:1;background:#f3f4f6;color:#333;'; cn.textContent = '取消'; cn.onclick = () => { draft = null; render(); }; row.appendChild(cn); }
@@ -2516,6 +2791,7 @@
             document.querySelectorAll('.menu-item').forEach(item => {
                 item.addEventListener('click', function() {
                     const formId = this.getAttribute('data-form');
+                    if (formId === 'dataViewer' && currentRole === 'admin' && window.alpOpenCloud) { const k = this.getAttribute('data-key'); window.alpOpenCloud(k === '__all__' ? null : (k === 'license' ? 'plate' : k)); return; }
                     if (formId) {
                         showForm(formId);
                         if (formId === 'dataViewer') {
