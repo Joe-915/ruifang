@@ -263,6 +263,14 @@ async function save(){
   collect();
   const f = await fbInit();
   try {
+    const u = f.auth.currentUser;
+    if (!u) { toast('登入已過期，請重新按「管理」登入', 5000); return; }
+    if (!u.emailVerified) { await u.reload(); await u.getIdToken(true); }
+    if (!f.auth.currentUser.emailVerified) {
+      await f.A.sendEmailVerification(f.auth.currentUser).catch(() => {});
+      modal('<h3>📧 請先驗證信箱（只需一次）</h3><p>為了確認是你本人，需要先驗證信箱才能儲存。已寄一封驗證信到 <b>' + esc(u.email) + '</b>（若沒看到請檢查垃圾郵件）。</p><p>點信中的驗證連結後，回到這頁再按一次「💾 儲存」即可，剛剛修改的內容不會不見。</p><div class="row"><button onclick="this.closest(\'.modal\').remove()">好</button></div>');
+      return;
+    }
     await f.F.setDoc(f.F.doc(f.db, 'site', 'content'), { data: JSON.stringify(C), updatedAt: f.F.serverTimestamp(), updatedBy: f.auth.currentUser.email });
     toast('✅ 已儲存，首頁已更新');
   } catch (e) { toast('儲存失敗：' + (e.code || e.message), 5000); }
