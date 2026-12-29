@@ -1438,6 +1438,12 @@
     var on = role === 'admin';
     document.body.classList.toggle('alp-admin', on);
     document.body.classList.toggle('alp-sub', role === 'sub');
+    var card = $('loginEntryCard');
+    if (card) {
+      if (!card.getAttribute('data-orig')) card.setAttribute('data-orig', card.innerHTML);
+      if (on || role === 'sub') card.innerHTML = '<div class="icon" style="background:#dcfce7; color:#16a34a;">✅</div><div class="title">已登入（' + (on ? '最高管理員' : '次要管理員') + '） <span class=en>Logged in</span></div><div class="desc">' + (on ? '點此前往管理中心' : '點此查看全部表單資料') + ' <span class=en>' + (on ? 'Open admin center' : 'View all records') + '</span></div>';
+      else card.innerHTML = card.getAttribute('data-orig');
+    }
     if (!on && role !== 'sub') { try { sessionStorage.removeItem(TK); sessionStorage.removeItem(SX); } catch (e) {} data = null; }
   };
 
@@ -1653,6 +1659,7 @@
     $('acAll').onclick = function () { openViewer(); };
     $('acEdit').onclick = openEditMenu;
     $('acXlsx').onclick = function () { if (data) exportXlsx(); else loadData().then(exportXlsx); };
+    window.alpOpenCenter = function () { var p = $('alpCloud'); if (!p) { openEditMenu(); return; } p.scrollIntoView({ behavior: 'smooth', block: 'center' }); p.style.transition = 'box-shadow .3s'; p.style.boxShadow = '0 0 0 4px #f59e0b'; setTimeout(function () { p.style.boxShadow = ''; }, 1600); };
     var fab = document.createElement('button'); fab.className = 'alp-fab'; fab.textContent = '⚙️ 管理選單'; fab.onclick = openEditMenu; document.body.appendChild(fab);
   });
 })();
@@ -2872,7 +2879,8 @@
             });
             document.getElementById('loginEntryCard').addEventListener('click', function() {
                 if (!isAdmin) toggleLoginModal(true);
-                else logAction('開啟登入視窗（已登入）');
+                else if (currentRole === 'admin' && window.alpOpenCenter) window.alpOpenCenter();
+                else if (window.alpOpenCloud) window.alpOpenCloud(null);
             });
 
             const authBtn = document.getElementById('authBtn');
