@@ -1003,14 +1003,6 @@
                         </select>
                     </div>
 
-                    <div class="ios-group">
-                        <label>是否影響營運 <span class="req">*</span></label>
-                        <div class="radio-group" style="padding-top:6px;">
-                            <label class="radio-label"><input type="radio" name="r_impact" id="r_impact_yes" value="是"> 是</label>
-                            <label class="radio-label"><input type="radio" name="r_impact" id="r_impact_no" value="否" checked> 否</label>
-                        </div>
-                    </div>
-
                     <div class="sub-card" style="background:#f0f7ff; border-color:#bfdbfe;">
                         <div class="sub-card-title" style="color:#1d4ed8;">📷 現場照片上傳（非必填，最多 5 張）</div>
                         <div class="field-hint" style="margin-bottom:12px;">如情況允許，請上傳現場照片，以利快速判斷與派工。若無法提供照片，請於詳細說明欄位註明原因。</div>
@@ -3341,7 +3333,6 @@
                     "樓層": document.getElementById('r_floor').value,
                     "報修類別": primarySelect.options[primarySelect.selectedIndex].text,
                     "詳細報修項目": document.getElementById('subCategory').value,
-                    "是否影響營運": document.querySelector('input[name="r_impact"]:checked').value,
                     "上傳照片數": `${photoCount} 張`,
                     "故障描述": document.getElementById('r_desc').value,
                 });
