@@ -3031,7 +3031,6 @@
                             <option value="轎車">🚗 轎車 Car</option>
                             <option value="機車">🛵 機車 Scooter</option>
                             <option value="貨車">🚚 貨車 Truck</option>
-                            <option value="聯結車">🚛 聯結車 Trailer</option>
                             <option value="其他">其他 Other</option>
                         </select>
                     </div>
@@ -3049,14 +3048,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="grid-2col">
-                        <div class="ios-group">
-                            <label>是否需要夜間通行 <span class=en>Night access needed?</span></label>
-                            <select class="ios-input v-night">
-                                <option value="否">否 No</option>
-                                <option value="是">是 Yes</option>
-                            </select>
-                        </div>
+                    <div>
                         <div class="ios-group" style="margin-bottom:0;">
                             <label>備註 <span class=en>Remarks</span></label>
                             <input type="text" class="ios-input v-remark" placeholder="公務車 / 私家車 / 卸貨車 / Company / private / delivery vehicle">
@@ -3378,7 +3370,6 @@
                     "車種": vc.querySelector('.v-type').value,
                     "聯絡電話": vc.querySelector('.v-phone').value.trim(),
                     "通行類型": vc.querySelector('.v-pass-type').value,
-                    "夜間通行": vc.querySelector('.v-night').value,
                     "備註": vc.querySelector('.v-remark').value.trim() || "無"
                 }));
 
@@ -3635,7 +3626,7 @@
                         let vehHtml = '<div style="display:flex; flex-direction:column; gap:8px;">';
                         if (Array.isArray(row["車輛明細"])) {
                             row["車輛明細"].forEach(v => {
-                                vehHtml += `<div style="background:#eff6ff; padding:8px; border-radius:8px; border:1px solid #bfdbfe;"><b>🚘 ${v["車牌號碼"]}</b>（${v["車種"]}）<br>車主: ${v["車主姓名"]}｜電話: ${v["聯絡電話"]}<br>類型: ${v["通行類型"]}｜夜間: ${v["夜間通行"]}<br>備註: ${v["備註"]}</div>`;
+                                vehHtml += `<div style="background:#eff6ff; padding:8px; border-radius:8px; border:1px solid #bfdbfe;"><b>🚘 ${v["車牌號碼"]}</b>（${v["車種"]}）<br>車主: ${v["車主姓名"]}｜電話: ${v["聯絡電話"]}<br>類型: ${v["通行類型"]}${v["夜間通行"] ? "｜夜間: " + v["夜間通行"] : ""}<br>備註: ${v["備註"]}</div>`;
                             });
                         }
                         vehHtml += '</div>';
@@ -3725,7 +3716,7 @@
                         }
                         let vehSummary = "";
                         if (Array.isArray(row["車輛明細"])) {
-                            vehSummary = row["車輛明細"].map(v => `${v["車牌號碼"]}(${v["車種"]}/${v["通行類型"]}/夜間:${v["夜間通行"]}/車主:${v["車主姓名"]}/${v["聯絡電話"]})`).join(' | ');
+                            vehSummary = row["車輛明細"].map(v => `${v["車牌號碼"]}(${v["車種"]}/${v["通行類型"]}${v["夜間通行"] ? "/夜間:" + v["夜間通行"] : ""}/車主:${v["車主姓名"]}/${v["聯絡電話"]})`).join(' | ');
                         }
                         formattedData.push({
                             "項次": index + 1,
