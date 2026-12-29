@@ -3158,6 +3158,13 @@
                                 <input type="number" class="ios-input cf-qty" value="1" min="1" max="50" required>
                             </div>
                         </div>
+                        <div class="ios-group cf-base-group" style="display:none;">
+                            <label>要飯還是麵？ <span class=en>Rice or noodles?</span> <span class="req">*</span></label>
+                            <div class="radio-group" style="padding-top:6px;">
+                                <label class="radio-label"><input type="radio" class="cf-base" name="cf_base_${cafeMealCount}" value="飯"> 🍚 飯 <span class=en>Rice</span></label>
+                                <label class="radio-label"><input type="radio" class="cf-base" name="cf_base_${cafeMealCount}" value="麵"> 🍜 麵 <span class=en>Noodles</span></label>
+                            </div>
+                        </div>
 
                         <div style="border-top:1px dashed #fcd34d; padding-top:10px; margin-top:8px;">
                             <div class="sub-card-title" style="font-size:13px; color:#b45309;">⚙️ 主餐客製化選項（可複選） <span class=en>Customization (multiple allowed)</span></div>
@@ -3217,6 +3224,13 @@
                         </div>
                     </div>
                 `;
+
+                const cfMain = card.querySelector('.cf-main'), cfBaseGroup = card.querySelector('.cf-base-group');
+                cfMain.addEventListener('change', function() {
+                    const both = /飯\s*\/\s*麵/.test(this.value);
+                    cfBaseGroup.style.display = both ? 'block' : 'none';
+                    cfBaseGroup.querySelectorAll('.cf-base').forEach(r => { r.required = both; if (!both) r.checked = false; });
+                });
 
                 const sideDrinkSelect = card.querySelector('.cf-side-drink');
                 const coffeeOptGroup = card.querySelector('.cf-coffee-opt-group');
@@ -3446,7 +3460,9 @@
                 let mealsList = [];
 
                 mealCards.forEach((card, idx) => {
-                    const mainItem = card.querySelector('.cf-main').value;
+                    const baseEl = card.querySelector('.cf-base:checked');
+                    const base = baseEl ? baseEl.value : '';
+                    const mainItem = card.querySelector('.cf-main').value + (base ? '【' + base + '】' : '');
                     const qty = card.querySelector('.cf-qty').value;
                     const size = card.querySelector('.cf-size').value;
                     const checkedOpts = Array.from(card.querySelectorAll('.cf-opt-cb:checked')).map(cb => cb.value);
@@ -3460,6 +3476,7 @@
                         "餐點序號": idx + 1,
                         "主餐": mainItem,
                         "數量": qty,
+                        "飯或麵": base || "不適用",
                         "飯麵量": size,
                         "客製化選項": customStr,
                         "附餐飲品": `${sideDrink}${coffeeOpt} [${sideIce}]`
