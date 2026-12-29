@@ -1176,7 +1176,15 @@
 
                     <div class="sub-card" style="background:#fdf2f8; border-color:#fbcfe8;">
                         <div class="sub-card-title" style="color:#be185d;">🍹 單點飲料加購區（可複選，數量與冰溫獨立設定） <span class=en>Add-on Drinks (choose any; set quantity and ice for each)</span></div>
-                        <div id="drinkCheckboxContainer"></div>
+                        <div class="ios-group" style="margin-bottom:8px;">
+                            <label>要加購單點飲料嗎？ <span class=en>Add drinks?</span></label>
+                            <div class="radio-group" style="padding-top:6px;">
+                                <label class="radio-label"><input type="radio" name="f_drink_yn" id="f_drink_no" value="否" checked> 不需要 <span class=en>No</span></label>
+                                <label class="radio-label"><input type="radio" name="f_drink_yn" id="f_drink_yes" value="是"> 要加購 <span class=en>Yes</span></label>
+                            </div>
+                        </div>
+                        <div id="drinkCheckboxContainer" style="display:none;"></div>
+                        <script>(function(){var c=document.getElementById("drinkCheckboxContainer");function upd(){var on=document.getElementById("f_drink_yes").checked;c.style.display=on?"":"none";if(!on)c.querySelectorAll(".add-drink-cb").forEach(function(cb){cb.checked=false;});}document.getElementById("f_drink_yes").addEventListener("change",upd);document.getElementById("f_drink_no").addEventListener("change",upd);document.getElementById("formCafe").addEventListener("reset",function(){setTimeout(upd,0);});})();</script>
                     </div>
 
                     <style>.ios-group:has(#f_amount) > label::after, .ios-group:has(#f_cutoff) > label::after { content: none !important; }</style>
@@ -3253,6 +3261,26 @@
                 setTimeout(cafeCalcTotal, 300);
             })();
 
+            /* ===== 咖啡廳：國定假日不接受訂餐（自動同步政府行政機關辦公日曆） ===== */
+            const TW_HOLIDAYS = {};
+            const TW_HOLIDAY_FIXED = { '0101': '開國紀念日', '0228': '和平紀念日', '0404': '兒童節', '0501': '勞動節', '0928': '教師節', '1010': '國慶日', '1025': '臺灣光復暨金門古寧頭大捷紀念日', '1225': '行憲紀念日' };
+            (function loadTwHolidays() {
+                const y = new Date().getFullYear();
+                [y, y + 1].forEach(yr => {
+                    fetch('https://cdn.jsdelivr.net/gh/imsyuan/taiwan-holidays/data/' + yr + '/holidays.json')
+                        .then(r => r.ok ? r.json() : [])
+                        .then(list => { (list || []).forEach(h => { if (h && h.isHoliday && h.date) TW_HOLIDAYS[String(h.date)] = h.description || '國定假日'; }); TW_HOLIDAYS['_loaded_' + yr] = true; })
+                        .catch(() => {});
+                });
+            })();
+            function twHolidayName(dateVal) {
+                const k = String(dateVal || '').replace(/-/g, '');
+                if (k.length !== 8) return '';
+                if (TW_HOLIDAYS[k]) return TW_HOLIDAYS[k];
+                if (!TW_HOLIDAYS['_loaded_' + k.slice(0, 4)] && TW_HOLIDAY_FIXED[k.slice(4)]) return TW_HOLIDAY_FIXED[k.slice(4)];
+                return '';
+            }
+
             /* ===== 咖啡廳：當日 10:50 截止 ===== */
             function cafeTW() {
                 const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).reduce((o, x) => (o[x.type] = x.value, o), {});
@@ -3262,6 +3290,8 @@
                 if (!dateVal) return '';
                 const t = cafeTW();
                 if (dateVal < t.today) return '取餐日期已經過了，請重新選擇。\nThis pickup date has passed. Please choose another date.';
+                const hn = twHolidayName(dateVal);
+                if (hn) return dateVal + ' 是國定假日（' + hn + '），咖啡廳不營業，請改選其他取餐日期。\n' + dateVal + ' is a public holiday; the café is closed. Please choose another date.';
                 if (dateVal === t.today && t.min >= 10 * 60 + 50) return '今日訂單已於上午 10:50 截止，請改選其他取餐日期，或直接聯繫咖啡廳。\nToday\'s orders closed at 10:50. Please choose another date or contact the café.';
                 return '';
             }
