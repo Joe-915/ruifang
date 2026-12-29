@@ -203,7 +203,7 @@ async function loadContent(){
   const r = await fetch('content.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; return parseTxt(await r.text());
 }
 
-/* ---- Firebase 登入（信箱連結） ---- */
+/* ---- Firebase 登入（信箱＋密碼） ---- */
 async function fbInit(){
   if (fb) return fb;
   const [{ initializeApp }, A, F] = await Promise.all([import(SDK+'firebase-app.js'), import(SDK+'firebase-auth.js'), import(SDK+'firebase-firestore.js')]);
@@ -214,29 +214,39 @@ async function fbInit(){
 }
 const isAdmin = u => u && ADMINS.includes(String(u.email||'').toLowerCase());
 function modal(html){ const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = '<div class="mbox">' + html + '</div>'; document.body.appendChild(m); m.onclick = e => { if (e.target === m) m.remove(); }; return m; }
+const ERR = { 'auth/invalid-credential':'信箱或密碼錯誤', 'auth/wrong-password':'信箱或密碼錯誤', 'auth/user-not-found':'信箱或密碼錯誤', 'auth/invalid-email':'信箱格式不正確',
+  'auth/too-many-requests':'嘗試次數過多，請稍後再試', 'auth/email-already-in-use':'這個信箱已經設定過密碼，請直接登入；忘記密碼請按「忘記密碼」', 'auth/weak-password':'密碼至少需要 6 個字元', 'auth/network-request-failed':'網路連線失敗，請稍後再試' };
+const errMsg = e => ERR[e && e.code] || ('發生錯誤：' + ((e && (e.code || e.message)) || ''));
 async function openAdmin(){
-  if (!READY) { modal('<h3>🔐 管理員登入</h3><p>信箱登入功能設定中，完成後即可使用。</p><div class="row"><button onclick="this.closest(\'.modal\').remove()">關閉</button></div>'); return; }
   const f = await fbInit();
   if (isAdmin(f.auth.currentUser)) return startEdit();
-  const m = modal('<h3>🔐 管理員登入</h3><p>輸入管理員信箱，我們會寄一封登入信給你。到信箱點信中的連結，就會直接進入編輯模式。</p><input type="email" id="mEmail" value="' + esc(localStorage.getItem('alp_login_email') || ADMINS[0]) + '"><div class="row"><button id="mCancel">取消</button><button id="mSend" style="background:#5856d6;color:#fff">寄送登入信</button></div>');
-  m.querySelector('#mCancel').onclick = () => m.remove();
-  m.querySelector('#mSend').onclick = async () => {
-    const email = m.querySelector('#mEmail').value.trim().toLowerCase();
+  const m = modal('<h3>🔐 管理員登入</h3><p id="mTip">請輸入管理員信箱與密碼。</p>' +
+    '<input type="email" id="mEmail" autocomplete="username" value="' + esc(ADMINS[0]) + '">' +
+    '<input type="password" id="mPw" autocomplete="current-password" placeholder="密碼" style="margin-top:0">' +
+    '<input type="password" id="mPw2" autocomplete="new-password" placeholder="再輸入一次密碼" style="margin-top:0" hidden>' +
+    '<div class="row" style="justify-content:space-between;align-items:center"><span style="display:flex;flex-direction:column;gap:4px;font-size:12.5px">' +
+    '<a href="#" id="mFirst" style="color:#5856d6;font-weight:700">第一次使用：設定密碼</a><a href="#" id="mForgot" style="color:#6b7280">忘記密碼</a></span>' +
+    '<span style="display:flex;gap:8px"><button id="mCancel">取消</button><button id="mGo" style="background:#5856d6;color:#fff">登入</button></span></div>');
+  let setup = false; const q = s => m.querySelector(s);
+  q('#mCancel').onclick = () => m.remove();
+  q('#mPw').onkeydown = q('#mPw2').onkeydown = e => { if (e.key === 'Enter') q('#mGo').click(); };
+  q('#mFirst').onclick = e => { e.preventDefault(); setup = !setup; q('#mPw2').hidden = !setup; q('#mGo').textContent = setup ? '設定密碼並登入' : '登入';
+    q('#mTip').textContent = setup ? '第一次使用：請自己設定一組密碼（至少 6 個字元），輸入兩次。' : '請輸入管理員信箱與密碼。'; q('#mFirst').textContent = setup ? '← 返回登入' : '第一次使用：設定密碼'; q('#mPw').placeholder = setup ? '設定密碼（至少 6 個字元）' : '密碼'; };
+  q('#mForgot').onclick = async e => { e.preventDefault(); const email = q('#mEmail').value.trim().toLowerCase();
     if (!ADMINS.includes(email)) { toast('此信箱沒有管理權限'); return; }
+    try { await f.A.sendPasswordResetEmail(f.auth, email); toast('已寄出重設密碼信到 ' + email + '（若沒看到請檢查垃圾郵件）', 6000); } catch (err) { toast(errMsg(err), 5000); } };
+  q('#mGo').onclick = async () => {
+    const email = q('#mEmail').value.trim().toLowerCase(), pw = q('#mPw').value;
+    if (!ADMINS.includes(email)) { toast('此信箱沒有管理權限'); return; }
+    if (!pw) { toast('請輸入密碼'); return; }
+    if (setup && pw !== q('#mPw2').value) { toast('兩次輸入的密碼不一樣'); return; }
+    q('#mGo').disabled = true;
     try {
-      await f.A.sendSignInLinkToEmail(f.auth, email, { url: location.origin + location.pathname + '?login=1', handleCodeInApp: true });
-      localStorage.setItem('alp_login_email', email);
-      m.querySelector('.mbox').innerHTML = '<h3>📧 登入信已寄出</h3><p>請到 <b>' + esc(email) + '</b> 收信，點信中的「登入」連結（寄件者為 noreply@…firebaseapp.com，若沒看到請檢查垃圾郵件）。</p><p>點連結後會自動回到首頁並進入編輯模式。</p><div class="row"><button onclick="this.closest(\'.modal\').remove()">好</button></div>';
-    } catch (e) { toast('寄送失敗：' + (e.code || e.message), 5000); }
+      if (setup) await f.A.createUserWithEmailAndPassword(f.auth, email, pw); else await f.A.signInWithEmailAndPassword(f.auth, email, pw);
+      m.remove(); if (isAdmin(f.auth.currentUser)) startEdit(); else toast('此信箱沒有管理權限');
+    } catch (err) { toast(errMsg(err), 5000); q('#mGo').disabled = false; }
   };
-}
-async function finishLinkLogin(){
-  const f = await fbInit();
-  if (!f.A.isSignInWithEmailLink(f.auth, location.href)) return;
-  let email = localStorage.getItem('alp_login_email') || prompt('請輸入你剛才用來登入的信箱：', ADMINS[0]);
-  try { await f.A.signInWithEmailLink(f.auth, (email||'').trim(), location.href); history.replaceState(null, '', location.pathname); }
-  catch (e) { history.replaceState(null, '', location.pathname); toast('登入連結已失效，請重新按「管理」寄送一次', 5000); return; }
-  if (isAdmin(f.auth.currentUser)) startEdit(); else toast('此信箱沒有管理權限');
+  setTimeout(() => q('#mPw').focus(), 50);
 }
 function startEdit(){ editing = true; document.body.classList.add('editing'); $('ebar').hidden = false; $('adminBtn').hidden = true; render(); toast('已進入編輯模式'); }
 async function save(){
@@ -253,10 +263,8 @@ $('bAdd').onclick = () => { collect(); C.announcements = C.announcements || []; 
   C.announcements.unshift({ title:'（點這裡輸入公告標題）', body:'（點這裡輸入公告內容）', date:t, until:u.getFullYear()+'-'+String(u.getMonth()+1).padStart(2,'0')+'-'+String(u.getDate()).padStart(2,'0'), pinned:false, tag:'公告', tagColor:'#2563eb' }); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 $('bOut').onclick = async () => { if (!confirm('要登出並離開編輯模式嗎？（未儲存的修改會遺失）')) return; const f = await fbInit(); await f.A.signOut(f.auth); location.href = location.pathname; };
 
-loadContent().then(c => { C = c; render();
-  if (READY && /[?&](login=1|apiKey=|oobCode=)/.test(location.search)) finishLinkLogin();
-  else if (location.hash === '#admin') openAdmin();
-}).catch(() => { $('annList').innerHTML = '<div class="ann"><div class="ann-b">內容載入失敗，請稍後再試，或撥打 02-8751-9639。</div></div>'; });
+loadContent().then(c => { C = c; render(); if (location.hash === '#admin') openAdmin(); })
+  .catch(() => { $('annList').innerHTML = '<div class="ann"><div class="ann-b">內容載入失敗，請稍後再試，或撥打 02-8751-9639。</div></div>'; });
 </script>
 </body>
 </html>
