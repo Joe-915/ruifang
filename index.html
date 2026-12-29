@@ -41,6 +41,7 @@ body{background:#334155;color:var(--text);min-height:100vh;display:flex;justify-
 .btns{display:flex;flex-direction:column;gap:8px}
 .btn{display:inline-block;text-align:center;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap}
 .btn.call{background:#dc2626;color:#fff}.btn.line{background:#06c755;color:#fff}
+.sec-t .en{font-size:13px;font-weight:700;color:var(--sub);margin-left:4px}
 .foot{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 4px}
 @media (max-width:600px){body{padding:0}.app{border-radius:0;min-height:100vh}.hdr{padding:16px;flex-wrap:nowrap;align-items:flex-start}.hdr h1{font-size:19px}.admin-link{padding:6px 10px;font-size:12px}.wrap{padding:4px 14px 24px}.grid{gap:12px}.item{padding:18px 10px}.help{grid-template-columns:1fr}.btns{flex-direction:row}.btn{flex:1}}
 /* ===== 編輯模式 ===== */
@@ -81,26 +82,26 @@ body.editing .app{border-radius:0 0 24px 24px}
 <div class="app">
   <div class="hdr">
     <div><div class="brand" id="brand" data-p="site.brand"></div><h1 id="title" data-p="site.title"></h1></div>
-    <a class="admin-link" href="#admin" id="adminBtn">🔐 管理</a>
+    <a class="admin-link" href="#admin" id="adminBtn">🔐 管理 Admin</a>
   </div>
   <div class="wrap">
-    <div class="sec"><div class="sec-t">📢 園區最新公告</div><div class="sec-s">園區最新消息 · 免登入即可查看</div></div>
+    <div class="sec"><div class="sec-t">📢 園區最新公告 <span class="en">Latest Announcements</span></div><div class="sec-s">園區最新消息 · 免登入即可查看｜Park news · No login required</div></div>
     <div id="annList"></div>
-    <button class="more" id="annMore" hidden>📂 查看過往公告</button>
+    <button class="more" id="annMore" hidden>📂 查看過往公告 Past Announcements</button>
     <div id="annOld" hidden></div>
 
     <div class="banner"><div class="t" id="bT" data-p="banner.title"></div><div class="d" id="bD" data-p="banner.desc"></div></div>
 
-    <div class="sec"><div class="sec-t">🏢 租戶與訪客服務</div><div class="sec-s">免登入即可使用 · 點擊圖示填表</div></div>
+    <div class="sec"><div class="sec-t">🏢 租戶與訪客服務 <span class="en">Tenant &amp; Visitor Services</span></div><div class="sec-s">免登入即可使用 · 點擊圖示填表｜No login required · Tap an icon to fill out a form</div></div>
     <div class="guide"><div class="t" id="gT" data-p="guide.title"></div><div class="d" id="gD" data-p="guide.desc"></div></div>
     <div class="grid" id="svc"></div>
 
     <div class="help">
       <div><div class="t">📞 <span data-p="contact.name" id="cN"></span></div>
-        <div class="d">電話：<span data-p="contact.phone" id="cP"></span><br><span data-p="contact.ext" id="cE"></span><br><span data-p="contact.hours" id="cH"></span><br>現場照片請傳 LINE 官方帳號 <span data-p="contact.line" id="cL"></span></div></div>
-      <div class="btns"><a class="btn call" id="cCall">📞 撥打電話</a><a class="btn line" id="cLine" target="_blank" rel="noopener">💬 LINE 傳照片</a></div>
+        <div class="d">電話 Tel：<span data-p="contact.phone" id="cP"></span><br><span data-p="contact.ext" id="cE"></span><br><span data-p="contact.hours" id="cH"></span><br>現場照片請傳 LINE 官方帳號 Send photos via LINE：<span data-p="contact.line" id="cL"></span></div></div>
+      <div class="btns"><a class="btn call" id="cCall">📞 撥打電話 Call</a><a class="btn line" id="cLine" target="_blank" rel="noopener">💬 LINE 傳照片 Send Photos</a></div>
     </div>
-    <div class="foot">© 永聯物流開發股份有限公司 瑞芳園區管理中心</div>
+    <div class="foot">© 永聯物流開發股份有限公司 瑞芳園區管理中心｜Ally Logistic Property · Ruifang Park Management Center</div>
   </div>
 </div>
 <script type="module">
@@ -132,7 +133,7 @@ function annHtml(a, i){
   const tagOpts = TAGS.map(([v,n]) => '<option value="'+v+'"'+(a.tagColor===v?' selected':'')+'>'+n+'</option>').join('');
   return '<div class="ann'+(a.pinned?' pin':'')+(editing&&old?' old':'')+'"><div class="ann-h">'+(a.pinned?'<span class="tag" style="background:#f59e0b">📌 置頂</span>':'')+
     (a.tag?'<span class="tag" style="background:'+esc(a.tagColor||'#2563eb')+'">'+esc(a.tag)+'</span>':'')+
-    '<span class="date">'+esc(dt)+(editing&&old?'（已到期，首頁不顯示）':'')+'</span></div>'+
+    '<span class="date">'+esc(dt)+(editing&&old?'（已到期，首頁不顯示 Expired）':'')+'</span></div>'+
     '<div class="ann-t" data-p="announcements.'+i+'.title">'+esc(a.title)+'</div>'+
     '<div class="ann-b" data-p="announcements.'+i+'.body">'+(editing?esc(a.body):linkify(a.body))+'</div>'+
     '<div class="ectl"><label>發布 <input type="date" data-i="announcements.'+i+'.date" value="'+esc(a.date)+'"></label>'+
@@ -148,14 +149,14 @@ function render(){
   document.querySelectorAll('.hdr [data-p], .banner [data-p], .guide [data-p], .help [data-p]').forEach(el => el.textContent = getP(c, el.dataset.p) ?? '');
   const t = today(), idx = (c.announcements||[]).map((a,i)=>[a,i]).sort(([a],[b])=>(b.pinned-a.pinned)||String(b.date).localeCompare(String(a.date)));
   const cur = editing ? idx : idx.filter(([a]) => !a.until || a.until >= t), old = editing ? [] : idx.filter(([a]) => a.until && a.until < t);
-  $('annList').innerHTML = cur.length ? cur.map(([a,i])=>annHtml(a,i)).join('') : '<div class="ann"><div class="ann-b" style="color:#6b7280">目前沒有新的公告。</div></div>';
+  $('annList').innerHTML = cur.length ? cur.map(([a,i])=>annHtml(a,i)).join('') : '<div class="ann"><div class="ann-b" style="color:#6b7280">目前沒有新的公告。No new announcements.</div></div>';
   $('annMore').hidden = !old.length; $('annOld').hidden = true;
   $('annMore').onclick = () => { $('annOld').hidden = !$('annOld').hidden; };
   $('annOld').innerHTML = old.map(([a,i])=>annHtml(a,i)).join('');
   $('svc').innerHTML = (c.services||[]).map((s,i) => {
     const on = !!(s.url && s.url.trim());
     const bgOpts = BGS.map(([v,n]) => '<option value="'+v+'"'+(s.iconBg===v?' selected':'')+'>'+n+'</option>').join('');
-    return '<a class="item'+(on||editing?'':' off')+'" '+(on&&!editing?'href="'+esc(s.url)+'"':'')+'><div class="ic" style="background:'+esc(s.iconBg||'#e5f1ff')+'"><span data-p="services.'+i+'.icon">'+esc(s.icon)+'</span></div><div class="t" data-p="services.'+i+'.title">'+esc(s.title)+'</div><div class="d" data-p="services.'+i+'.desc">'+esc(s.desc)+'</div>'+(on||editing?'':'<div class="soon">即將開放</div>')+
+    return '<a class="item'+(on||editing?'':' off')+'" '+(on&&!editing?'href="'+esc(s.url)+'"':'')+'><div class="ic" style="background:'+esc(s.iconBg||'#e5f1ff')+'"><span data-p="services.'+i+'.icon">'+esc(s.icon)+'</span></div><div class="t" data-p="services.'+i+'.title">'+esc(s.title)+'</div><div class="d" data-p="services.'+i+'.desc">'+esc(s.desc)+'</div>'+(on||editing?'':'<div class="soon">即將開放 Coming soon</div>')+
       '<div class="ectl"><label style="flex:1">表單連結 <input type="url" data-i="services.'+i+'.url" value="'+esc(s.url)+'" placeholder="貼上表單網址；留空＝即將開放"></label><label>底色 <select data-i="services.'+i+'.iconBg">'+bgOpts+'</select></label></div></a>';
   }).join('');
   const k = c.contact||{};
@@ -268,7 +269,7 @@ $('bAdd').onclick = () => { collect(); C.announcements = C.announcements || []; 
 $('bOut').onclick = async () => { if (!confirm('要登出並離開編輯模式嗎？（未儲存的修改會遺失）')) return; const f = await fbInit(); await f.A.signOut(f.auth); location.href = location.pathname; };
 
 loadContent().then(c => { C = c; render(); if (location.hash === '#admin') openAdmin(); })
-  .catch(() => { $('annList').innerHTML = '<div class="ann"><div class="ann-b">內容載入失敗，請稍後再試，或撥打 02-8751-9639。</div></div>'; });
+  .catch(() => { $('annList').innerHTML = '<div class="ann"><div class="ann-b">內容載入失敗，請稍後再試，或撥打 02-8751-9639。Failed to load. Please try again later or call 02-8751-9639.</div></div>'; });
 </script>
 </body>
 </html>
