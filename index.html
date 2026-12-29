@@ -1155,7 +1155,7 @@
                     </div>
                     <div class="ios-group"><label>聯絡電話 <span class=en>Phone</span> <span class="req">*</span></label><input type="tel" id="f_phone" class="ios-input" placeholder="0912-345-678" required></div>
                     <div class="grid-2col">
-                        <div class="ios-group"><label>預計取餐時間 <span class=en>Pickup Time</span> <span class="req">*</span></label><select id="f_time" class="ios-input" required><option value="" disabled selected>-- 請選擇 Select --</option><option value="07:00">07:00</option><option value="07:15">07:15</option><option value="07:30">07:30</option><option value="07:45">07:45</option><option value="08:00">08:00</option><option value="08:15">08:15</option><option value="08:30">08:30</option><option value="08:45">08:45</option><option value="09:00">09:00</option><option value="09:15">09:15</option><option value="09:30">09:30</option><option value="09:45">09:45</option><option value="10:00">10:00</option><option value="10:15">10:15</option><option value="10:30">10:30</option><option value="10:45">10:45</option><option value="11:00">11:00</option><option value="11:15">11:15</option><option value="11:30">11:30</option><option value="11:45">11:45</option><option value="12:00">12:00</option><option value="12:15">12:15</option><option value="12:30">12:30</option><option value="12:45">12:45</option><option value="13:00">13:00</option><option value="13:15">13:15</option><option value="13:30">13:30</option><option value="13:45">13:45</option><option value="14:00">14:00</option><option value="14:15">14:15</option><option value="14:30">14:30</option><option value="14:45">14:45</option><option value="15:00">15:00</option><option value="15:15">15:15</option><option value="15:30">15:30</option><option value="15:45">15:45</option><option value="16:00">16:00</option></select></div>
+                        <div class="ios-group"><label>預計取餐時間 <span class=en>Pickup Time</span> <span class="req">*</span></label><div style="display:flex;gap:8px;align-items:center;"><select id="f_time_h" class="ios-input" required style="flex:1;"><option value="" disabled selected>時 Hour</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option></select><b style="font-size:18px;">:</b><select id="f_time_m" class="ios-input" required style="flex:1;"><option value="" disabled selected>分 Min</option><option value="00">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select></div><script>(function(){var h=document.getElementById("f_time_h"),m=document.getElementById("f_time_m");h.addEventListener("change",function(){var last=h.value==="16";Array.prototype.forEach.call(m.options,function(o){if(o.value&&o.value!=="00")o.disabled=last;});if(last&&m.value&&m.value!=="00")m.value="00";});})();</script></div>
                         <div class="ios-group">
                             <label>用餐方式 <span class=en>Dining</span> <span class="req">*</span></label>
                             <div class="radio-group" style="padding-top:6px;">
@@ -1179,15 +1179,15 @@
                         <div id="drinkCheckboxContainer"></div>
                     </div>
 
-                    <div class="grid-2col">
-                        <div class="ios-group">
-                            <label>訂單金額（預估） <span class=en>Order Total (estimate)</span></label>
-                            <input type="text" id="f_amount" class="ios-input" placeholder="由咖啡廳確認後回填，例：NT$ 320 / Filled in by the café, e.g. NT$ 320">
-                        </div>
-                        <div class="ios-group">
-                            <label>備註 <span class=en>Remarks</span></label>
-                            <input type="text" id="f_remark" class="ios-input" placeholder="例：需餐具、統編、其他需求… / e.g. utensils, tax ID, other requests…">
-                        </div>
+                    <style>.ios-group:has(#f_amount) > label::after, .ios-group:has(#f_cutoff) > label::after { content: none !important; }</style>
+                    <div class="ios-group" style="background:#fff7ed;border:2px solid #fdba74;border-radius:14px;padding:12px 14px;">
+                        <label>訂單金額（自動計算） <span class=en>Order Total (calculated automatically)</span></label>
+                        <input type="text" id="f_amount" class="ios-input" readonly value="NT$ 0" style="font-size:22px;font-weight:800;color:#c2410c;background:#fff;">
+                        <div id="f_amount_detail" class="field-hint" style="margin-top:6px;">選好餐點後會自動加總 <span class=en>Updates as you choose items</span></div>
+                    </div>
+                    <div class="ios-group">
+                        <label>備註 <span class=en>Remarks</span></label>
+                        <input type="text" id="f_remark" class="ios-input" placeholder="例：需餐具、收據、其他需求… / e.g. utensils, receipt, other requests…">
                     </div>
 
                     <div class="ios-group">
@@ -3223,6 +3223,36 @@
             document.getElementById('cafeDaySelect').addEventListener('change', function() {
                 document.querySelectorAll('.cafe-entry-card').forEach(card => updateMealOptionsForCard(card));
             });
+            /* ===== 咖啡廳：訂單金額自動計算 ===== */
+            function cafePrice(t) { const m = String(t || '').match(/\$\s*(\d+)/); return m ? +m[1] : 0; }
+            function cafeAddon(t) { const m = String(t || '').match(/\+\s*(\d+)\s*元/); return m ? +m[1] : 0; }
+            function cafeCalcTotal() {
+                let meals = 0, addons = 0, drinks = 0, nMeal = 0, nDrink = 0;
+                document.querySelectorAll('.cafe-entry-card').forEach(card => {
+                    const main = card.querySelector('.cf-main'), q = Math.max(0, parseInt(card.querySelector('.cf-qty').value, 10) || 0);
+                    const p = cafePrice(main && main.value);
+                    if (!p || !q) return;
+                    nMeal += q; meals += p * q;
+                    card.querySelectorAll('.cf-opt-cb:checked').forEach(cb => { addons += cafeAddon(cb.value) * q; });
+                });
+                document.querySelectorAll('.drink-item-row').forEach(row => {
+                    const cb = row.querySelector('.add-drink-cb'); if (!cb || !cb.checked) return;
+                    const q = Math.max(0, parseInt(row.querySelector('.add-drink-qty').value, 10) || 0);
+                    nDrink += q; drinks += cafePrice(cb.value) * q;
+                });
+                const total = meals + addons + drinks;
+                const amt = document.getElementById('f_amount'), det = document.getElementById('f_amount_detail');
+                if (amt) amt.value = 'NT$ ' + total;
+                if (det) det.textContent = total ? ('主餐 ' + nMeal + ' 份 NT$' + meals + (addons ? '＋加點 NT$' + addons : '') + (drinks ? '＋飲料 ' + nDrink + ' 杯 NT$' + drinks : '') + '　|　Meals ' + nMeal + ' NT$' + meals + (addons ? ' + add-ons NT$' + addons : '') + (drinks ? ' + drinks ' + nDrink + ' NT$' + drinks : '')) : '選好餐點後會自動加總 Updates as you choose items';
+            }
+            (function () {
+                const f = document.getElementById('formCafe');
+                ['input', 'change'].forEach(ev => f.addEventListener(ev, () => setTimeout(cafeCalcTotal, 0)));
+                f.addEventListener('click', () => setTimeout(cafeCalcTotal, 0));
+                f.addEventListener('reset', () => setTimeout(cafeCalcTotal, 0));
+                setTimeout(cafeCalcTotal, 300);
+            })();
+
             /* ===== 咖啡廳：當日 10:50 截止 ===== */
             function cafeTW() {
                 const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).reduce((o, x) => (o[x.type] = x.value, o), {});
@@ -3435,7 +3465,7 @@
                 const company = document.getElementById('f_company').value.trim();
                 const name = document.getElementById('f_name').value.trim();
                 const phone = document.getElementById('f_phone').value.trim();
-                const time = document.getElementById('f_time').value;
+                const time = document.getElementById('f_time_h').value + ':' + document.getElementById('f_time_m').value;
                 const diningType = document.getElementById('f_type_in').checked ? "內用" : "外帶";
                 const dateVal = document.getElementById('cafeDaySelect').value;
                 const cutMsg = cafeDateBlocked(dateVal);
@@ -3500,7 +3530,7 @@
                     "飲料杯數": totalCups,
                     "主餐餐點內容": mealsList,
                     "單點飲料加購": drinksList.length > 0 ? drinksList.join('； ') : "無單點飲料",
-                    "訂單金額": document.getElementById('f_amount').value.trim() || "待咖啡廳確認",
+                    "訂單金額": (cafeCalcTotal(), document.getElementById('f_amount').value.trim()) || "待咖啡廳確認",
                     "備註": document.getElementById('f_remark').value.trim() || "無"
                 });
 
