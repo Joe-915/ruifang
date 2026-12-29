@@ -1103,7 +1103,7 @@
                         <input type="text" id="c_main_company" class="ios-input" placeholder="請輸入貴公司完整名稱（例：永聯物流開發股份有限公司）" required>
                     </div>
 
-                    <div class="field-hint" style="margin-bottom:10px;">每位聯絡人一張卡片，欄位包含：姓名、職稱、部門、聯絡電話、Email、聯絡類型（一般／緊急／帳務／設備聯絡）、是否為主要聯絡人。</div>
+                    <div class="field-hint" style="margin-bottom:10px;">每位聯絡人一張卡片，欄位包含：姓名、職稱、部門、聯絡電話、Email、聯絡類型（倉主管／設備維修／行政／職安、勞安）、是否為主要聯絡人。</div>
                     <div id="contactListContainer"></div>
                     <button type="button" class="ios-btn outline-btn" id="btnAddContact" style="margin-bottom:16px; border-color:#16a34a; color:#16a34a;">➕ 新增一位聯絡人卡片</button>
 
@@ -3272,10 +3272,10 @@
                             <label>聯絡類型 <span class="req">*</span></label>
                             <select class="ios-input ct-type" required>
                                 <option value="" disabled selected>-- 請選擇聯絡類型 --</option>
-                                <option value="一般">一般聯絡</option>
-                                <option value="緊急">緊急聯絡</option>
-                                <option value="帳務">帳務聯絡</option>
-                                <option value="設備聯絡">設備聯絡</option>
+                                <option value="倉主管（營運、現場）">倉主管（營運、現場）Warehouse Manager (Operations / On-site)</option>
+                                <option value="設備維修（例行性保養、消防）">設備維修（例行性保養、消防）Equipment Maintenance (Routine / Fire Safety)</option>
+                                <option value="行政（水電費、會計、人資）">行政（水電費、會計、人資）Administration (Utilities / Accounting / HR)</option>
+                                <option value="職安、勞安">職安、勞安 Occupational Safety &amp; Health</option>
                             </select>
                         </div>
                     </div>
