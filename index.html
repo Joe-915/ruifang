@@ -42,6 +42,15 @@ body{background:#334155;color:var(--text);min-height:100vh;display:flex;justify-
 .btn{display:inline-block;text-align:center;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap}
 .btn.call{background:#dc2626;color:#fff}.btn.line{background:#06c755;color:#fff}
 .sec-t .en{font-size:13px;font-weight:700;color:var(--sub);margin-left:4px}
+.cl{display:inline}
+.fv{position:fixed;inset:0;z-index:150;background:#f2f2f7;display:flex;flex-direction:column}
+.fv[hidden]{display:none!important}
+.fv-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0f172a;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.fv-back{flex:none;background:#f97316;color:#fff;border:none;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.fv-back:active{transform:scale(.97)}
+.fv-t{flex:1;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fv-open{flex:none;color:#cbd5e1;font-size:12.5px;font-weight:700;text-decoration:none}
+.fv iframe{flex:1;width:100%;border:0;background:#fff}
 .foot{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 4px}
 @media (max-width:600px){body{padding:0}.app{border-radius:0;min-height:100vh}.hdr{padding:16px;flex-wrap:nowrap;align-items:flex-start}.hdr h1{font-size:19px}.admin-link{padding:6px 10px;font-size:12px}.wrap{padding:4px 14px 24px}.grid{gap:12px}.item{padding:18px 10px}.help{grid-template-columns:1fr}.btns{flex-direction:row}.btn{flex:1}}
 /* ===== 編輯模式 ===== */
@@ -79,7 +88,11 @@ body.editing .app{border-radius:0 0 24px 24px}
   <button class="b-save" id="bSave">💾 儲存</button>
   <button class="b-out" id="bOut">登出</button>
 </div>
-<div class="app">
+<div class="fv" id="formView" hidden>
+  <div class="fv-bar"><button type="button" class="fv-back" id="fvBack">⬅ 返回首頁 Back</button><div class="fv-t" id="fvTitle"></div><a class="fv-open" id="fvOpen" target="_blank" rel="noopener">↗ 新視窗 Open</a></div>
+  <iframe id="fvFrame" title="form" allow="clipboard-write"></iframe>
+</div>
+<div class="app" id="mainApp">
   <div class="hdr">
     <div><div class="brand" id="brand" data-p="site.brand"></div><h1 id="title" data-p="site.title"></h1></div>
     <a class="admin-link" href="#admin" id="adminBtn">🔐 管理 Admin</a>
@@ -98,7 +111,7 @@ body.editing .app{border-radius:0 0 24px 24px}
 
     <div class="help">
       <div><div class="t">📞 <span data-p="contact.name" id="cN"></span></div>
-        <div class="d">電話 Tel：<span data-p="contact.phone" id="cP"></span><br><span data-p="contact.ext" id="cE"></span><br><span data-p="contact.hours" id="cH"></span><br>現場照片請傳 LINE 官方帳號 Send photos via LINE：<span data-p="contact.line" id="cL"></span></div></div>
+        <div class="d"><span class="cl" data-f="phone">電話 Tel：<span data-p="contact.phone" id="cP"></span><br></span><span class="cl" data-f="ext"><span data-p="contact.ext" id="cE"></span><br></span><span class="cl" data-f="hours"><span data-p="contact.hours" id="cH"></span><br></span><span class="cl" data-f="line">現場照片請傳 LINE 官方帳號 Send photos via LINE：<span data-p="contact.line" id="cL"></span></span></div></div>
       <div class="btns"><a class="btn call" id="cCall">📞 撥打電話 Call</a><a class="btn line" id="cLine" target="_blank" rel="noopener">💬 LINE 傳照片 Send Photos</a></div>
     </div>
     <div class="foot">© 永聯物流開發股份有限公司 瑞芳園區管理中心｜Ally Logistic Property · Ruifang Park Management Center</div>
@@ -161,8 +174,11 @@ function render(){
   }).join('');
   const k = c.contact||{};
   $('cCall').href = 'tel:' + String(k.phone||'').replace(/[^0-9+]/g,'');
+  $('cCall').style.display = (k.phone || editing) ? '' : 'none';
+  document.querySelectorAll('.cl').forEach(el => { el.style.display = (k[el.dataset.f] || editing) ? '' : 'none'; });
   $('cLine').href = 'https://line.me/R/ti/p/' + encodeURIComponent(k.line||'');
   document.querySelectorAll('[data-p]').forEach(el => { if (!editing) { el.removeAttribute('contenteditable'); return; } try { el.contentEditable = 'plaintext-only'; } catch (e) { el.contentEditable = 'true'; } });
+  document.querySelectorAll('#svc .item').forEach((a, i) => a.onclick = e => { const s = (C.services||[])[i]; if (editing || !s || !s.url) return; e.preventDefault(); openForm(s); });
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = e => { e.preventDefault(); collect(); if (confirm('確定刪除這則公告？')) { C.announcements.splice(+b.dataset.del, 1); render(); } });
 }
 function collect(){
@@ -268,6 +284,16 @@ $('bAdd').onclick = () => { collect(); C.announcements = C.announcements || []; 
   C.announcements.unshift({ title:'（點這裡輸入公告標題）', body:'（點這裡輸入公告內容）', date:t, until:u.getFullYear()+'-'+String(u.getMonth()+1).padStart(2,'0')+'-'+String(u.getDate()).padStart(2,'0'), pinned:false, tag:'公告', tagColor:'#2563eb' }); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 $('bOut').onclick = async () => { if (!confirm('要登出並離開編輯模式嗎？（未儲存的修改會遺失）')) return; const f = await fbInit(); await f.A.signOut(f.auth); location.href = location.pathname; };
 
+function embedUrl(u){ u = String(u||''); if (/forms\.(cloud\.microsoft|office\.com)/.test(u) && /ResponsePage\.aspx/.test(u)) return u + (u.includes('?') ? '&' : '?') + 'embed=true'; return u; }
+function openForm(s){
+  $('fvTitle').textContent = (s.icon ? s.icon + ' ' : '') + s.title;
+  $('fvOpen').href = s.url; $('fvFrame').src = embedUrl(s.url);
+  $('formView').hidden = false; $('mainApp').hidden = true; window.scrollTo(0, 0);
+  try { history.pushState({fv:1}, '', '#form'); } catch (e) {}
+}
+function closeForm(){ $('formView').hidden = true; $('mainApp').hidden = false; $('fvFrame').src = 'about:blank'; }
+$('fvBack').onclick = () => { if (location.hash === '#form') history.back(); else closeForm(); };
+window.addEventListener('popstate', () => { if (!$('formView').hidden) closeForm(); });
 loadContent().then(c => { C = c; render(); if (location.hash === '#admin') openAdmin(); })
   .catch(() => { $('annList').innerHTML = '<div class="ann"><div class="ann-b">內容載入失敗，請稍後再試，或撥打 02-8751-9639。Failed to load. Please try again later or call 02-8751-9639.</div></div>'; });
 </script>
