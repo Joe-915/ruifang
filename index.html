@@ -245,14 +245,6 @@ async function openAdmin(){
       if (setup) await f.A.createUserWithEmailAndPassword(f.auth, email, pw); else await f.A.signInWithEmailAndPassword(f.auth, email, pw);
       const u = f.auth.currentUser;
       if (!isAdmin(u)) { m.remove(); toast('此信箱沒有管理權限'); return; }
-      if (!u.emailVerified) { await u.reload(); }
-      if (!f.auth.currentUser.emailVerified) {
-        await f.A.sendEmailVerification(f.auth.currentUser);
-        await f.A.signOut(f.auth);
-        q('.mbox').innerHTML = '<h3>📧 請先驗證信箱（只需一次）</h3><p>密碼已設定。為了確認是你本人，已寄一封驗證信到 <b>' + esc(email) + '</b>（寄件者 noreply@…firebaseapp.com，若沒看到請檢查垃圾郵件）。</p><p>請點信中的驗證連結，完成後回到這裡再按一次「管理」，用信箱和密碼登入即可。</p><div class="row"><button onclick="this.closest(\'.modal\').remove()">好</button></div>';
-        return;
-      }
-      await f.auth.currentUser.getIdToken(true);
       m.remove(); startEdit();
     } catch (err) { toast(errMsg(err), 5000); q('#mGo').disabled = false; }
   };
@@ -265,12 +257,6 @@ async function save(){
   try {
     const u = f.auth.currentUser;
     if (!u) { toast('登入已過期，請重新按「管理」登入', 5000); return; }
-    if (!u.emailVerified) { await u.reload(); await u.getIdToken(true); }
-    if (!f.auth.currentUser.emailVerified) {
-      await f.A.sendEmailVerification(f.auth.currentUser).catch(() => {});
-      modal('<h3>📧 請先驗證信箱（只需一次）</h3><p>為了確認是你本人，需要先驗證信箱才能儲存。已寄一封驗證信到 <b>' + esc(u.email) + '</b>（若沒看到請檢查垃圾郵件）。</p><p>點信中的驗證連結後，回到這頁再按一次「💾 儲存」即可，剛剛修改的內容不會不見。</p><div class="row"><button onclick="this.closest(\'.modal\').remove()">好</button></div>');
-      return;
-    }
     await f.F.setDoc(f.F.doc(f.db, 'site', 'content'), { data: JSON.stringify(C), updatedAt: f.F.serverTimestamp(), updatedBy: f.auth.currentUser.email });
     toast('✅ 已儲存，首頁已更新');
   } catch (e) { toast('儲存失敗：' + (e.code || e.message), 5000); }
