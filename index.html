@@ -843,7 +843,7 @@
                 <div class="menu-item" data-form="cafe">
                     <div class="icon" style="background:#fef3c7; color:#d97706;">☕</div>
                     <div class="title">園區咖啡廳線上點餐 <span class=en>Park Café Online Ordering</span></div>
-                    <div class="desc">主餐、附餐與單點飲料線上預訂 <span class=en>Order main meals, sides and drinks online</span><br><span style="font-size:11.5px;">訂餐時間 08:00–11:00｜營業 週一至週五 07:30–16:00 <span class="en en-b">Ordering 08:00–11:00 | Open Mon–Fri 07:30–16:00</span></span></div>
+                    <div class="desc">主餐、附餐與單點飲料線上預訂 <span class=en>Order main meals, sides and drinks online</span><br><span style="font-size:11.5px;">訂餐時間 08:00–10:50｜營業 週一至週五 07:30–16:00 <span class="en en-b">Ordering 08:00–10:50 | Open Mon–Fri 07:30–16:00</span></span></div>
                 </div>
             </div>
 
@@ -1126,7 +1126,7 @@
                         <div class="cafe-hour-card order">
                             <div class="cafe-hour-icon">📝</div>
                             <div class="cafe-hour-label">訂餐時間 <span class=en>Ordering Hours</span></div>
-                            <div class="cafe-hour-time">上午 08:00 – 11:00 <span class=en>08:00 – 11:00</span></div>
+                            <div class="cafe-hour-time">上午 08:00 – 10:50 <span class=en>08:00 – 10:50</span></div>
                             <div class="cafe-hour-note">請盡量於此時段內完成訂購 <span class=en>Please order within these hours</span></div>
                         </div>
                         <div class="cafe-hour-card serve">
@@ -1144,7 +1144,7 @@
                     </div>
                     <div class="cafe-reminder">
                         <span class="cafe-reminder-icon">⚠️</span>
-                        <span><b>最晚請於上午 11:00 以前完成訂購。 <span class=en>Please order by 11:00 at the latest.</span></b>11:00 後咖啡廳將進入備餐忙碌時段，為避免餐點遺漏，敬請提早完成訂購。 <span class="en en-b">After 11:00 the café is busy preparing meals; please order early so nothing is missed.</span></span>
+                        <span><b>當日訂單於上午 10:50 截止，10:50 後系統不再接受當日訂單。 <span class=en>Same-day orders close at 10:50; after that the system will not accept orders for today.</span></b>為避免餐點遺漏，敬請提早完成訂購。 <span class="en en-b">Please order early so nothing is missed.</span></span>
                     </div>
                 </div>
 
@@ -1181,32 +1181,6 @@
 
                     <div class="grid-2col">
                         <div class="ios-group">
-                            <label>飲料甜度（適用單點飲料與附餐飲品） <span class=en>Drink Sweetness (add-on and side drinks)</span></label>
-                            <select id="f_sweet" class="ios-input">
-                                <option value="正常糖">正常糖 Regular Sugar</option>
-                                <option value="半糖">半糖 Half Sugar</option>
-                                <option value="微糖">微糖 Light Sugar</option>
-                                <option value="無糖">無糖 No Sugar</option>
-                            </select>
-                        </div>
-                        <div class="ios-group">
-                            <label>飲料冰量 <span class=en>Drink Ice</span></label>
-                            <select id="f_ice" class="ios-input">
-                                <option value="正常冰">正常冰 Regular Ice</option>
-                                <option value="少冰">少冰 Less Ice</option>
-                                <option value="去冰">去冰 No Ice</option>
-                                <option value="熱飲">熱飲 Hot</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="ios-group">
-                        <label>過敏原或飲食備註 <span class=en>Allergies / Dietary Notes</span></label>
-                        <input type="text" id="f_allergy" class="ios-input" placeholder="例：不吃牛、對花生過敏、全素… / e.g. no beef, peanut allergy, vegan…">
-                    </div>
-
-                    <div class="grid-2col">
-                        <div class="ios-group">
                             <label>訂單金額（預估） <span class=en>Order Total (estimate)</span></label>
                             <input type="text" id="f_amount" class="ios-input" placeholder="由咖啡廳確認後回填，例：NT$ 320 / Filled in by the café, e.g. NT$ 320">
                         </div>
@@ -1218,8 +1192,8 @@
 
                     <div class="ios-group">
                         <label>訂單截止時間提示 <span class=en>Order Cut-off</span></label>
-                        <input type="text" id="f_cutoff" class="ios-input" value="請於取餐日當日上午 08:00 – 11:00 完成訂購" readonly>
-                        <div class="field-hint">系統提示：最晚請於上午 11:00 以前完成訂購，11:00 後為備餐忙碌時段，敬請提早完成訂購。訂單編號將於送出後自動產生。 <span class="en en-b">Note: please order by 11:00; after 11:00 the café is busy preparing meals. An order number is generated after you submit.</span></div>
+                        <input type="text" id="f_cutoff" class="ios-input" value="當日訂單請於上午 10:50 前完成 Same-day orders close at 10:50" readonly>
+                        <div class="field-hint">系統提示：取餐日為今天的訂單，上午 10:50 後無法送出，請改選其他日期或直接聯繫咖啡廳。訂單編號將於送出後自動產生。 <span class="en en-b">Note: orders for today cannot be submitted after 10:50; choose another day or contact the café. An order number is generated after you submit.</span></div>
                     </div>
 
                     <button type="submit" class="ios-btn" style="background:#d97706;">確認送出整筆咖啡廳訂單 <span class=en>Submit Café Order</span></button>
@@ -1668,7 +1642,7 @@
                 guestPerm: '免登入即可使用：園區報修、車輛通行申請、園區聯絡人登記、園區咖啡廳線上點餐\nNo login needed: repairs, vehicle access, contacts, café ordering',
                 help: '園區管理中心 Park Management Office\n電話 Tel：02-8751-9639\n分機 Ext：2306、2307、2308、2309、1206\n服務時間：週一至週五 08:00–17:30（休息時間 12:00–13:30）\nHours: Mon–Fri 08:00–17:30 (break 12:00–13:30)',
                 forgot: '忘記密碼：\n請洽園區管理中心（02-8751-9639 轉分機）或您的系統管理員，由管理員協助重設密碼後，系統將寄送重設通知至您的公司信箱。',
-                cafeCutoff: '請於取餐日當日上午 08:00 – 11:00 完成訂購 Order 08:00–11:00 on pickup day',
+                cafeCutoff: '當日訂單請於上午 10:50 前完成 Same-day orders close at 10:50',
                 subPh: '-- 請選擇具體細項 Select an issue --',
                 mealPh: '-- 請選擇主餐品項 Select a main meal --',
                 weekend: '-- 週六、週日不提供餐點，請改選週一至週五 No meals on weekends, choose Mon–Fri --',
@@ -3249,6 +3223,23 @@
             document.getElementById('cafeDaySelect').addEventListener('change', function() {
                 document.querySelectorAll('.cafe-entry-card').forEach(card => updateMealOptionsForCard(card));
             });
+            /* ===== 咖啡廳：當日 10:50 截止 ===== */
+            function cafeTW() {
+                const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).reduce((o, x) => (o[x.type] = x.value, o), {});
+                return { today: p.year + '-' + p.month + '-' + p.day, min: (+p.hour) * 60 + (+p.minute) };
+            }
+            function cafeDateBlocked(dateVal) {
+                if (!dateVal) return '';
+                const t = cafeTW();
+                if (dateVal < t.today) return '取餐日期已經過了，請重新選擇。\nThis pickup date has passed. Please choose another date.';
+                if (dateVal === t.today && t.min >= 10 * 60 + 50) return '今日訂單已於上午 10:50 截止，請改選其他取餐日期，或直接聯繫咖啡廳。\nToday\'s orders closed at 10:50. Please choose another date or contact the café.';
+                return '';
+            }
+            document.getElementById('cafeDaySelect').addEventListener('change', function() {
+                const msg = cafeDateBlocked(this.value);
+                if (msg) { alert(msg); this.value = ''; document.querySelectorAll('.cafe-entry-card').forEach(card => updateMealOptionsForCard(card)); }
+            });
+
 
             /* ===== 聯絡人卡片 ===== */
             function addContactCard() {
@@ -3447,6 +3438,8 @@
                 const time = document.getElementById('f_time').value;
                 const diningType = document.getElementById('f_type_in').checked ? "內用" : "外帶";
                 const dateVal = document.getElementById('cafeDaySelect').value;
+                const cutMsg = cafeDateBlocked(dateVal);
+                if (cutMsg) { alert(cutMsg); return; }
                 const dayKey = getDayKeyFromDate(dateVal);
 
                 if (dayKey === 'WEEKEND') {
@@ -3504,12 +3497,9 @@
                     "預計取餐時間": time,
                     "取餐日期": dateVal,
                     "用餐方式": diningType,
-                    "甜度": document.getElementById('f_sweet').value,
-                    "冰量": document.getElementById('f_ice').value,
                     "飲料杯數": totalCups,
                     "主餐餐點內容": mealsList,
                     "單點飲料加購": drinksList.length > 0 ? drinksList.join('； ') : "無單點飲料",
-                    "過敏原或飲食備註": document.getElementById('f_allergy').value.trim() || "無",
                     "訂單金額": document.getElementById('f_amount').value.trim() || "待咖啡廳確認",
                     "備註": document.getElementById('f_remark').value.trim() || "無"
                 });
