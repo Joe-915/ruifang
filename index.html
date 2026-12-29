@@ -709,7 +709,7 @@
         .login-links a { cursor: pointer; }
         /* ===== 欄位設定：必填／選填／隱藏 ===== */
         .ios-group[data-fstate="opt"] > label .req { display: none; }
-        .ios-group[data-fstate="opt"][data-fopttxt="0"] > label::after { content: "（選填）"; color: #9ca3af; font-weight: 600; font-size: 12px; margin-left: 4px; }
+        .ios-group[data-fstate="opt"][data-fopttxt="0"] > label::after { content: "（選填 optional）"; color: #9ca3af; font-weight: 600; font-size: 12px; margin-left: 4px; }
         .ios-group[data-fstate="req"][data-fstar="0"] > label::after { content: " *"; color: var(--ios-red); font-weight: 800; }
         .ios-group[data-fstate="hide"] { display: none !important; }
         .fld-chip { display: none; }
@@ -730,549 +730,550 @@
         .qr-done h2 { font-size:20px; margin:10px 0 6px; }
         .qr-done p { color:var(--ios-subtext); font-size:14px; line-height:1.7; }
     </style>
+<style>.en{font-weight:500;opacity:.72;font-size:.86em;letter-spacing:0}.en-b{display:block;margin-top:2px}</style>
 </head>
 <body>
 
     <div class="app-shell">
         <div class="app-header">
             <div>
-                <div class="brand">永聯物流開發股份有限公司</div>
-                <h1>園區服務平台 <span style="font-size:15px; color:var(--ios-blue); font-weight:700;">· 瑞芳園區</span></h1>
+                <div class="brand">永聯物流開發股份有限公司 <span class=en>Ally Logistic Property Co., Ltd.</span></div>
+                <h1>園區服務平台 <span class=en>Park Service Platform</span> <span style="font-size:15px; color:var(--ios-blue); font-weight:700;">· 瑞芳園區 <span class=en>Ruifang Park</span></span></h1>
             </div>
             <div class="role-badge" id="roleBadge">
-                👥 免登入服務
+                👥 免登入服務 <span class=en>Public Services</span>
             </div>
         </div>
 
         <div class="auth-bar">
             <div class="auth-info">
-                <span class="user-name" id="userName">訪客 / 租戶模式</span>
-                <span class="user-perm" id="userPerm">免登入即可使用：園區報修、車輛通行申請、園區聯絡人登記、園區咖啡廳線上點餐</span>
+                <span class="user-name" id="userName">訪客 / 租戶模式 <span class=en>Visitor / Tenant Mode</span></span>
+                <span class="user-perm" id="userPerm">免登入即可使用：園區報修、車輛通行申請、園區聯絡人登記、園區咖啡廳線上點餐 <span class=en en-b>No login needed: repairs, vehicle access, contact registration, café ordering</span></span>
             </div>
-            <button type="button" class="auth-btn" id="authBtn">內部人員登入</button>
+            <button type="button" class="auth-btn" id="authBtn">內部人員登入 <span class=en>Staff Login</span></button>
         </div>
 
         <div class="admin-excel-panel" id="adminPanel">
             <div class="panel-title">
-                <span>📊 資料匯出與檢視 <span class="role-tag" id="roleTag">管理員</span></span>
-                <button type="button" id="btnClearDb" style="background:#fee2e2; color:var(--ios-red); border:none; padding:4px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">清除全部資料</button>
+                <span>📊 資料匯出與檢視 <span class=en>Data Export &amp; View</span> <span class="role-tag" id="roleTag">管理員 <span class=en>Administrator</span></span></span>
+                <button type="button" id="btnClearDb" style="background:#fee2e2; color:var(--ios-red); border:none; padding:4px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">清除全部資料 <span class=en>Clear all data</span></button>
             </div>
             <div class="excel-btn-grid">
                 <div class="data-btn-group">
-                    <button type="button" class="view-btn" data-key="cafe">👁️ 查看咖啡廳訂單 <span class="cnt-wrap">(<span id="cnt_cafe">0</span>)</span></button>
-                    <button type="button" class="excel-btn" data-key="cafe">📗 Excel 匯出</button>
+                    <button type="button" class="view-btn" data-key="cafe">👁️ 查看咖啡廳訂單 <span class=en>View Café Orders</span> <span class="cnt-wrap">(<span id="cnt_cafe">0</span>)</span></button>
+                    <button type="button" class="excel-btn" data-key="cafe">📗 Excel 匯出 <span class=en>Excel Export</span></button>
                 </div>
                 <div class="data-btn-group">
-                    <button type="button" class="view-btn" data-key="plate">👁️ 查看車輛通行 <span class="cnt-wrap">(<span id="cnt_plate">0</span>)</span></button>
-                    <button type="button" class="excel-btn" data-key="plate">📗 Excel 匯出</button>
+                    <button type="button" class="view-btn" data-key="plate">👁️ 查看車輛通行 <span class=en>View Vehicle Access</span> <span class="cnt-wrap">(<span id="cnt_plate">0</span>)</span></button>
+                    <button type="button" class="excel-btn" data-key="plate">📗 Excel 匯出 <span class=en>Excel Export</span></button>
                 </div>
                 <div class="data-btn-group">
-                    <button type="button" class="view-btn" data-key="repair">👁️ 查看報修案件 <span class="cnt-wrap">(<span id="cnt_repair">0</span>)</span></button>
-                    <button type="button" class="excel-btn" data-key="repair">📗 Excel 匯出</button>
+                    <button type="button" class="view-btn" data-key="repair">👁️ 查看報修案件 <span class=en>View Repairs</span> <span class="cnt-wrap">(<span id="cnt_repair">0</span>)</span></button>
+                    <button type="button" class="excel-btn" data-key="repair">📗 Excel 匯出 <span class=en>Excel Export</span></button>
                 </div>
                 <div class="data-btn-group">
-                    <button type="button" class="view-btn" data-key="contact">👁️ 查看聯絡人 <span class="cnt-wrap">(<span id="cnt_contact">0</span>)</span></button>
-                    <button type="button" class="excel-btn" data-key="contact">📗 Excel 匯出</button>
+                    <button type="button" class="view-btn" data-key="contact">👁️ 查看聯絡人 <span class=en>View Contacts</span> <span class="cnt-wrap">(<span id="cnt_contact">0</span>)</span></button>
+                    <button type="button" class="excel-btn" data-key="contact">📗 Excel 匯出 <span class=en>Excel Export</span></button>
                 </div>
                 <div class="data-btn-group">
-                    <button type="button" class="view-btn" style="background:#4f46e5;" data-key="maint">👁️ 查看設備保養 <span class="cnt-wrap">(<span id="cnt_maint">0</span>)</span></button>
-                    <button type="button" class="excel-btn" style="background:#3730a3;" data-key="maint">📗 Excel 匯出</button>
+                    <button type="button" class="view-btn" style="background:#4f46e5;" data-key="maint">👁️ 查看設備保養 <span class=en>View Maintenance</span> <span class="cnt-wrap">(<span id="cnt_maint">0</span>)</span></button>
+                    <button type="button" class="excel-btn" style="background:#3730a3;" data-key="maint">📗 Excel 匯出 <span class=en>Excel Export</span></button>
                 </div>
                 <div class="data-btn-group">
-                    <button type="button" class="view-btn" style="background:#4f46e5;" data-key="vendor">👁️ 查看廠商修繕 <span class="cnt-wrap">(<span id="cnt_vendor">0</span>)</span></button>
-                    <button type="button" class="excel-btn" style="background:#3730a3;" data-key="vendor">📗 Excel 匯出</button>
+                    <button type="button" class="view-btn" style="background:#4f46e5;" data-key="vendor">👁️ 查看廠商修繕 <span class=en>View Vendor Repairs</span> <span class="cnt-wrap">(<span id="cnt_vendor">0</span>)</span></button>
+                    <button type="button" class="excel-btn" style="background:#3730a3;" data-key="vendor">📗 Excel 匯出 <span class=en>Excel Export</span></button>
                 </div>
             </div>
 
             <div style="margin-top:16px; border-top:1px dashed #ddd6fe; padding-top:14px;">
                 <div class="panel-title" style="margin-bottom:8px;">
-                    <span>🧾 操作紀錄（最近 50 筆）</span>
-                    <button type="button" id="btnClearLog" style="background:#f3f4f6; color:#374151; border:none; padding:4px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">清空操作紀錄</button>
+                    <span>🧾 操作紀錄（最近 50 筆） <span class=en>Activity Log (latest 50)</span></span>
+                    <button type="button" id="btnClearLog" style="background:#f3f4f6; color:#374151; border:none; padding:4px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">清空操作紀錄 <span class=en>Clear activity log</span></button>
                 </div>
-                <div class="log-box" id="auditLogBox">尚無操作紀錄。</div>
+                <div class="log-box" id="auditLogBox">尚無操作紀錄。 <span class=en>No activity yet.</span></div>
             </div>
         </div>
 
         <div class="menu-container" id="announceWrap" style="padding-bottom:0;">
             <div class="section-header" style="margin-top:8px;">
-                <div class="section-title">📢 園區最新公告</div>
-                <div class="section-subtitle">園區最新消息 · 免登入即可查看</div>
+                <div class="section-title">📢 園區最新公告 <span class=en>Latest Park Announcements</span></div>
+                <div class="section-subtitle">園區最新消息 · 免登入即可查看 <span class=en>Park news · No login needed</span></div>
             </div>
             <div id="announceHome"></div>
             <div class="menu-grid" style="margin-top:12px;">
                 <div class="menu-item" data-form="announce" id="announceCard" style="grid-column:1 / -1;">
                     <div class="icon" style="background:#fee2e2; color:#dc2626;">📂</div>
-                    <div class="title">查看所有公告</div>
-                    <div class="desc" id="announceLatest">載入中…</div>
+                    <div class="title">查看所有公告 <span class=en>View all announcements</span></div>
+                    <div class="desc" id="announceLatest">載入中… <span class=en>Loading…</span></div>
                 </div>
             </div>
         </div>
 
         <div class="banner-box">
-            <div class="banner-title-zh">園區服務 一站完成</div>
-            <div class="banner-desc-zh">點選下方圖示直接填表；內部人員登入後可進行設備維護、廠商紀錄、案件檢視與資料匯出。</div>
+            <div class="banner-title-zh">園區服務 一站完成 <span class=en>All park services in one place</span></div>
+            <div class="banner-desc-zh">點選下方圖示直接填表；內部人員登入後可進行設備維護、廠商紀錄、案件檢視與資料匯出。 <span class=en en-b>Tap an icon below to fill in a form. Staff can log in for maintenance, vendor records, case review and data export.</span></div>
         </div>
 
         <div class="menu-container" id="mainMenu">
             <!-- 區塊一 -->
             <div class="section-header">
-                <div class="section-title">🏢 租戶與訪客服務</div>
-                <div class="section-subtitle">免登入即可使用 · 點擊圖示填表</div>
+                <div class="section-title">🏢 租戶與訪客服務 <span class=en>Tenant &amp; Visitor Services</span></div>
+                <div class="section-subtitle">免登入即可使用 · 點擊圖示填表 <span class=en>No login needed · Tap an icon to fill in a form</span></div>
             </div>
             <div class="notify-guide">
-                <div class="ng-title">📣 如需相關通報，請點選以下內容 👇</div>
-                <div class="ng-desc">設備故障、漏水、停電等請點「🔧 園區報修」；車輛進出請點「🚗 車輛通行申請」；聯絡窗口異動請點「📇 園區聯絡人登記」。送出後管理中心會立即收到通知。</div>
+                <div class="ng-title">📣 如需相關通報，請點選以下內容 👇 <span class=en>Please choose a service below 👇</span></div>
+                <div class="ng-desc">設備故障、漏水、停電等請點「🔧 園區報修」；車輛進出請點「🚗 車輛通行申請」；聯絡窗口異動請點「📇 園區聯絡人登記」。送出後管理中心會立即收到通知。 <span class=en en-b>For equipment faults, leaks or power outages tap "🔧 Repair Request"; for vehicle access tap "🚗 Vehicle Access"; for contact changes tap "📇 Contact Registration". The management office is notified as soon as you submit.</span></div>
             </div>
             <div class="menu-grid">
                 <div class="menu-item" data-form="repair">
                     <div class="icon">🔧</div>
-                    <div class="title">園區報修</div>
-                    <div class="desc">設備、機電、消防、給排水等異常通報與派工</div>
+                    <div class="title">園區報修 <span class=en>Repair Request</span></div>
+                    <div class="desc">設備、機電、消防、給排水等異常通報與派工 <span class=en>Report equipment, electrical, fire-safety and plumbing issues</span></div>
                 </div>
                 <div class="menu-item" data-form="license">
                     <div class="icon">🚗</div>
-                    <div class="title">車輛通行申請</div>
-                    <div class="desc">固定／訪客／臨時車輛之園區通行權限登記</div>
+                    <div class="title">車輛通行申請 <span class=en>Vehicle Access Application</span></div>
+                    <div class="desc">固定／訪客／臨時車輛之園區通行權限登記 <span class=en>Register park access for regular, visitor or temporary vehicles</span></div>
                 </div>
                 <div class="menu-item" data-form="contact">
                     <div class="icon" style="background:#dcfce7; color:#15803d;">📇</div>
-                    <div class="title">園區聯絡人登記</div>
-                    <div class="desc">租戶聯絡人資料與通知職務維護</div>
+                    <div class="title">園區聯絡人登記 <span class=en>Contact Registration</span></div>
+                    <div class="desc">租戶聯絡人資料與通知職務維護 <span class=en>Tenant contacts and notification roles</span></div>
                 </div>
                 <div class="menu-item" data-form="cafe">
                     <div class="icon" style="background:#fef3c7; color:#d97706;">☕</div>
-                    <div class="title">園區咖啡廳線上點餐</div>
-                    <div class="desc">主餐、附餐與單點飲料線上預訂<br><span style="font-size:11.5px;">訂餐時間 08:00–11:00｜營業 週一至週五 07:30–16:00</span></div>
+                    <div class="title">園區咖啡廳線上點餐 <span class=en>Park Café Online Ordering</span></div>
+                    <div class="desc">主餐、附餐與單點飲料線上預訂 <span class=en>Order main meals, sides and drinks online</span><br><span style="font-size:11.5px;">訂餐時間 08:00–11:00｜營業 週一至週五 07:30–16:00 <span class=en en-b>Ordering 08:00–11:00 | Open Mon–Fri 07:30–16:00</span></span></div>
                 </div>
             </div>
 
             <!-- 區塊二 -->
             <div class="internal-section" id="internalSection">
                 <div class="section-header">
-                    <div class="section-title internal-title">🔐 內部營運管理</div>
-                    <div class="section-subtitle">請登入後使用設備維護、廠商紀錄及資料匯出功能</div>
+                    <div class="section-title internal-title">🔐 內部營運管理 <span class=en>Internal Operations</span></div>
+                    <div class="section-subtitle">請登入後使用設備維護、廠商紀錄及資料匯出功能 <span class=en>Log in to use maintenance, vendor records and data export</span></div>
                 </div>
-                <div class="locked-tip" id="lockedTip">請登入後使用設備維護、廠商紀錄及資料匯出功能。</div>
+                <div class="locked-tip" id="lockedTip">請登入後使用設備維護、廠商紀錄及資料匯出功能。 <span class=en>Log in to use maintenance, vendor records and data export.</span></div>
                 <div class="menu-grid" id="internalMenuGrid" style="margin-top:14px; display:none;">
                     <div class="menu-item" data-form="maintenance">
                         <div class="icon" style="background:#f3e8ff; color:var(--ios-purple);">⚙️</div>
-                        <div class="title">設備巡檢與保養</div>
-                        <div class="desc">設備保養紀錄建檔與查詢</div>
+                        <div class="title">設備巡檢與保養 <span class=en>Equipment Inspection &amp; Maintenance</span></div>
+                        <div class="desc">設備保養紀錄建檔與查詢 <span class=en>Create and look up maintenance records</span></div>
                     </div>
                     <div class="menu-item" data-form="vendor">
                         <div class="icon" style="background:#f3e8ff; color:var(--ios-purple);">📋</div>
-                        <div class="title">廠商修繕紀錄</div>
-                        <div class="desc">施工廠商履約與驗收紀錄</div>
+                        <div class="title">廠商修繕紀錄 <span class=en>Vendor Repair Records</span></div>
+                        <div class="desc">施工廠商履約與驗收紀錄 <span class=en>Contractor work and acceptance records</span></div>
                     </div>
                     <div class="menu-item" data-form="dataViewer" data-key="__all__">
                         <div class="icon" style="background:#e0e7ff; color:#4338ca;">🗂️</div>
-                        <div class="title">案件與表單紀錄</div>
-                        <div class="desc">依類別篩選檢視全部表單資料</div>
+                        <div class="title">案件與表單紀錄 <span class=en>Cases &amp; Form Records</span></div>
+                        <div class="desc">依類別篩選檢視全部表單資料 <span class=en>Filter and view all form records</span></div>
                     </div>
                     <div class="menu-item" data-form="dataViewer" data-key="cafe">
                         <div class="icon" style="background:#dcfce7; color:#107c41;">📗</div>
-                        <div class="title">Excel 資料匯出</div>
-                        <div class="desc">各類表單資料匯出為 Excel 檔</div>
+                        <div class="title">Excel 資料匯出 <span class=en>Excel Data Export</span></div>
+                        <div class="desc">各類表單資料匯出為 Excel 檔 <span class=en>Export form records to Excel</span></div>
                     </div>
                 </div>
             </div>
 
             <!-- 區塊三 -->
             <div class="section-header">
-                <div class="section-title">📞 聯絡與協助</div>
-                <div class="section-subtitle">如有疑問，請洽園區管理中心</div>
+                <div class="section-title">📞 聯絡與協助 <span class=en>Contact &amp; Help</span></div>
+                <div class="section-subtitle">如有疑問，請洽園區管理中心 <span class=en>For questions, please contact the Park Management Office</span></div>
             </div>
             <div class="menu-grid">
                 <div class="menu-item" id="helpCenterCard">
                     <div class="icon" style="background:#e0f2fe; color:#0369a1;">☎️</div>
-                    <div class="title">園區管理中心</div>
-                    <div class="desc">電話：02-8751-9639<br>分機：2306、2307、2308、2309、1206</div>
+                    <div class="title">園區管理中心 <span class=en>Park Management Office</span></div>
+                    <div class="desc">電話：02-8751-9639 <span class=en>Tel: 02-8751-9639</span><br>分機：2306、2307、2308、2309、1206 <span class=en en-b>Ext: 2306, 2307, 2308, 2309, 1206</span></div>
                 </div>
             </div>
 
             <!-- 區塊四 -->
             <div class="section-header">
-                <div class="section-title">🔐 資料與權限</div>
-                <div class="section-subtitle">內部人員登入與資料管理</div>
+                <div class="section-title">🔐 資料與權限 <span class=en>Data &amp; Permissions</span></div>
+                <div class="section-subtitle">內部人員登入與資料管理 <span class=en>Staff login &amp; data management</span></div>
             </div>
             <div class="menu-grid">
                 <div class="menu-item" id="loginEntryCard">
                     <div class="icon" style="background:#f3e8ff; color:var(--ios-purple);">🔑</div>
-                    <div class="title">內部人員登入</div>
-                    <div class="desc">最高管理員／次要管理員（需經審核）</div>
+                    <div class="title">內部人員登入 <span class=en>Staff Login</span></div>
+                    <div class="desc">最高管理員／次要管理員（需經審核） <span class=en>Administrator / Sub-administrator (approval required)</span></div>
                 </div>
                 <div class="menu-item" data-form="dataViewer" data-key="__all__">
                     <div class="icon" style="background:#e0e7ff; color:#4338ca;">🗂️</div>
-                    <div class="title">案件與表單紀錄</div>
-                    <div class="desc">依類別篩選檢視全部表單資料</div>
+                    <div class="title">案件與表單紀錄 <span class=en>Cases &amp; Form Records</span></div>
+                    <div class="desc">依類別篩選檢視全部表單資料 <span class=en>Filter and view all form records</span></div>
                 </div>
                 <div class="menu-item" data-form="dataViewer" data-key="cafe">
                     <div class="icon" style="background:#dcfce7; color:#107c41;">📗</div>
-                    <div class="title">Excel 資料匯出</div>
-                    <div class="desc">各類表單資料匯出為 Excel 檔</div>
+                    <div class="title">Excel 資料匯出 <span class=en>Excel Data Export</span></div>
+                    <div class="desc">各類表單資料匯出為 Excel 檔 <span class=en>Export form records to Excel</span></div>
                 </div>
             </div>
         </div>
 
         <div class="scroll-content">
             <div id="announce" class="ios-card-form">
-                <button type="button" class="back-btn btn-back">⬅ 返回選單</button>
+                <button type="button" class="back-btn btn-back">⬅ 返回選單 <span class=en>Back to Menu</span></button>
                 <div class="form-title">
-                    <span>📢 全部公告（含過往）</span>
-                    <span style="font-size:12px; color:var(--ios-blue);">[免登入即可查看]</span>
+                    <span>📢 全部公告（含過往） <span class=en>All Announcements (incl. past)</span></span>
+                    <span style="font-size:12px; color:var(--ios-blue);">[免登入即可查看] <span class=en>[Viewable without login]</span></span>
                 </div>
                 <div id="announceList"></div>
             </div>
 
             <div id="repair" class="ios-card-form">
-                <button type="button" class="back-btn btn-back">⬅ 返回選單</button>
+                <button type="button" class="back-btn btn-back">⬅ 返回選單 <span class=en>Back to Menu</span></button>
                 <div class="form-title">
-                    <span>🔧 園區報修</span>
-                    <span style="font-size:12px; color:var(--ios-blue);">[訪客／租戶免登入即可使用]</span>
+                    <span>🔧 園區報修 <span class=en>Repair Request</span></span>
+                    <span style="font-size:12px; color:var(--ios-blue);">[訪客／租戶免登入即可使用] <span class=en>[Open to visitors / tenants, no login]</span></span>
                 </div>
                 <div id="qrLoc" class="qr-loc" style="display:none;"></div>
                 <div id="qrDone" class="qr-done" style="display:none;">
                     <div class="big">✅</div>
-                    <h2>報修已送出</h2>
-                    <p>案件編號：<b id="qrDoneNo"></b><br>管理中心已收到通知，將盡快派員處理。<br>如情況緊急，請直接撥打 02-8751-9639。</p>
-                    <button type="button" class="ios-btn outline-btn" id="qrAgain" style="max-width:320px;">再報修一筆</button>
+                    <h2>報修已送出 <span class=en>Repair request submitted</span></h2>
+                    <p>案件編號： <span class=en>Case No.:</span><b id="qrDoneNo"></b><br>管理中心已收到通知，將盡快派員處理。 <span class=en>The management office has been notified and will send someone soon.</span><br>如情況緊急，請直接撥打 02-8751-9639。 <span class=en>In an emergency, call 02-8751-9639.</span></p>
+                    <button type="button" class="ios-btn outline-btn" id="qrAgain" style="max-width:320px;">再報修一筆 <span class=en>Submit another request</span></button>
                 </div>
                 <form id="formRepair">
                     <div class="sub-card" style="background:#f8fafc;">
-                        <div class="sub-card-title">👤 申請人資訊</div>
+                        <div class="sub-card-title">👤 申請人資訊 <span class=en>Applicant</span></div>
                         <div class="ios-group">
-                            <label>公司行號 <span class="req">*</span></label>
-                            <input type="text" id="r_company" class="ios-input" placeholder="請輸入貴公司完整名稱（例：永聯物流開發股份有限公司）" required>
+                            <label>公司行號 <span class=en>Company</span> <span class="req">*</span></label>
+                            <input type="text" id="r_company" class="ios-input" placeholder="請輸入貴公司完整名稱（例：永聯物流開發股份有限公司） / Full company name" required>
                         </div>
                         <div class="grid-2col">
                             <div class="ios-group">
-                                <label>聯絡人姓名 <span class="req">*</span></label>
-                                <input type="text" id="r_name" class="ios-input" placeholder="請輸入報修聯絡人姓名" required>
+                                <label>聯絡人姓名 <span class=en>Contact Name</span> <span class="req">*</span></label>
+                                <input type="text" id="r_name" class="ios-input" placeholder="請輸入報修聯絡人姓名 / Contact name" required>
                             </div>
                             <div class="ios-group">
-                                <label>聯絡電話 <span class="req">*</span></label>
-                                <input type="tel" id="r_phone" class="ios-input" placeholder="例：0912-345-678 或分機" required>
+                                <label>聯絡電話 <span class=en>Phone</span> <span class="req">*</span></label>
+                                <input type="tel" id="r_phone" class="ios-input" placeholder="例：0912-345-678 或分機 / e.g. 0912-345-678 or ext." required>
                             </div>
                         </div>
                         <div class="ios-group" style="margin-bottom:0;">
-                            <label>電子郵件 <span class="req">*</span></label>
-                            <input type="email" id="r_email" class="ios-input" placeholder="請輸入您的 Email（用於接收進度通知）" required>
+                            <label>電子郵件 <span class=en>Email</span> <span class="req">*</span></label>
+                            <input type="email" id="r_email" class="ios-input" placeholder="請輸入您的 Email（用於接收進度通知） / Your email (for progress updates)" required>
                         </div>
                     </div>
 
                     <div class="sub-card" style="background:#f0f7ff; border-color:#bfdbfe;">
-                        <div class="sub-card-title" style="color:#1d4ed8;">📍 位置與類別</div>
+                        <div class="sub-card-title" style="color:#1d4ed8;">📍 位置與類別 <span class=en>Location &amp; Category</span></div>
                         <div class="grid-2col">
                             <div class="ios-group">
-                                <label>園區 <span class="req">*</span></label>
+                                <label>園區 <span class=en>Park</span> <span class="req">*</span></label>
                                 <select id="r_park" class="ios-input" required>
-                                    <option value="" disabled selected>-- 請選擇園區 --</option>
-                                    <option>瑞芳園區</option>
-                                    <option>其他園區／專案（請於備註說明）</option>
+                                    <option value="" disabled selected>-- 請選擇園區 -- Select park --</option>
+                                    <option value="瑞芳園區">瑞芳園區 Ruifang Park</option>
+                                    <option value="其他園區／專案（請於備註說明）">其他園區／專案（請於備註說明） Other park / project (explain in remarks)</option>
                                 </select>
                             </div>
                             <div class="ios-group">
-                                <label>棟別 <span class="req">*</span></label>
-                                <input type="text" id="r_building" class="ios-input" placeholder="例：A 棟" required>
+                                <label>棟別 <span class=en>Building</span> <span class="req">*</span></label>
+                                <input type="text" id="r_building" class="ios-input" placeholder="例：A 棟 / e.g. Bldg A" required>
                             </div>
                         </div>
                         <div class="ios-group">
-                            <label>樓層 <span class="req">*</span></label>
-                            <input type="text" id="r_floor" class="ios-input" placeholder="例：2F" required>
+                            <label>樓層 <span class=en>Floor</span> <span class="req">*</span></label>
+                            <input type="text" id="r_floor" class="ios-input" placeholder="例：2F / e.g. 2F" required>
                         </div>
                     </div>
 
                     <div class="ios-group">
-                        <label>報修類別 <span class="req">*</span></label>
+                        <label>報修類別 <span class=en>Category</span> <span class="req">*</span></label>
                         <select class="ios-input" id="primaryCategory" required>
-                            <option value="" disabled selected>-- 請選擇主要報修類別 --</option>
-                            <option value="1">1. 建築、門窗與碼頭設施</option>
-                            <option value="2">2. 機電與供電照明</option>
-                            <option value="3">3. 消防與安全設備</option>
-                            <option value="4">4. 給排水、空調與通風</option>
-                            <option value="5">5. 環境、園藝與公共設施</option>
-                            <option value="6">6. 資通訊與門禁安控</option>
-                            <option value="7">7. 行政與物業服務</option>
+                            <option value="" disabled selected>-- 請選擇主要報修類別 -- Select main category --</option>
+                            <option value="1">1. 建築、門窗與碼頭設施 1. Buildings, Doors/Windows & Docks</option>
+                            <option value="2">2. 機電與供電照明 2. Electrical, Power & Lighting</option>
+                            <option value="3">3. 消防與安全設備 3. Fire & Safety Equipment</option>
+                            <option value="4">4. 給排水、空調與通風 4. Plumbing, HVAC & Ventilation</option>
+                            <option value="5">5. 環境、園藝與公共設施 5. Grounds, Landscaping & Public Facilities</option>
+                            <option value="6">6. 資通訊與門禁安控 6. IT, Access Control & Security</option>
+                            <option value="7">7. 行政與物業服務 7. Admin & Property Services</option>
                         </select>
-                        <div class="field-hint">請先選擇主要報修類別，再選擇具體問題項目。</div>
+                        <div class="field-hint">請先選擇主要報修類別，再選擇具體問題項目。 <span class=en>Choose a main category first, then the specific issue.</span></div>
                     </div>
                     <div class="ios-group">
-                        <label>詳細報修項目 <span class="req">*</span></label>
+                        <label>詳細報修項目 <span class=en>Specific Issue</span> <span class="req">*</span></label>
                         <select class="ios-input" id="subCategory" required>
-                            <option value="" disabled selected>-- 請先選擇報修類別 --</option>
+                            <option value="" disabled selected>-- 請先選擇報修類別 -- Select a category first --</option>
                         </select>
                     </div>
 
                     <div class="sub-card" style="background:#f0f7ff; border-color:#bfdbfe;">
-                        <div class="sub-card-title" style="color:#1d4ed8;">📷 現場照片上傳（非必填，最多 5 張）</div>
-                        <div class="field-hint" style="margin-bottom:12px;">如情況允許，請上傳現場照片，以利快速判斷與派工。若無法提供照片，請於詳細說明欄位註明原因。</div>
+                        <div class="sub-card-title" style="color:#1d4ed8;">📷 現場照片上傳（非必填，最多 5 張） <span class=en>Site Photos (optional, up to 5)</span></div>
+                        <div class="field-hint" style="margin-bottom:12px;">如情況允許，請上傳現場照片，以利快速判斷與派工。若無法提供照片，請於詳細說明欄位註明原因。 <span class=en en-b>If possible, upload site photos so we can assess and dispatch quickly. If you cannot, please explain why in the description.</span></div>
 
                         <div class="ios-group">
-                            <label>照片 1：現場大範圍遠景照片</label>
+                            <label>照片 1：現場大範圍遠景照片 <span class=en>Photo 1: Wide shot of the area</span></label>
                             <div class="upload-box">
                                 <input type="file" accept="image/*" id="r_file1">
                                 <div class="upload-icon">📷</div>
-                                <div class="upload-text" id="fileName1">點擊拍攝 / 上傳 照片 1（遠景照片）</div>
+                                <div class="upload-text" id="fileName1">點擊拍攝 / 上傳 照片 1（遠景照片） <span class=en>Tap to take / upload photo 1 (wide shot)</span></div>
                             </div>
                         </div>
                         <div class="ios-group">
-                            <label>照片 2：故障／受損部位近照特寫</label>
+                            <label>照片 2：故障／受損部位近照特寫 <span class=en>Photo 2: Close-up of the fault / damage</span></label>
                             <div class="upload-box">
                                 <input type="file" accept="image/*" id="r_file2">
                                 <div class="upload-icon">🔍</div>
-                                <div class="upload-text" id="fileName2">點擊拍攝 / 上傳 照片 2（受損特寫）</div>
+                                <div class="upload-text" id="fileName2">點擊拍攝 / 上傳 照片 2（受損特寫） <span class=en>Tap to take / upload photo 2 (close-up)</span></div>
                             </div>
                         </div>
                         <div class="ios-group">
-                            <label>照片 3：補充照片 A（選填）</label>
+                            <label>照片 3：補充照片 A（選填） <span class=en>Photo 3: Extra photo A (optional)</span></label>
                             <div class="upload-box">
                                 <input type="file" accept="image/*" id="r_file3">
                                 <div class="upload-icon">🖼️</div>
-                                <div class="upload-text" id="fileName3">點擊拍攝 / 上傳 照片 3（補充照片）</div>
+                                <div class="upload-text" id="fileName3">點擊拍攝 / 上傳 照片 3（補充照片） <span class=en>Tap to take / upload photo 3 (extra)</span></div>
                             </div>
                         </div>
                         <div class="ios-group">
-                            <label>照片 4：補充照片 B（選填）</label>
+                            <label>照片 4：補充照片 B（選填） <span class=en>Photo 4: Extra photo B (optional)</span></label>
                             <div class="upload-box">
                                 <input type="file" accept="image/*" id="r_file4">
                                 <div class="upload-icon">🖼️</div>
-                                <div class="upload-text" id="fileName4">點擊拍攝 / 上傳 照片 4（補充照片）</div>
+                                <div class="upload-text" id="fileName4">點擊拍攝 / 上傳 照片 4（補充照片） <span class=en>Tap to take / upload photo 4 (extra)</span></div>
                             </div>
                         </div>
                         <div class="ios-group" style="margin-bottom:0;">
-                            <label>照片 5：補充照片 C（選填）</label>
+                            <label>照片 5：補充照片 C（選填） <span class=en>Photo 5: Extra photo C (optional)</span></label>
                             <div class="upload-box">
                                 <input type="file" accept="image/*" id="r_file5">
                                 <div class="upload-icon">🖼️</div>
-                                <div class="upload-text" id="fileName5">點擊拍攝 / 上傳 照片 5（補充照片）</div>
+                                <div class="upload-text" id="fileName5">點擊拍攝 / 上傳 照片 5（補充照片） <span class=en>Tap to take / upload photo 5 (extra)</span></div>
                             </div>
                         </div>
                     </div>
 
                     <div class="ios-group">
-                        <label>詳細說明受損情形 / 具體狀況說明 <span class="req">*</span></label>
-                        <textarea id="r_desc" class="ios-input" placeholder="請填寫設備狀況或異常細節；若未提供照片，請註明原因..." required></textarea>
+                        <label>詳細說明受損情形 / 具體狀況說明 <span class=en>Describe the damage / situation</span> <span class="req">*</span></label>
+                        <textarea id="r_desc" class="ios-input" placeholder="請填寫設備狀況或異常細節；若未提供照片，請註明原因... / Describe the problem; if no photo, explain why…" required></textarea>
                     </div>
 
-                    <button type="submit" class="ios-btn">確認送出報修申請</button>
+                    <button type="submit" class="ios-btn">確認送出報修申請 <span class=en>Submit Repair Request</span></button>
                 </form>
             </div>
 
             <div id="license" class="ios-card-form">
-                <button type="button" class="back-btn btn-back">⬅ 返回選單</button>
-                <div class="form-title">🚗 園區車輛通行權限登記（公司多員工與多車輛批次設定）</div>
+                <button type="button" class="back-btn btn-back">⬅ 返回選單 <span class=en>Back to Menu</span></button>
+                <div class="form-title">🚗 園區車輛通行權限登記（公司多員工與多車輛批次設定） <span class=en en-b>Vehicle Access Registration (multiple staff &amp; vehicles)</span></div>
                 <form id="formPlate">
                     <div class="sub-card" style="background:#ffffff; border-color:#93c5fd;">
-                        <div class="sub-card-title" style="color:#1d4ed8;">🏢 申請公司基本資料</div>
+                        <div class="sub-card-title" style="color:#1d4ed8;">🏢 申請公司基本資料 <span class=en>Company Information</span></div>
                         <div class="grid-2col">
                             <div class="ios-group">
-                                <label>公司名稱 <span class="req">*</span></label>
-                                <input type="text" id="p_company" class="ios-input" placeholder="例：永聯物流開發股份有限公司" required>
+                                <label>公司名稱 <span class=en>Company Name</span> <span class="req">*</span></label>
+                                <input type="text" id="p_company" class="ios-input" placeholder="例：永聯物流開發股份有限公司 / e.g. company name" required>
                             </div>
                             <div class="ios-group">
-                                <label>填表窗口 / 負責人 <span class="req">*</span></label>
-                                <input type="text" id="p_window" class="ios-input" placeholder="例：行政總務 王小姐" required>
+                                <label>填表窗口 / 負責人 <span class=en>Contact Person</span> <span class="req">*</span></label>
+                                <input type="text" id="p_window" class="ios-input" placeholder="例：行政總務 王小姐 / e.g. name / department" required>
                             </div>
                         </div>
                     </div>
 
                     <div class="section-header" style="margin-top:8px;">
-                        <div class="section-title" style="font-size:14px;">👥 員工資料</div>
-                        <div class="section-subtitle">每位員工一張卡片，填寫姓名、分機與角色。車輛請於下方「車輛資料」獨立新增。</div>
+                        <div class="section-title" style="font-size:14px;">👥 員工資料 <span class=en>Staff</span></div>
+                        <div class="section-subtitle">每位員工一張卡片，填寫姓名、分機與角色。車輛請於下方「車輛資料」獨立新增。 <span class=en en-b>One card per staff member with name, extension and role. Add vehicles separately under "Vehicles" below.</span></div>
                     </div>
                     <div id="staffListContainer"></div>
-                    <button type="button" class="ios-btn outline-btn" id="btnAddStaff" style="margin-bottom:16px;">➕ 新增下一位員工</button>
+                    <button type="button" class="ios-btn outline-btn" id="btnAddStaff" style="margin-bottom:16px;">➕ 新增下一位員工 <span class=en>Add another staff member</span></button>
 
                     <div class="section-header">
-                        <div class="section-title" style="font-size:14px;">🚘 車輛資料</div>
-                        <div class="section-subtitle">每台車輛一張卡片，與員工資料分開填寫；多位員工之車輛統一於此處登記。</div>
+                        <div class="section-title" style="font-size:14px;">🚘 車輛資料 <span class=en>Vehicles</span></div>
+                        <div class="section-subtitle">每台車輛一張卡片，與員工資料分開填寫；多位員工之車輛統一於此處登記。 <span class=en en-b>One card per vehicle, separate from staff. Register all staff vehicles here.</span></div>
                     </div>
                     <div id="vehicleListContainer"></div>
-                    <button type="button" class="ios-btn outline-btn" id="btnAddVehicle" style="margin-bottom:16px; border-color:#2563eb; color:#2563eb;">➕ 新增下一台車輛</button>
+                    <button type="button" class="ios-btn outline-btn" id="btnAddVehicle" style="margin-bottom:16px; border-color:#2563eb; color:#2563eb;">➕ 新增下一台車輛 <span class=en>Add another vehicle</span></button>
 
-                    <button type="submit" class="ios-btn">確認送出整間公司車輛通行授權</button>
+                    <button type="submit" class="ios-btn">確認送出整間公司車輛通行授權 <span class=en>Submit Vehicle Access for Company</span></button>
                 </form>
             </div>
 
             <div id="contact" class="ios-card-form">
-                <button type="button" class="back-btn btn-back">⬅ 返回選單</button>
-                <div class="form-title" style="color:#15803d;">📇 園區聯絡人登記（租戶聯絡人資料登記）</div>
+                <button type="button" class="back-btn btn-back">⬅ 返回選單 <span class=en>Back to Menu</span></button>
+                <div class="form-title" style="color:#15803d;">📇 園區聯絡人登記（租戶聯絡人資料登記） <span class=en>Contact Registration (tenant contacts)</span></div>
                 <form id="formContact">
                     <div class="ios-group">
-                        <label>公司 <span class="req">*</span></label>
-                        <input type="text" id="c_main_company" class="ios-input" placeholder="請輸入貴公司完整名稱（例：永聯物流開發股份有限公司）" required>
+                        <label>公司 <span class=en>Company</span> <span class="req">*</span></label>
+                        <input type="text" id="c_main_company" class="ios-input" placeholder="請輸入貴公司完整名稱（例：永聯物流開發股份有限公司） / Full company name" required>
                     </div>
 
-                    <div class="field-hint" style="margin-bottom:10px;">每位聯絡人一張卡片，欄位包含：姓名、職稱、部門、聯絡電話、Email、聯絡類型（倉主管／設備維修／行政／職安、勞安）、是否為主要聯絡人。</div>
+                    <div class="field-hint" style="margin-bottom:10px;">每位聯絡人一張卡片，欄位包含：姓名、職稱、部門、聯絡電話、Email、聯絡類型（倉主管／設備維修／行政／職安、勞安）、是否為主要聯絡人。 <span class=en en-b>One card per contact: name, title, department, phone, email, contact type (warehouse manager / maintenance / admin / safety) and primary contact.</span></div>
                     <div id="contactListContainer"></div>
-                    <button type="button" class="ios-btn outline-btn" id="btnAddContact" style="margin-bottom:16px; border-color:#16a34a; color:#16a34a;">➕ 新增一位聯絡人卡片</button>
+                    <button type="button" class="ios-btn outline-btn" id="btnAddContact" style="margin-bottom:16px; border-color:#16a34a; color:#16a34a;">➕ 新增一位聯絡人卡片 <span class=en>Add a contact</span></button>
 
-                    <button type="submit" class="ios-btn" style="background:#16a34a;">確認送出批次聯絡人資料</button>
+                    <button type="submit" class="ios-btn" style="background:#16a34a;">確認送出批次聯絡人資料 <span class=en>Submit Contacts</span></button>
                 </form>
             </div>
 
             <div id="cafe" class="ios-card-form">
-                <button type="button" class="back-btn btn-back">⬅ 返回選單</button>
+                <button type="button" class="back-btn btn-back">⬅ 返回選單 <span class=en>Back to Menu</span></button>
                 <div class="form-title" style="color:#d97706;">
-                    <span>☕ 園區咖啡廳線上點餐</span>
-                    <span style="font-size:12px; color:#d97706;">[訪客／租戶免登入即可使用]</span>
+                    <span>☕ 園區咖啡廳線上點餐 <span class=en>Park Café Online Ordering</span></span>
+                    <span style="font-size:12px; color:#d97706;">[訪客／租戶免登入即可使用] <span class=en>[Open to visitors / tenants, no login]</span></span>
                 </div>
 
                 <!-- ===== 咖啡廳營業與訂餐時間說明 ===== -->
                 <div class="cafe-hours-wrap">
-                    <div class="cafe-hours-title">🕒 咖啡廳營業與訂餐時間</div>
+                    <div class="cafe-hours-title">🕒 咖啡廳營業與訂餐時間 <span class=en>Café Hours &amp; Ordering</span></div>
                     <div class="cafe-hours-grid">
                         <div class="cafe-hour-card order">
                             <div class="cafe-hour-icon">📝</div>
-                            <div class="cafe-hour-label">訂餐時間</div>
-                            <div class="cafe-hour-time">上午 08:00 – 11:00</div>
-                            <div class="cafe-hour-note">請盡量於此時段內完成訂購</div>
+                            <div class="cafe-hour-label">訂餐時間 <span class=en>Ordering Hours</span></div>
+                            <div class="cafe-hour-time">上午 08:00 – 11:00 <span class=en>08:00 – 11:00</span></div>
+                            <div class="cafe-hour-note">請盡量於此時段內完成訂購 <span class=en>Please order within these hours</span></div>
                         </div>
                         <div class="cafe-hour-card serve">
                             <div class="cafe-hour-icon">🍱</div>
-                            <div class="cafe-hour-label">餐點提供</div>
-                            <div class="cafe-hour-time">至 13:00 左右</div>
-                            <div class="cafe-hour-note">供餐時間依現場備餐作業為準</div>
+                            <div class="cafe-hour-label">餐點提供 <span class=en>Meals Served</span></div>
+                            <div class="cafe-hour-time">至 13:00 左右 <span class=en>Until about 13:00</span></div>
+                            <div class="cafe-hour-note">供餐時間依現場備餐作業為準 <span class=en>Subject to kitchen preparation</span></div>
                         </div>
                         <div class="cafe-hour-card open">
                             <div class="cafe-hour-icon">☕</div>
-                            <div class="cafe-hour-label">咖啡廳營業時間</div>
-                            <div class="cafe-hour-time">週一至週五 07:30 – 16:00</div>
-                            <div class="cafe-hour-note">休息時間：12:00–13:30<br>國定假日及例假日不營業</div>
+                            <div class="cafe-hour-label">咖啡廳營業時間 <span class=en>Café Hours</span></div>
+                            <div class="cafe-hour-time">週一至週五 07:30 – 16:00 <span class=en>Mon–Fri 07:30 – 16:00</span></div>
+                            <div class="cafe-hour-note">休息時間：12:00–13:30 <span class=en>Break: 12:00–13:30</span><br>國定假日及例假日不營業 <span class=en>Closed on weekends and public holidays</span></div>
                         </div>
                     </div>
                     <div class="cafe-reminder">
                         <span class="cafe-reminder-icon">⚠️</span>
-                        <span><b>最晚請於上午 11:00 以前完成訂購。</b>11:00 後咖啡廳將進入備餐忙碌時段，為避免餐點遺漏，敬請提早完成訂購。</span>
+                        <span><b>最晚請於上午 11:00 以前完成訂購。 <span class=en>Please order by 11:00 at the latest.</span></b>11:00 後咖啡廳將進入備餐忙碌時段，為避免餐點遺漏，敬請提早完成訂購。 <span class=en en-b>After 11:00 the café is busy preparing meals; please order early so nothing is missed.</span></span>
                     </div>
                 </div>
 
                 <form id="formCafe">
                     <div class="grid-2col">
-                        <div class="ios-group"><label>公司名稱 / 租戶名稱 <span class="req">*</span></label><input type="text" id="f_company" class="ios-input" placeholder="例：永聯物流開發股份有限公司" required></div>
-                        <div class="ios-group"><label>取餐人姓名 <span class="req">*</span></label><input type="text" id="f_name" class="ios-input" placeholder="請輸入取餐人姓名" required></div>
+                        <div class="ios-group"><label>公司名稱 / 租戶名稱 <span class=en>Company / Tenant</span> <span class="req">*</span></label><input type="text" id="f_company" class="ios-input" placeholder="例：永聯物流開發股份有限公司 / e.g. company name" required></div>
+                        <div class="ios-group"><label>取餐人姓名 <span class=en>Pickup Name</span> <span class="req">*</span></label><input type="text" id="f_name" class="ios-input" placeholder="請輸入取餐人姓名 / Pickup name" required></div>
                     </div>
-                    <div class="ios-group"><label>聯絡電話 <span class="req">*</span></label><input type="tel" id="f_phone" class="ios-input" placeholder="0912-345-678" required></div>
+                    <div class="ios-group"><label>聯絡電話 <span class=en>Phone</span> <span class="req">*</span></label><input type="tel" id="f_phone" class="ios-input" placeholder="0912-345-678" required></div>
                     <div class="grid-2col">
-                        <div class="ios-group"><label>預計取餐時間 <span class="req">*</span></label><input type="time" id="f_time" class="ios-input" required></div>
+                        <div class="ios-group"><label>預計取餐時間 <span class=en>Pickup Time</span> <span class="req">*</span></label><input type="time" id="f_time" class="ios-input" required></div>
                         <div class="ios-group">
-                            <label>用餐方式 <span class="req">*</span></label>
+                            <label>用餐方式 <span class=en>Dining</span> <span class="req">*</span></label>
                             <div class="radio-group" style="padding-top:6px;">
-                                <label class="radio-label"><input type="radio" name="dining_type" id="f_type_in" value="內用" checked> 內用</label>
-                                <label class="radio-label"><input type="radio" name="dining_type" id="f_type_out" value="外帶"> 外帶</label>
+                                <label class="radio-label"><input type="radio" name="dining_type" id="f_type_in" value="內用" checked> 內用 <span class=en>Dine-in</span></label>
+                                <label class="radio-label"><input type="radio" name="dining_type" id="f_type_out" value="外帶"> 外帶 <span class=en>Takeaway</span></label>
                             </div>
                         </div>
                     </div>
 
                     <div class="ios-group">
-                        <label>取餐日期 <span class="req">*</span></label>
+                        <label>取餐日期 <span class=en>Pickup Date</span> <span class="req">*</span></label>
                         <input type="date" id="cafeDaySelect" class="ios-input" required>
-                        <div class="field-hint">僅提供週一至週五預訂，請選擇實際取餐日期。</div>
+                        <div class="field-hint">僅提供週一至週五預訂，請選擇實際取餐日期。 <span class=en>Orders for Mon–Fri only; choose the actual pickup date.</span></div>
                     </div>
 
                     <div id="cafeMealListContainer"></div>
-                    <button type="button" class="ios-btn outline-btn" id="btnAddCafeMeal" style="margin-bottom:16px; border-color:#d97706; color:#d97706;">➕ 新增下一份主餐 / 附餐餐點</button>
+                    <button type="button" class="ios-btn outline-btn" id="btnAddCafeMeal" style="margin-bottom:16px; border-color:#d97706; color:#d97706;">➕ 新增下一份主餐 / 附餐餐點 <span class=en>Add another meal</span></button>
 
                     <div class="sub-card" style="background:#fdf2f8; border-color:#fbcfe8;">
-                        <div class="sub-card-title" style="color:#be185d;">🍹 單點飲料加購區（可複選，數量與冰溫獨立設定）</div>
+                        <div class="sub-card-title" style="color:#be185d;">🍹 單點飲料加購區（可複選，數量與冰溫獨立設定） <span class=en>Add-on Drinks (choose any; set quantity and ice for each)</span></div>
                         <div id="drinkCheckboxContainer"></div>
                     </div>
 
                     <div class="grid-2col">
                         <div class="ios-group">
-                            <label>飲料甜度（適用單點飲料與附餐飲品）</label>
+                            <label>飲料甜度（適用單點飲料與附餐飲品） <span class=en>Drink Sweetness (add-on and side drinks)</span></label>
                             <select id="f_sweet" class="ios-input">
-                                <option>正常糖</option>
-                                <option>半糖</option>
-                                <option>微糖</option>
-                                <option>無糖</option>
+                                <option value="正常糖">正常糖 Regular Sugar</option>
+                                <option value="半糖">半糖 Half Sugar</option>
+                                <option value="微糖">微糖 Light Sugar</option>
+                                <option value="無糖">無糖 No Sugar</option>
                             </select>
                         </div>
                         <div class="ios-group">
-                            <label>飲料冰量</label>
+                            <label>飲料冰量 <span class=en>Drink Ice</span></label>
                             <select id="f_ice" class="ios-input">
-                                <option>正常冰</option>
-                                <option>少冰</option>
-                                <option>去冰</option>
-                                <option>熱飲</option>
+                                <option value="正常冰">正常冰 Regular Ice</option>
+                                <option value="少冰">少冰 Less Ice</option>
+                                <option value="去冰">去冰 No Ice</option>
+                                <option value="熱飲">熱飲 Hot</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="ios-group">
-                        <label>過敏原或飲食備註</label>
-                        <input type="text" id="f_allergy" class="ios-input" placeholder="例：不吃牛、對花生過敏、全素…">
+                        <label>過敏原或飲食備註 <span class=en>Allergies / Dietary Notes</span></label>
+                        <input type="text" id="f_allergy" class="ios-input" placeholder="例：不吃牛、對花生過敏、全素… / e.g. no beef, peanut allergy, vegan…">
                     </div>
 
                     <div class="grid-2col">
                         <div class="ios-group">
-                            <label>訂單金額（預估）</label>
-                            <input type="text" id="f_amount" class="ios-input" placeholder="由咖啡廳確認後回填，例：NT$ 320">
+                            <label>訂單金額（預估） <span class=en>Order Total (estimate)</span></label>
+                            <input type="text" id="f_amount" class="ios-input" placeholder="由咖啡廳確認後回填，例：NT$ 320 / Filled in by the café, e.g. NT$ 320">
                         </div>
                         <div class="ios-group">
-                            <label>備註</label>
-                            <input type="text" id="f_remark" class="ios-input" placeholder="例：需餐具、統編、其他需求…">
+                            <label>備註 <span class=en>Remarks</span></label>
+                            <input type="text" id="f_remark" class="ios-input" placeholder="例：需餐具、統編、其他需求… / e.g. utensils, tax ID, other requests…">
                         </div>
                     </div>
 
                     <div class="ios-group">
-                        <label>訂單截止時間提示</label>
+                        <label>訂單截止時間提示 <span class=en>Order Cut-off</span></label>
                         <input type="text" id="f_cutoff" class="ios-input" value="請於取餐日當日上午 08:00 – 11:00 完成訂購" readonly>
-                        <div class="field-hint">系統提示：最晚請於上午 11:00 以前完成訂購，11:00 後為備餐忙碌時段，敬請提早完成訂購。訂單編號將於送出後自動產生。</div>
+                        <div class="field-hint">系統提示：最晚請於上午 11:00 以前完成訂購，11:00 後為備餐忙碌時段，敬請提早完成訂購。訂單編號將於送出後自動產生。 <span class=en en-b>Note: please order by 11:00; after 11:00 the café is busy preparing meals. An order number is generated after you submit.</span></div>
                     </div>
 
-                    <button type="submit" class="ios-btn" style="background:#d97706;">確認送出整筆咖啡廳訂單</button>
+                    <button type="submit" class="ios-btn" style="background:#d97706;">確認送出整筆咖啡廳訂單 <span class=en>Submit Café Order</span></button>
                 </form>
             </div>
 
             <div id="maintenance" class="ios-card-form">
-                <button type="button" class="back-btn btn-back">⬅ 返回選單</button>
-                <div class="form-title" style="color:var(--ios-purple);">⚙️ 設備巡檢與保養</div>
+                <button type="button" class="back-btn btn-back">⬅ 返回選單 <span class=en>Back to Menu</span></button>
+                <div class="form-title" style="color:var(--ios-purple);">⚙️ 設備巡檢與保養 <span class=en>Equipment Inspection &amp; Maintenance</span></div>
                 <form id="formMaint">
-                    <div class="ios-group"><label>設備名稱 / 編號 <span class="req">*</span></label><input type="text" id="m_device" class="ios-input" placeholder="例如：A 棟高壓配電盤-01" required></div>
+                    <div class="ios-group"><label>設備名稱 / 編號 <span class=en>Equipment Name / ID</span> <span class="req">*</span></label><input type="text" id="m_device" class="ios-input" placeholder="例如：A 棟高壓配電盤-01 / e.g. Bldg A HV panel-01" required></div>
                     <div class="grid-2col">
-                        <div class="ios-group"><label>保養人員 / 技師 <span class="req">*</span></label><input type="text" id="m_tech" class="ios-input" placeholder="例如：張技師" required></div>
-                        <div class="ios-group"><label>保養類別 <span class="req">*</span></label>
+                        <div class="ios-group"><label>保養人員 / 技師 <span class=en>Technician</span> <span class="req">*</span></label><input type="text" id="m_tech" class="ios-input" placeholder="例如：張技師 / e.g. technician name" required></div>
+                        <div class="ios-group"><label>保養類別 <span class=en>Maintenance Type</span> <span class="req">*</span></label>
                             <select id="m_type" class="ios-input">
-                                <option>例行月度保養</option>
-                                <option>季度設備檢測</option>
-                                <option>突發故障緊急修護</option>
+                                <option value="例行月度保養">例行月度保養 Routine Monthly</option>
+                                <option value="季度設備檢測">季度設備檢測 Quarterly Inspection</option>
+                                <option value="突發故障緊急修護">突發故障緊急修護 Emergency Repair</option>
                             </select>
                         </div>
                     </div>
-                    <div class="ios-group"><label>巡檢與維護保養紀錄 <span class="req">*</span></label><textarea id="m_desc" class="ios-input" placeholder="請詳細填寫保養內容、測試數值與更換零件..." required></textarea></div>
-                    <button type="submit" class="ios-btn purple-btn">儲存設備保養紀錄</button>
+                    <div class="ios-group"><label>巡檢與維護保養紀錄 <span class=en>Inspection &amp; Maintenance Record</span> <span class="req">*</span></label><textarea id="m_desc" class="ios-input" placeholder="請詳細填寫保養內容、測試數值與更換零件... / Maintenance work, test values, parts replaced…" required></textarea></div>
+                    <button type="submit" class="ios-btn purple-btn">儲存設備保養紀錄 <span class=en>Save Maintenance Record</span></button>
                 </form>
             </div>
 
             <div id="vendor" class="ios-card-form">
-                <button type="button" class="back-btn btn-back">⬅ 返回選單</button>
-                <div class="form-title" style="color:var(--ios-purple);">📋 廠商修繕紀錄維護</div>
+                <button type="button" class="back-btn btn-back">⬅ 返回選單 <span class=en>Back to Menu</span></button>
+                <div class="form-title" style="color:var(--ios-purple);">📋 廠商修繕紀錄維護 <span class=en>Vendor Repair Records</span></div>
                 <form id="formVendor">
-                    <div class="ios-group"><label>施工廠商名稱 <span class="req">*</span></label><input type="text" id="v_name" class="ios-input" placeholder="例如：國泰防水工程行" required></div>
+                    <div class="ios-group"><label>施工廠商名稱 <span class=en>Contractor Name</span> <span class="req">*</span></label><input type="text" id="v_name" class="ios-input" placeholder="例如：國泰防水工程行 / e.g. contractor name" required></div>
                     <div class="grid-2col">
-                        <div class="ios-group"><label>關聯報修單號</label><input type="text" id="v_code" class="ios-input" placeholder="例如：ALP-REP-20261010-0001"></div>
-                        <div class="ios-group"><label>驗收主管 / 負責人 <span class="req">*</span></label><input type="text" id="v_manager" class="ios-input" placeholder="請輸入簽收主管姓名" required></div>
+                        <div class="ios-group"><label>關聯報修單號 <span class=en>Related Repair No.</span></label><input type="text" id="v_code" class="ios-input" placeholder="例如：ALP-REP-20261010-0001 / e.g. ALP-REP-20261010-0001"></div>
+                        <div class="ios-group"><label>驗收主管 / 負責人 <span class=en>Accepting Supervisor</span> <span class="req">*</span></label><input type="text" id="v_manager" class="ios-input" placeholder="請輸入簽收主管姓名 / Supervisor name" required></div>
                     </div>
-                    <div class="ios-group"><label>施工與修繕內容驗收 <span class="req">*</span></label><textarea id="v_desc" class="ios-input" placeholder="請說明廠商施工項目、驗收結果與施工品質..." required></textarea></div>
-                    <button type="submit" class="ios-btn purple-btn">主管簽收並存檔</button>
+                    <div class="ios-group"><label>施工與修繕內容驗收 <span class=en>Work &amp; Repair Acceptance</span> <span class="req">*</span></label><textarea id="v_desc" class="ios-input" placeholder="請說明廠商施工項目、驗收結果與施工品質... / Work done, acceptance result and quality…" required></textarea></div>
+                    <button type="submit" class="ios-btn purple-btn">主管簽收並存檔 <span class=en>Supervisor Sign-off &amp; Save</span></button>
                 </form>
             </div>
 
             <div id="dataViewer" class="ios-card-form">
-                <button type="button" class="back-btn btn-back">⬅ 返回選單</button>
+                <button type="button" class="back-btn btn-back">⬅ 返回選單 <span class=en>Back to Menu</span></button>
                 <div class="form-title" style="color:var(--ios-purple);">
-                    <span id="dataViewerTitle">🗂️ 案件與表單紀錄（查看完整資料）</span>
-                    <button type="button" class="ios-btn" id="dataRefreshBtn" style="width:auto; padding:6px 14px; margin:0 8px 0 0; font-size:13px; background:#0ea5e9; display:none;">🔄 重新載入</button>
-                    <button type="button" class="ios-btn" id="dataExportSingleBtn" style="width:auto; padding:6px 14px; margin:0; font-size:13px; background:#107c41;">匯出排版優化 Excel</button>
+                    <span id="dataViewerTitle">🗂️ 案件與表單紀錄（查看完整資料） <span class=en>Cases &amp; Form Records (full data)</span></span>
+                    <button type="button" class="ios-btn" id="dataRefreshBtn" style="width:auto; padding:6px 14px; margin:0 8px 0 0; font-size:13px; background:#0ea5e9; display:none;">🔄 重新載入 <span class=en>Reload</span></button>
+                    <button type="button" class="ios-btn" id="dataExportSingleBtn" style="width:auto; padding:6px 14px; margin:0; font-size:13px; background:#107c41;">匯出排版優化 Excel <span class=en>Export formatted Excel</span></button>
                 </div>
                 <div class="filter-bar" id="filterBar">
-                    <div class="filter-chip" data-key="repair">報修案件 <span class="cnt-wrap">(<span id="f_cnt_repair">0</span>)</span></div>
-                    <div class="filter-chip" data-key="plate">車輛通行申請 <span class="cnt-wrap">(<span id="f_cnt_plate">0</span>)</span></div>
-                    <div class="filter-chip" data-key="contact">聯絡人資料 <span class="cnt-wrap">(<span id="f_cnt_contact">0</span>)</span></div>
-                    <div class="filter-chip" data-key="cafe">咖啡廳訂單 <span class="cnt-wrap">(<span id="f_cnt_cafe">0</span>)</span></div>
-                    <div class="filter-chip" data-key="maint">設備保養紀錄 <span class="cnt-wrap">(<span id="f_cnt_maint">0</span>)</span></div>
-                    <div class="filter-chip" data-key="vendor">廠商修繕紀錄 <span class="cnt-wrap">(<span id="f_cnt_vendor">0</span>)</span></div>
+                    <div class="filter-chip" data-key="repair">報修案件 <span class=en>Repairs</span> <span class="cnt-wrap">(<span id="f_cnt_repair">0</span>)</span></div>
+                    <div class="filter-chip" data-key="plate">車輛通行申請 <span class=en>Vehicle Access Application</span> <span class="cnt-wrap">(<span id="f_cnt_plate">0</span>)</span></div>
+                    <div class="filter-chip" data-key="contact">聯絡人資料 <span class=en>Contacts</span> <span class="cnt-wrap">(<span id="f_cnt_contact">0</span>)</span></div>
+                    <div class="filter-chip" data-key="cafe">咖啡廳訂單 <span class=en>Café Orders</span> <span class="cnt-wrap">(<span id="f_cnt_cafe">0</span>)</span></div>
+                    <div class="filter-chip" data-key="maint">設備保養紀錄 <span class=en>Maintenance Records</span> <span class="cnt-wrap">(<span id="f_cnt_maint">0</span>)</span></div>
+                    <div class="filter-chip" data-key="vendor">廠商修繕紀錄 <span class=en>Vendor Repair Records</span> <span class="cnt-wrap">(<span id="f_cnt_vendor">0</span>)</span></div>
                 </div>
                 <div id="dataViewerContent"></div>
             </div>
@@ -1281,24 +1282,24 @@
 
         <div class="modal-overlay" id="loginModal">
             <div class="login-modal">
-                <h3>🔑 內部人員權限登入</h3>
-                <p>請輸入您的 Email 帳號與密碼登入（首次使用請先「申請帳號」，經最高管理員審核通過後即可登入）</p>
+                <h3>🔑 內部人員權限登入 <span class=en>Staff Login</span></h3>
+                <p>請輸入您的 Email 帳號與密碼登入（首次使用請先「申請帳號」，經最高管理員審核通過後即可登入） <span class=en en-b>Log in with your email and password. First time? Tap "Apply for account" and wait for administrator approval.</span></p>
                 <form id="formLogin">
                     <div class="ios-group" style="text-align:left;">
-                        <label>員工 Email <span class="req">*</span></label>
-                        <input type="email" id="loginEmail" class="ios-input" placeholder="例如：your.name@alp.global" required>
+                        <label>員工 Email <span class=en>Staff Email</span> <span class="req">*</span></label>
+                        <input type="email" id="loginEmail" class="ios-input" placeholder="例如：your.name@alp.global / e.g. your.name@alp.global" required>
                     </div>
                     <div class="ios-group" style="text-align:left;">
-                        <label>登入密碼 <span class="req">*</span></label>
-                        <input type="password" id="loginPwd" class="ios-input" placeholder="請輸入您的密碼" required>
+                        <label>登入密碼 <span class=en>Password</span> <span class="req">*</span></label>
+                        <input type="password" id="loginPwd" class="ios-input" placeholder="請輸入您的密碼 / Your password" required>
                     </div>
                     <div class="login-error" id="loginError"></div>
-                    <button type="submit" class="ios-btn purple-btn">登入解鎖權限</button>
-                    <button type="button" class="ios-btn" style="background:#f3f4f6; color:#333; margin-top:8px;" id="btnCancelLogin">取消</button>
+                    <button type="submit" class="ios-btn purple-btn">登入解鎖權限 <span class=en>Log in</span></button>
+                    <button type="button" class="ios-btn" style="background:#f3f4f6; color:#333; margin-top:8px;" id="btnCancelLogin">取消 <span class=en>Cancel</span></button>
                     <div class="login-links">
-                        <a id="btnForgotPwd">忘記密碼？</a>
-                        <a id="btnApplyAcct">申請帳號</a>
-                        <span id="failCountHint" style="color:var(--ios-subtext);">登入失敗次數：0 / 5</span>
+                        <a id="btnForgotPwd">忘記密碼？ <span class=en>Forgot password?</span></a>
+                        <a id="btnApplyAcct">申請帳號 <span class=en>Apply for account</span></a>
+                        <span id="failCountHint" style="color:var(--ios-subtext);">登入失敗次數：0 / 5 <span class=en>Failed attempts: 0 / 5</span></span>
                     </div>
                 </form>
             </div>
@@ -1625,30 +1626,30 @@
             const MAX_FAIL = 5;
 
             const categoryData = {
-                "1": ["外牆與屋頂：建築物外牆、屋頂彩鋼、雨遮斜撐拉桿", "碼頭區與門戶：碼頭區門風、滑升門、調整板、鐵捲門、防火門、鋁門/鋁窗", "道路與圍籬鐵件：地坪裂縫凹陷、園區柏油道路、環倉圍籬、防撞桿護欄、滯洪池鐵件"],
-                "2": ["供電與配電：停電問題、配電箱/開關箱", "公共與高空照明：園區路燈、環倉路燈、高天井燈、碼頭燈", "室內與區域照明：日光燈、廁所燈具、開關/插座故障"],
-                "3": ["警報與控制：受信總機、火警感應器/報警機", "滅火與撒水：消防泵浦、撒水頭、消防栓、滅火器", "指示與照明：緊急出口指示燈、緊急照明燈"],
-                "4": ["給排水系統：洗手台用水、公共用水、管道洩漏、水龍頭故障", "空調與冷凍：分離式冷氣、冰水主機、冷卻水塔、除濕機", "通風排氣：排風扇/廠房循環風扇"],
-                "5": ["排水與防汛：滯洪池、環倉水溝、截水溝堵塞或損壞", "景觀與園藝：園藝草坪、樹木遮蔽/修剪", "交通與標誌：告示牌、反光鏡、限速標示、減速墊/車道標線"],
-                "6": ["弱電與通訊：園區網路、電話線路/訊號", "車流與門禁：車牌辨識系統、門禁閘門/讀卡機、CCTV 監視器"],
-                "7": ["費用與帳務：水電費抄表/分攤疑義", "人員與車輛：訪客預約通知、通行證/停車申請", "活動與倉庫：園區公區活動申請、倉庫內事項詢問/現場協調", "其他事項：人工描述其他突發狀況"]
+                "1": ["外牆與屋頂：建築物外牆、屋頂彩鋼、雨遮斜撐拉桿 Exterior walls & roof", "碼頭區與門戶：碼頭區門風、滑升門、調整板、鐵捲門、防火門、鋁門/鋁窗 Dock area, doors & windows", "道路與圍籬鐵件：地坪裂縫凹陷、園區柏油道路、環倉圍籬、防撞桿護欄、滯洪池鐵件 Roads, fences & metalwork"],
+                "2": ["供電與配電：停電問題、配電箱/開關箱 Power supply & distribution", "公共與高空照明：園區路燈、環倉路燈、高天井燈、碼頭燈 Outdoor & high-bay lighting", "室內與區域照明：日光燈、廁所燈具、開關/插座故障 Indoor lighting, switches & sockets"],
+                "3": ["警報與控制：受信總機、火警感應器/報警機 Fire alarm panel & detectors", "滅火與撒水：消防泵浦、撒水頭、消防栓、滅火器 Fire pumps, sprinklers, hydrants, extinguishers", "指示與照明：緊急出口指示燈、緊急照明燈 Exit signs & emergency lights"],
+                "4": ["給排水系統：洗手台用水、公共用水、管道洩漏、水龍頭故障 Water supply, leaks & taps", "空調與冷凍：分離式冷氣、冰水主機、冷卻水塔、除濕機 Air conditioning & chillers", "通風排氣：排風扇/廠房循環風扇 Ventilation & exhaust fans"],
+                "5": ["排水與防汛：滯洪池、環倉水溝、截水溝堵塞或損壞 Drainage & flood control", "景觀與園藝：園藝草坪、樹木遮蔽/修剪 Landscaping & tree trimming", "交通與標誌：告示牌、反光鏡、限速標示、減速墊/車道標線 Traffic signs, mirrors & markings"],
+                "6": ["弱電與通訊：園區網路、電話線路/訊號 Network & phone lines", "車流與門禁：車牌辨識系統、門禁閘門/讀卡機、CCTV 監視器 Plate recognition, gates, card readers, CCTV"],
+                "7": ["費用與帳務：水電費抄表/分攤疑義 Utility billing questions", "人員與車輛：訪客預約通知、通行證/停車申請 Visitor notice, passes & parking", "活動與倉庫：園區公區活動申請、倉庫內事項詢問/現場協調 Events & warehouse coordination", "其他事項：人工描述其他突發狀況 Other (please describe)"]
             };
 
             const dailyMeals = {
-                "1": ["紅燒牛腩飯/麵 $120", "日式咖哩飯/麵 $110", "古早味滷排骨飯/麵 $120"],
-                "2": ["牛丼飯/麵 $110", "泰式打拋豬飯/麵 $120", "煙燻雞腿飯/麵 $120"],
-                "3": ["紅燒牛腩飯/麵 $120", "日式咖哩飯/麵 $110", "紅燒雞肉丸飯/麵 $120"],
-                "4": ["牛丼飯/麵 $110", "梅干扣肉飯/麵 $120", "古早味香腸飯/麵 $120"],
-                "5": ["紅燒牛腩飯/麵 $120", "日式咖哩飯/麵 $110", "糖醋里肌飯/麵 $120"]
+                "1": ["紅燒牛腩飯/麵 Braised Beef Rice/Noodles $120", "日式咖哩飯/麵 Japanese Curry Rice/Noodles $110", "古早味滷排骨飯/麵 Braised Pork Chop Rice/Noodles $120"],
+                "2": ["牛丼飯/麵 Beef Bowl Rice/Noodles $110", "泰式打拋豬飯/麵 Thai Basil Pork Rice/Noodles $120", "煙燻雞腿飯/麵 Smoked Chicken Leg Rice/Noodles $120"],
+                "3": ["紅燒牛腩飯/麵 Braised Beef Rice/Noodles $120", "日式咖哩飯/麵 Japanese Curry Rice/Noodles $110", "紅燒雞肉丸飯/麵 Braised Chicken Ball Rice/Noodles $120"],
+                "4": ["牛丼飯/麵 Beef Bowl Rice/Noodles $110", "梅干扣肉飯/麵 Pork Belly with Pickled Greens Rice/Noodles $120", "古早味香腸飯/麵 Taiwanese Sausage Rice/Noodles $120"],
+                "5": ["紅燒牛腩飯/麵 Braised Beef Rice/Noodles $120", "日式咖哩飯/麵 Japanese Curry Rice/Noodles $110", "糖醋里肌飯/麵 Sweet & Sour Pork Rice/Noodles $120"]
             };
 
-            const commonMeals = ["滷肉飯 $65", "乾麵 $65", "水餃 $100", "關東煮 $90"];
+            const commonMeals = ["滷肉飯 Braised Pork Rice $65", "乾麵 Dry Noodles $65", "水餃 Dumplings $100", "關東煮 Oden $90"];
 
             const drinkList = [
-                "玫瑰拿鐵 $75", "焦糖拿鐵 $75", "拿鐵 $70", "美式咖啡 $60",
-                "玫瑰奶茶 $60", "水果茶 $60", "柚子茶 $60", "鮮桔茶 $50",
-                "薑母茶 (冬天限定) $50", "奶茶 $40", "紅茶 $35", "仙草茶 $40",
-                "果醋飲 $50", "可可 $45", "抹茶拿鐵 $75"
+                "玫瑰拿鐵 Rose Latte $75", "焦糖拿鐵 Caramel Latte $75", "拿鐵 Latte $70", "美式咖啡 Americano $60",
+                "玫瑰奶茶 Rose Milk Tea $60", "水果茶 Fruit Tea $60", "柚子茶 Citron Tea $60", "鮮桔茶 Kumquat Tea $50",
+                "薑母茶 (冬天限定) Ginger Tea (winter only) $50", "奶茶 Milk Tea $40", "紅茶 Black Tea $35", "仙草茶 Grass Jelly Tea $40",
+                "果醋飲 Fruit Vinegar Drink $50", "可可 Cocoa $45", "抹茶拿鐵 Matcha Latte $75"
             ];
 
             /* ===== 編輯模式（管理員登入後，可直接修改頁面上每一處文字；設定存於本機瀏覽器，可匯出／寫入網頁檔） ===== */
@@ -1661,19 +1662,19 @@
             const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
             const MSG_DEF = {
-                pageTitle: '永聯物流開發股份有限公司 園區服務平台 · 瑞芳園區',
-                guestBadge: '👥 免登入服務',
-                guestName: '訪客 / 租戶模式',
-                guestPerm: '免登入即可使用：園區報修、車輛通行申請、園區聯絡人登記、園區咖啡廳線上點餐',
-                help: '園區管理中心\n電話：02-8751-9639\n分機：2306、2307、2308、2309、1206\n服務時間：週一至週五 08:00–17:30（休息時間 12:00–13:30）',
+                pageTitle: '永聯物流開發股份有限公司 園區服務平台 · 瑞芳園區 | ALP Ruifang Park Service Platform',
+                guestBadge: '👥 免登入服務 Public Services',
+                guestName: '訪客 / 租戶模式 Visitor / Tenant',
+                guestPerm: '免登入即可使用：園區報修、車輛通行申請、園區聯絡人登記、園區咖啡廳線上點餐\nNo login needed: repairs, vehicle access, contacts, café ordering',
+                help: '園區管理中心 Park Management Office\n電話 Tel：02-8751-9639\n分機 Ext：2306、2307、2308、2309、1206\n服務時間：週一至週五 08:00–17:30（休息時間 12:00–13:30）\nHours: Mon–Fri 08:00–17:30 (break 12:00–13:30)',
                 forgot: '忘記密碼：\n請洽園區管理中心（02-8751-9639 轉分機）或您的系統管理員，由管理員協助重設密碼後，系統將寄送重設通知至您的公司信箱。',
-                cafeCutoff: '請於取餐日當日上午 08:00 – 11:00 完成訂購',
-                subPh: '-- 請選擇具體細項 --',
-                mealPh: '-- 請選擇主餐品項 --',
-                weekend: '-- 週六、週日不提供餐點，請改選週一至週五 --',
-                mealNoDate: '-- 請先選擇上方取餐日期 --',
-                optDaily: '當日限定特餐',
-                optCommon: '每日常態供應餐點 (週一至週五)'
+                cafeCutoff: '請於取餐日當日上午 08:00 – 11:00 完成訂購 Order 08:00–11:00 on pickup day',
+                subPh: '-- 請選擇具體細項 Select an issue --',
+                mealPh: '-- 請選擇主餐品項 Select a main meal --',
+                weekend: '-- 週六、週日不提供餐點，請改選週一至週五 No meals on weekends, choose Mon–Fri --',
+                mealNoDate: '-- 請先選擇上方取餐日期 Choose a pickup date first --',
+                optDaily: '當日限定特餐 Today\'s Special',
+                optCommon: '每日常態供應餐點 (週一至週五) Everyday Menu (Mon–Fri)'
             };
             const MSG = Object.assign({}, MSG_DEF);
             const ROLE_DEF = { label: Object.assign({}, ROLE_LABEL), perm: Object.assign({}, ROLE_PERM) };
@@ -2946,9 +2947,9 @@
                     fileInput.addEventListener('change', function() {
                         const targetText = document.getElementById(`fileName${i}`);
                         if (this.files && this.files[0]) {
-                            targetText.innerText = `已選擇照片 ${i}： ${this.files[0].name}`;
+                            targetText.innerText = `已選擇照片 Photo ${i}： ${this.files[0].name}`;
                         } else {
-                            targetText.innerText = `點擊拍攝 / 上傳 照片 ${i}`;
+                            targetText.innerText = `點擊拍攝 / 上傳 照片 ${i} Tap to upload photo ${i}`;
                         }
                     });
                 }
@@ -2975,26 +2976,26 @@
                 card.className = 'staff-card';
                 card.innerHTML = `
                     <div class="entry-header">
-                        <span style="font-size:15px; font-weight:800; color:#15803d;">👤 員工卡片 #${staffCount}</span>
-                        ${container.children.length > 0 ? '<button type="button" class="delete-card-btn">🗑️ 刪除此員工</button>' : ''}
+                        <span style="font-size:15px; font-weight:800; color:#15803d;">👤 員工卡片 Staff #${staffCount}</span>
+                        ${container.children.length > 0 ? '<button type="button" class="delete-card-btn">🗑️ 刪除此員工 <span class=en>Remove</span></button>' : ''}
                     </div>
                     <div class="grid-2col">
                         <div class="ios-group">
-                            <label>員工姓名 <span class="req">*</span></label>
-                            <input type="text" class="ios-input st-name" placeholder="請輸入姓名（例：陳大明）" required>
+                            <label>員工姓名 <span class=en>Staff Name</span> <span class="req">*</span></label>
+                            <input type="text" class="ios-input st-name" placeholder="請輸入姓名（例：陳大明） / Full name" required>
                         </div>
                         <div class="ios-group">
-                            <label>員工分機 / 手機 <span class="req">*</span></label>
+                            <label>員工分機 / 手機 <span class=en>Extension / Mobile</span> <span class="req">*</span></label>
                             <input type="tel" class="ios-input st-phone" placeholder="0912-345-678" required>
                         </div>
                     </div>
                     <div class="ios-group" style="margin-bottom:0;">
-                        <label>身分角色</label>
+                        <label>身分角色 <span class=en>Role</span></label>
                         <select class="ios-input st-role">
-                            <option value="正職員工">正職員工</option>
-                            <option value="人力派遣">人力派遣</option>
-                            <option value="常駐廠商">常駐廠商</option>
-                            <option value="訪客">訪客</option>
+                            <option value="正職員工">正職員工 Full-time Employee</option>
+                            <option value="人力派遣">人力派遣 Dispatched Worker</option>
+                            <option value="常駐廠商">常駐廠商 Resident Contractor</option>
+                            <option value="訪客">訪客 Visitor</option>
                         </select>
                     </div>
                 `;
@@ -3011,54 +3012,54 @@
                 card.className = 'vehicle-card';
                 card.innerHTML = `
                     <div class="entry-header">
-                        <span style="font-size:14px; font-weight:800; color:#1d4ed8;">🚘 車輛卡片 #${vehicleCount}</span>
-                        ${container.children.length > 0 ? '<button type="button" class="delete-card-btn">🗑️ 刪除此車輛</button>' : ''}
+                        <span style="font-size:14px; font-weight:800; color:#1d4ed8;">🚘 車輛卡片 Vehicle #${vehicleCount}</span>
+                        ${container.children.length > 0 ? '<button type="button" class="delete-card-btn">🗑️ 刪除此車輛 <span class=en>Remove</span></button>' : ''}
                     </div>
                     <div class="grid-2col">
                         <div class="ios-group">
-                            <label>車主姓名 <span class="req">*</span></label>
-                            <input type="text" class="ios-input v-owner" placeholder="例：陳大明" required>
+                            <label>車主姓名 <span class=en>Owner Name</span> <span class="req">*</span></label>
+                            <input type="text" class="ios-input v-owner" placeholder="例：陳大明 / e.g. full name" required>
                         </div>
                         <div class="ios-group">
-                            <label>車牌號碼 <span class="req">*</span></label>
+                            <label>車牌號碼 <span class=en>Plate No.</span> <span class="req">*</span></label>
                             <input type="text" class="ios-input v-code" placeholder="ABC-1234" required>
                         </div>
                     </div>
                     <div class="ios-group">
-                        <label>車種 <span class="req">*</span></label>
+                        <label>車種 <span class=en>Vehicle Type</span> <span class="req">*</span></label>
                         <select class="ios-input v-type">
-                            <option value="轎車">🚗 轎車</option>
-                            <option value="機車">🛵 機車</option>
-                            <option value="貨車">🚚 貨車</option>
-                            <option value="聯結車">🚛 聯結車</option>
-                            <option value="其他">其他</option>
+                            <option value="轎車">🚗 轎車 Car</option>
+                            <option value="機車">🛵 機車 Scooter</option>
+                            <option value="貨車">🚚 貨車 Truck</option>
+                            <option value="聯結車">🚛 聯結車 Trailer</option>
+                            <option value="其他">其他 Other</option>
                         </select>
                     </div>
                     <div class="grid-2col">
                         <div class="ios-group">
-                            <label>聯絡電話 <span class="req">*</span></label>
+                            <label>聯絡電話 <span class=en>Phone</span> <span class="req">*</span></label>
                             <input type="tel" class="ios-input v-phone" placeholder="0912-345-678" required>
                         </div>
                         <div class="ios-group">
-                            <label>通行類型 <span class="req">*</span></label>
+                            <label>通行類型 <span class=en>Access Type</span> <span class="req">*</span></label>
                             <select class="ios-input v-pass-type">
-                                <option value="固定">固定</option>
-                                <option value="訪客">訪客</option>
-                                <option value="臨時">臨時</option>
+                                <option value="固定">固定 Regular</option>
+                                <option value="訪客">訪客 Visitor</option>
+                                <option value="臨時">臨時 Temporary</option>
                             </select>
                         </div>
                     </div>
                     <div class="grid-2col">
                         <div class="ios-group">
-                            <label>是否需要夜間通行</label>
+                            <label>是否需要夜間通行 <span class=en>Night access needed?</span></label>
                             <select class="ios-input v-night">
-                                <option value="否">否</option>
-                                <option value="是">是</option>
+                                <option value="否">否 No</option>
+                                <option value="是">是 Yes</option>
                             </select>
                         </div>
                         <div class="ios-group" style="margin-bottom:0;">
-                            <label>備註</label>
-                            <input type="text" class="ios-input v-remark" placeholder="公務車 / 私家車 / 卸貨車">
+                            <label>備註 <span class=en>Remarks</span></label>
+                            <input type="text" class="ios-input v-remark" placeholder="公務車 / 私家車 / 卸貨車 / Company / private / delivery vehicle">
                         </div>
                     </div>
                 `;
@@ -3083,14 +3084,14 @@
                             <label for="add_drink_cb_${index}">${drink}</label>
                         </div>
                         <div class="drink-item-controls">
-                            <span>數量:</span>
+                            <span>數量: <span class=en>Qty:</span></span>
                             <input type="number" class="add-drink-qty" value="1" min="1" max="20" style="width:60px;">
-                            <span>冰溫:</span>
+                            <span>冰溫: <span class=en>Ice:</span></span>
                             <select class="add-drink-ice">
-                                <option value="正常冰">正常冰</option>
-                                <option value="少冰">少冰</option>
-                                <option value="去冰">去冰</option>
-                                <option value="熱">熱</option>
+                                <option value="正常冰">正常冰 Regular Ice</option>
+                                <option value="少冰">少冰 Less Ice</option>
+                                <option value="去冰">去冰 No Ice</option>
+                                <option value="熱">熱 Hot</option>
                             </select>
                         </div>
                     `;
@@ -3146,79 +3147,79 @@
                 card.className = 'cafe-entry-card';
                 card.innerHTML = `
                     <div class="entry-header">
-                        <span style="font-size:15px; font-weight:800; color:#d97706;">🍱 餐點項目 #${cafeMealCount}</span>
-                        ${container.children.length > 0 ? '<button type="button" class="delete-card-btn">🗑️ 刪除此餐點</button>' : ''}
+                        <span style="font-size:15px; font-weight:800; color:#d97706;">🍱 餐點項目 Meal #${cafeMealCount}</span>
+                        ${container.children.length > 0 ? '<button type="button" class="delete-card-btn">🗑️ 刪除此餐點 <span class=en>Remove</span></button>' : ''}
                     </div>
 
                     <div class="sub-card" style="background:#fffbeb; border-color:#fde68a; margin-top:0;">
-                        <div class="sub-card-title" style="color:#b45309;">🍱 主餐選擇</div>
+                        <div class="sub-card-title" style="color:#b45309;">🍱 主餐選擇 <span class=en>Main Meal</span></div>
                         <div class="grid-2col">
                             <div class="ios-group">
-                                <label>主餐項目 <span class="req">*</span></label>
+                                <label>主餐項目 <span class=en>Main Meal</span> <span class="req">*</span></label>
                                 <select class="ios-input cf-main" required>
-                                    <option value="" disabled selected>-- 請先選擇上方取餐日期 --</option>
+                                    <option value="" disabled selected>-- 請先選擇上方取餐日期 -- Choose a pickup date above first --</option>
                                 </select>
                             </div>
                             <div class="ios-group">
-                                <label>數量 <span class="req">*</span></label>
+                                <label>數量 <span class=en>Qty</span> <span class="req">*</span></label>
                                 <input type="number" class="ios-input cf-qty" value="1" min="1" max="50" required>
                             </div>
                         </div>
 
                         <div style="border-top:1px dashed #fcd34d; padding-top:10px; margin-top:8px;">
-                            <div class="sub-card-title" style="font-size:13px; color:#b45309;">⚙️ 主餐客製化選項（可複選）</div>
+                            <div class="sub-card-title" style="font-size:13px; color:#b45309;">⚙️ 主餐客製化選項（可複選） <span class=en>Customization (multiple allowed)</span></div>
                             <div class="ios-group">
-                                <label>飯量 / 麵量（單選）</label>
+                                <label>飯量 / 麵量（單選） <span class=en>Rice / Noodle Portion</span></label>
                                 <select class="ios-input cf-size">
-                                    <option>正常量</option>
-                                    <option>少量</option>
-                                    <option>加量</option>
+                                    <option value="正常量">正常量 Regular</option>
+                                    <option value="少量">少量 Less</option>
+                                    <option value="加量">加量 More</option>
                                 </select>
                             </div>
                             <div class="ios-group" style="margin-bottom:0;">
-                                <label>加價與客製化項目（☑ 可勾選多項）</label>
+                                <label>加價與客製化項目（☑ 可勾選多項） <span class=en>Add-ons (☑ select any)</span></label>
                                 <div class="checkbox-group">
-                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="加飯 (+10元)"> 加飯 (+10元)</label>
-                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="加麵 (+20元)"> 加麵 (+20元)</label>
-                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="加滷蛋 (+15元)"> 加滷蛋 (+15元)</label>
-                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="加辣"> 加辣</label>
-                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="水餃加點 +5顆 (+35元)"> 水餃+5顆 (+35元)</label>
-                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="水餃加點 +10顆 (+70元)"> 水餃+10顆 (+70元)</label>
+                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="加飯 (+10元)"> 加飯 (+10元) <span class=en>Extra rice (+NT$10)</span></label>
+                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="加麵 (+20元)"> 加麵 (+20元) <span class=en>Extra noodles (+NT$20)</span></label>
+                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="加滷蛋 (+15元)"> 加滷蛋 (+15元) <span class=en>Braised egg (+NT$15)</span></label>
+                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="加辣"> 加辣 <span class=en>Spicy</span></label>
+                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="水餃加點 +5顆 (+35元)"> 水餃+5顆 (+35元) <span class=en>+5 dumplings (+NT$35)</span></label>
+                                    <label class="checkbox-label"><input type="checkbox" class="cf-opt-cb" value="水餃加點 +10顆 (+70元)"> 水餃+10顆 (+70元) <span class=en>+10 dumplings (+NT$70)</span></label>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="sub-card" style="background:#f0fdf4; border-color:#bbf7d0; margin-bottom:0;">
-                        <div class="sub-card-title" style="color:#15803d;">🥤 附餐選擇（每點一份主餐送一份）</div>
+                        <div class="sub-card-title" style="color:#15803d;">🥤 附餐選擇（每點一份主餐送一份） <span class=en>Side (one free with each main)</span></div>
                         <div class="grid-2col">
                             <div class="ios-group">
-                                <label>附餐飲品 / 湯品 <span class="req">*</span></label>
+                                <label>附餐飲品 / 湯品 <span class=en>Side Drink / Soup</span> <span class="req">*</span></label>
                                 <select class="ios-input cf-side-drink" required>
-                                    <option>紅茶</option>
-                                    <option>奶茶</option>
-                                    <option>仙草茶</option>
-                                    <option>黑咖啡</option>
-                                    <option>關東煮湯</option>
+                                    <option value="紅茶">紅茶 Black Tea</option>
+                                    <option value="奶茶">奶茶 Milk Tea</option>
+                                    <option value="仙草茶">仙草茶 Grass Jelly Tea</option>
+                                    <option value="黑咖啡">黑咖啡 Black Coffee</option>
+                                    <option value="關東煮湯">關東煮湯 Oden Soup</option>
                                 </select>
                             </div>
                             <div class="ios-group">
-                                <label>附餐溫冰速</label>
+                                <label>附餐溫冰速 <span class=en>Side Temperature / Ice</span></label>
                                 <select class="ios-input cf-side-ice">
-                                    <option>正常冰</option>
-                                    <option>少冰</option>
-                                    <option>去冰</option>
-                                    <option>熱</option>
+                                    <option value="正常冰">正常冰 Regular Ice</option>
+                                    <option value="少冰">少冰 Less Ice</option>
+                                    <option value="去冰">去冰 No Ice</option>
+                                    <option value="熱">熱 Hot</option>
                                 </select>
                             </div>
                         </div>
                         <div class="ios-group cf-coffee-opt-group" style="display:none; margin-bottom:0;">
-                            <label>黑咖啡客製化</label>
+                            <label>黑咖啡客製化 <span class=en>Black Coffee Options</span></label>
                             <select class="ios-input cf-coffee-opt">
-                                <option>黑咖啡 (無糖無奶)</option>
-                                <option>加糖</option>
-                                <option>加奶</option>
-                                <option>加糖加奶</option>
+                                <option value="黑咖啡 (無糖無奶)">黑咖啡 (無糖無奶) Black (no sugar, no milk)</option>
+                                <option value="加糖">加糖 Sugar</option>
+                                <option value="加奶">加奶 Milk</option>
+                                <option value="加糖加奶">加糖加奶 Sugar & Milk</option>
                             </select>
                         </div>
                     </div>
@@ -3250,28 +3251,28 @@
                 card.className = 'contact-entry-card';
                 card.innerHTML = `
                     <div class="entry-header">
-                        <span style="font-size:15px; font-weight:800; color:#15803d;">👤 聯絡人卡片</span>
-                        ${container.children.length > 0 ? '<button type="button" class="delete-card-btn">🗑️ 刪除此人員</button>' : ''}
+                        <span style="font-size:15px; font-weight:800; color:#15803d;">👤 聯絡人卡片 <span class=en>Contact</span></span>
+                        ${container.children.length > 0 ? '<button type="button" class="delete-card-btn">🗑️ 刪除此人員 <span class=en>Remove</span></button>' : ''}
                     </div>
                     <div class="grid-2col">
                         <div class="ios-group">
-                            <label>姓名 <span class="req">*</span></label>
-                            <input type="text" class="ios-input ct-name" placeholder="請輸入中文姓名" required>
+                            <label>姓名 <span class=en>Name</span> <span class="req">*</span></label>
+                            <input type="text" class="ios-input ct-name" placeholder="請輸入中文姓名 / Full name" required>
                         </div>
                         <div class="ios-group">
-                            <label>職稱 <span class="req">*</span></label>
-                            <input type="text" class="ios-input ct-title" placeholder="例如：倉儲主管 / 廠務經理" required>
+                            <label>職稱 <span class=en>Title</span> <span class="req">*</span></label>
+                            <input type="text" class="ios-input ct-title" placeholder="例如：倉儲主管 / 廠務經理 / e.g. Warehouse Supervisor" required>
                         </div>
                     </div>
                     <div class="grid-2col">
                         <div class="ios-group">
-                            <label>部門</label>
-                            <input type="text" class="ios-input ct-dept" placeholder="例如：物流部 / 行政部">
+                            <label>部門 <span class=en>Department</span></label>
+                            <input type="text" class="ios-input ct-dept" placeholder="例如：物流部 / 行政部 / e.g. Logistics / Admin">
                         </div>
                         <div class="ios-group">
-                            <label>聯絡類型 <span class="req">*</span></label>
+                            <label>聯絡類型 <span class=en>Contact Type</span> <span class="req">*</span></label>
                             <select class="ios-input ct-type" required>
-                                <option value="" disabled selected>-- 請選擇聯絡類型 --</option>
+                                <option value="" disabled selected>-- 請選擇聯絡類型 -- Select contact type --</option>
                                 <option value="倉主管（營運、現場）">倉主管（營運、現場）Warehouse Manager (Operations / On-site)</option>
                                 <option value="設備維修（例行性保養、消防）">設備維修（例行性保養、消防）Equipment Maintenance (Routine / Fire Safety)</option>
                                 <option value="行政（水電費、會計、人資）">行政（水電費、會計、人資）Administration (Utilities / Accounting / HR)</option>
@@ -3281,11 +3282,11 @@
                     </div>
                     <div class="grid-2col">
                         <div class="ios-group">
-                            <label>聯絡電話 <span class="req">*</span></label>
+                            <label>聯絡電話 <span class=en>Phone</span> <span class="req">*</span></label>
                             <input type="tel" class="ios-input ct-phone" placeholder="0912-345-678" required>
                         </div>
                         <div class="ios-group">
-                            <label>公司電話</label>
+                            <label>公司電話 <span class=en>Office Phone</span></label>
                             <input type="text" class="ios-input ct-tel" placeholder="02-2345-6789 #123">
                         </div>
                     </div>
@@ -3295,10 +3296,10 @@
                             <input type="email" class="ios-input ct-email" placeholder="name@company.com" required>
                         </div>
                         <div class="ios-group" style="margin-bottom:0;">
-                            <label>是否為主要聯絡人</label>
+                            <label>是否為主要聯絡人 <span class=en>Primary contact?</span></label>
                             <select class="ios-input ct-primary">
-                                <option value="否">否</option>
-                                <option value="是">是</option>
+                                <option value="否">否 No</option>
+                                <option value="是">是 Yes</option>
                             </select>
                         </div>
                     </div>
@@ -3346,7 +3347,7 @@
                     window.scrollTo({ top: 0 });
                     return;
                 }
-                alert(`報修單已成功送出！\n案件編號：${serialNo}\n共上傳 ${photoCount} 張照片並寫入資料庫。`);
+                alert(`報修單已成功送出！Repair request submitted!\n案件編號 Case No.：${serialNo}\n共上傳 ${photoCount} 張照片 Photos: ${photoCount}`);
                 backToMenu();
             });
 
@@ -3361,7 +3362,7 @@
                 const vehicleCards = document.querySelectorAll('.vehicle-card');
 
                 if (staffCards.length === 0 && vehicleCards.length === 0) {
-                    alert('請至少新增一位員工資料或一台車輛資料！');
+                    alert('請至少新增一位員工資料或一台車輛資料！\nPlease add at least one staff member or vehicle.');
                     return;
                 }
 
@@ -3393,7 +3394,7 @@
                 });
 
                 logAction(`送出車輛通行申請，編號：${serialNo}（員工 ${staffCards.length} 位／車輛 ${vehicleCards.length} 台）`);
-                alert(`已成功為 ${companyName} 提交車輛通行申請！\n通行申請編號：${serialNo}\n包含 ${staffCards.length} 位員工、${vehicleCards.length} 台車輛。`);
+                alert(`已成功為 ${companyName} 提交車輛通行申請！Vehicle access submitted!\n通行申請編號 Application No.：${serialNo}\n包含 ${staffCards.length} 位員工、${vehicleCards.length} 台車輛 Staff: ${staffCards.length} / Vehicles: ${vehicleCards.length}`);
                 this.reset();
                 document.getElementById('staffListContainer').innerHTML = '';
                 document.getElementById('vehicleListContainer').innerHTML = '';
@@ -3410,7 +3411,7 @@
                 const serialNo = generateSerialId('ALP-CON');
 
                 if (cards.length === 0) {
-                    alert('請至少新增一位聯絡人資料！');
+                    alert('請至少新增一位聯絡人資料！\nPlease add at least one contact.');
                     return;
                 }
 
@@ -3430,7 +3431,7 @@
                     });
                 });
                 logAction(`送出園區聯絡人登記，編號：${serialNo}（${cards.length} 位）`);
-                alert(`已成功為 ${companyName} 建立 ${cards.length} 位聯絡人資料！編號：${serialNo}`);
+                alert(`已成功為 ${companyName} 建立 ${cards.length} 位聯絡人資料！編號：${serialNo}\nContacts submitted (${cards.length}). No.: ${serialNo}`);
                 this.reset();
                 document.getElementById('contactListContainer').innerHTML = '';
                 contactCount = 0; addContactCard();
@@ -3449,7 +3450,7 @@
                 const dayKey = getDayKeyFromDate(dateVal);
 
                 if (dayKey === 'WEEKEND') {
-                    alert('園區咖啡廳僅提供週一至週五預訂，請選擇週間日期作為取餐日期。');
+                    alert('園區咖啡廳僅提供週一至週五預訂，請選擇週間日期作為取餐日期。\nThe café takes orders for Mon–Fri only. Please choose a weekday.');
                     return;
                 }
 
@@ -3511,7 +3512,7 @@
                 });
 
                 logAction(`送出咖啡廳訂單，編號：${orderId}（${mealsList.length} 份餐點／${drinksList.length} 款飲料）`);
-                alert(`訂單送出成功！\n訂單編號：${orderId}\n取餐日期：${dateVal}\n已包含 ${mealsList.length} 份餐點與 ${drinksList.length} 款單點飲料。`);
+                alert(`訂單送出成功！Order submitted!\n訂單編號 Order No.：${orderId}\n取餐日期 Pickup date：${dateVal}\n已包含 ${mealsList.length} 份餐點與 ${drinksList.length} 款單點飲料 Meals: ${mealsList.length} / Drinks: ${drinksList.length}`);
                 this.reset();
                 document.getElementById('cafeMealListContainer').innerHTML = '';
                 cafeMealCount = 0; addCafeMealCard();
