@@ -1437,7 +1437,69 @@
   window.alpOnRole = function (role) {
     var on = role === 'admin';
     document.body.classList.toggle('alp-admin', on);
-    if (!on) { try { sessionStorage.removeItem(TK); } catch (e) {} data = null; }
+    document.body.classList.toggle('alp-sub', role === 'sub');
+    if (!on && role !== 'sub') { try { sessionStorage.removeItem(TK); sessionStorage.removeItem(SX); } catch (e) {} data = null; }
+  };
+
+  /* ---- 4b. 次要管理員：雲端帳號（申請、登入、權限） ---- */
+  var SX = 'alp_sub_export';
+  function isSub() { return document.body.classList.contains('alp-sub'); }
+  function subExp() { try { return sessionStorage.getItem(SX) === '1'; } catch (e) { return false; } }
+  window.alpSubExport = subExp;
+  window.alpCloudApply = function (email, name, hash) { return post({ action: 'apply', email: email, name: name, hash: hash }); };
+  window.alpCloudSubLogin = function (email, hash) {
+    return post({ action: 'login', email: email, hash: hash }).then(function (r) {
+      if (r && r.ok) { sessionStorage.setItem(TK, r.token); sessionStorage.setItem(SX, r.subExport ? '1' : '0'); data = null; }
+      return r || { ok: false };
+    });
+  };
+  window.alpOpenAcctsCloud = function () {
+    if (!tok()) { alert('尚未連上雲端，請登出後用最高管理員重新登入。'); return; }
+    var ov = document.createElement('div'); ov.className = 'alp-ov';
+    ov.innerHTML = '<div class="alp-box"><button class="alp-close" id="acX">✕ 關閉</button><h3>👥 帳號審核與管理</h3>' +
+      '<div class="alp-sub">名單存在雲端，核准後同事用自己的電腦或手機就能登入。次要管理員只能「檢視」資料，不能修改內容或處理狀態。</div><div id="acBody"><div class="alp-empty">讀取中…</div></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#acX').onclick = function () { ov.remove(); };
+    ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    var body = ov.querySelector('#acBody');
+    function op(o, msg) {
+      o.action = 'acctOp'; o.token = tok();
+      return post(o).then(function (r) { if (r && r.ok) { draw(r); if (msg) toast(msg); } else alert(r && r.error === 'auth' ? '登入已過期，請重新登入。' : '操作失敗（' + ((r && r.error) || '未知') + '）'); })
+        .catch(function () { alert('無法連線雲端，請檢查網路。'); });
+    }
+    function btn(t, bg, fn) { return '<button data-f="' + fn + '" style="border:none;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;color:#fff;background:' + bg + '">' + t + '</button>'; }
+    function row(title, sub, btns, em) { return '<div data-em="' + esc(em) + '" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-top:8px;"><div style="min-width:0;flex:1 1 180px;"><div style="font-weight:700;font-size:14px;word-break:break-all;">' + title + '</div><div style="font-size:12px;color:#6b7280;">' + sub + '</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' + btns + '</div></div>'; }
+    function sec(t) { return '<div style="font-weight:800;font-size:15px;margin:18px 0 4px;">' + t + '</div>'; }
+    var IN = 'width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:10px;padding:9px 10px;font-size:14px;margin-top:6px;';
+    function draw(a) {
+      var h = sec('📨 待審核申請（' + a.pending.length + '）');
+      h += a.pending.length ? a.pending.map(function (x) { return row(esc(x.name) + '　' + esc(x.email), '申請時間：' + esc(x.t || '—'), btn('✅ 核准', '#16a34a', 'approve') + btn('✖ 拒絕', '#dc2626', 'reject'), x.email); }).join('') : '<div style="font-size:13px;color:#9ca3af;margin-top:8px;">目前沒有待審核的申請。</div>';
+      h += sec('✅ 已核准的次要管理員（' + a.list.length + '）');
+      h += a.list.length ? a.list.map(function (x) { var off = x.status === 'disabled'; return row(esc(x.name) + '　' + esc(x.email), (off ? '⛔ 已停用' : '🟢 使用中') + '　核准日：' + esc(x.added || '—'), btn(off ? '啟用' : '停用', '#d97706', 'toggle') + btn('重設密碼', '#0ea5e9', 'reset') + btn('移除', '#dc2626', 'remove'), x.email); }).join('') : '<div style="font-size:13px;color:#9ca3af;margin-top:8px;">尚未有次要管理員。</div>';
+      h += sec('⚙️ 次要管理員權限') + '<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px;"><input type="checkbox" id="acSx"' + (a.subExport ? ' checked' : '') + '> 允許次要管理員下載 Excel（不勾＝只能在網頁上檢視）</label>';
+      h += sec('➕ 直接新增次要管理員（不經申請）') + '<input id="acN" placeholder="姓名／單位" style="' + IN + '"><input id="acE" type="email" placeholder="公司 Email" style="' + IN + '"><input id="acP" placeholder="臨時密碼（至少 8 碼，請告知對方）" style="' + IN + '">' +
+        '<button id="acAdd" style="width:100%;margin-top:8px;border:none;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;background:#16a34a;color:#fff;">新增並核准</button>';
+      body.innerHTML = h;
+      body.querySelectorAll('[data-f]').forEach(function (b) {
+        b.onclick = function () {
+          var f = b.getAttribute('data-f'), em = b.closest('[data-em]').getAttribute('data-em');
+          if (f === 'approve') { if (confirm('核准 ' + em + ' 成為次要管理員？')) op({ op: 'approve', email: em }, '✅ 已核准，對方現在就可以登入'); }
+          else if (f === 'reject') { if (confirm('拒絕 ' + em + ' 的申請？')) op({ op: 'reject', email: em }, '已拒絕'); }
+          else if (f === 'toggle') op({ op: 'toggle', email: em }, '已更新');
+          else if (f === 'remove') { if (confirm('確定移除 ' + em + '？')) op({ op: 'remove', email: em }, '已移除'); }
+          else if (f === 'reset') { var p = prompt('請輸入「' + em + '」的新密碼（至少 8 碼）：'); if (p === null) return; if (p.length < 8) { alert('密碼至少 8 碼。'); return; } op({ op: 'reset', email: em, hash: window.alpAcctHash(em, p) }, '✅ 密碼已重設，請告知對方'); }
+        };
+      });
+      body.querySelector('#acSx').onchange = function () { op({ op: 'subExport', val: this.checked }, this.checked ? '已允許下載 Excel（對方重新登入後生效）' : '已改為只能檢視（對方重新登入後生效）'); };
+      body.querySelector('#acAdd').onclick = function () {
+        var n = $('acN').value.trim(), em = $('acE').value.trim().toLowerCase(), p = $('acP').value;
+        if (!n || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { alert('請填寫姓名與正確的 Email。'); return; }
+        if (p.length < 8) { alert('臨時密碼至少 8 碼。'); return; }
+        op({ op: 'add', email: em, name: n, hash: window.alpAcctHash(em, p) }, '✅ 已新增，對方現在就可以登入');
+      };
+    }
+    post({ action: 'accts', token: tok() }).then(function (r) { if (r && r.ok) draw(r); else body.innerHTML = '<div class="alp-empty">' + (r && r.error === 'auth' ? '登入已過期，請登出後重新登入' : '讀取失敗') + '</div>'; })
+      .catch(function () { body.innerHTML = '<div class="alp-empty">無法連線雲端</div>'; });
   };
 
   function setState(t) { var s = $('acState'); if (s) s.textContent = t; }
@@ -1447,7 +1509,7 @@
     setState('讀取資料中…');
     return post({ action: 'list', token: tok() }).then(function (r) {
       if (!r || !r.ok) { setState(r && r.error === 'auth' ? '⚠️ 登入已過期，請登出後重新登入' : '⚠️ 讀取失敗'); return; }
-      data = r; renderStats();
+      data = r; if (r.role === 'sub') { try { sessionStorage.setItem(SX, r.subExport ? '1' : '0'); } catch (e) {} } renderStats();
       setState('✅ 已連線 · 今日還可寄 ' + r.mailLeft + ' 封通知信');
     }).catch(function () { setState('⚠️ 無法連線雲端'); });
   }
@@ -1475,7 +1537,12 @@
       '<div class="tools"><input id="dvQ" placeholder="🔍 搜尋公司、姓名、車牌、編號…"><button id="dvR" style="background:#e5e7eb;">↻ 重新整理</button><button id="dvX2" style="background:#16a34a;color:#fff;">⬇ 下載 Excel</button><a id="dvS" target="_blank" style="background:#1f2937;color:#fff;">開啟試算表</a></div>' +
       '<div class="bar" id="dvT"></div><div class="bar" id="dvF"></div><div id="dvL"><div class="alp-empty">讀取中…</div></div></div>';
     document.body.appendChild(ov);
-    var cur = { key: key || 'all', st: 'all', q: '' };
+    var cur = { key: key || 'all', st: 'all', q: '' }, ro = isSub();
+    if (ro) {
+      ov.querySelector('.alp-sub').textContent = '客戶送出的全部資料（唯讀檢視）。處理狀態由最高管理員更新。';
+      ov.querySelector('#dvS').style.display = 'none';
+      if (!subExp()) ov.querySelector('#dvX2').style.display = 'none';
+    }
     ov.querySelector('#dvX').onclick = function () { ov.remove(); };
     ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
     ov.querySelector('#dvQ').oninput = function () { cur.q = this.value.trim().toLowerCase(); draw(); };
@@ -1483,7 +1550,7 @@
     ov.querySelector('#dvX2').onclick = exportXlsx;
     function draw() {
       if (!data) { $('dvL').innerHTML = '<div class="alp-empty">無法讀取資料</div>'; return; }
-      ov.querySelector('#dvS').href = data.url;
+      if (data.url) ov.querySelector('#dvS').href = data.url;
       var all = []; data.sheets.forEach(function (s) { all = all.concat(rowsOf(s)); });
       var tabs = [['all', '全部', all.length]].concat(data.sheets.map(function (s) { return [s.key, s.name, s.rows.length]; }));
       $('dvT').innerHTML = tabs.map(function (t) { return '<button class="chip' + (cur.key === t[0] ? ' on' : '') + '" data-k="' + esc(t[0]) + '">' + esc(t[1]) + ' (' + t[2] + ')</button>'; }).join('');
@@ -1519,6 +1586,7 @@
             else toast(r && r.error === 'auth' ? '⚠️ 登入已過期，請重新登入' : '⚠️ 更新失敗');
           }).catch(function () { toast('⚠️ 更新失敗，請檢查網路'); });
         };
+        if (ro) { card.querySelectorAll('select,input').forEach(function (x) { x.disabled = true; }); return; }
         card.querySelector('.st').onchange = function () { save('status', this.value); };
         card.querySelector('.ow').onchange = function () { save('owner', this.value); };
         card.querySelector('.nt').onchange = function () { save('note', this.value); };
@@ -1530,6 +1598,7 @@
     if (data) draw(); else loadData().then(draw);
   }
   function exportXlsx() {
+    if (isSub() && !subExp()) { alert('您的帳號目前沒有下載 Excel 的權限（請洽最高管理員開啟）。'); return; }
     if (!data || !window.XLSX) { alert('資料尚未讀取完成'); return; }
     var wb = XLSX.utils.book_new();
     data.sheets.forEach(function (s) {
@@ -1988,7 +2057,8 @@
 
             /* ===== 次要管理員帳號（由最高管理員審核） ===== */
             function acctHash(email, pwd) { return sha256('alp-acct|' + email.trim().toLowerCase() + '|' + pwd); }
-            function getAccts() { return Object.assign({ list: [], subExport: false }, loadCfg().accts || {}); }
+            window.alpAcctHash = acctHash;
+            function getAccts() { const a = Object.assign({ list: [], subExport: false }, loadCfg().accts || {}); if (currentRole === 'sub' && window.alpSubExport) a.subExport = window.alpSubExport(); return a; }
             function checkSub(email, pwd) {
                 const em = email.trim().toLowerCase();
                 const a = (getAccts().list || []).find(x => x.email === em && x.status !== 'disabled');
@@ -2224,13 +2294,13 @@
             function validEmail(x) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x); }
 
             function openApply() {
-                const m = edModal('📝 申請內部人員帳號', '填寫後會產生「申請碼」，請把申請碼傳給最高管理員審核。通過後您會成為「次要管理員」：可登入內部人員區檢視全部資料，但不能修改內容。');
+                const m = edModal('📝 申請內部人員帳號', '送出後最高管理員會收到通知，審核通過後您會成為「次要管理員」：可用自己的 Email 與密碼在任何裝置登入，檢視全部表單資料，但不能修改內容。');
                 const nI = edField(m.box, '姓名／單位', '');
                 const eI = edField(m.box, '公司 Email（登入帳號）', ''); eI.type = 'email';
                 const p1 = edField(m.box, '設定登入密碼（至少 8 碼）', ''); p1.type = 'password';
                 const p2 = edField(m.box, '再輸入一次密碼', ''); p2.type = 'password';
                 const err = el('div', 'color:#dc2626;font-size:13px;margin-top:10px;'); m.box.appendChild(err);
-                edButtons(m, '產生申請碼', () => {
+                edButtons(m, '送出申請', () => {
                     const n = nI.value.trim(), em = eI.value.trim().toLowerCase();
                     if (!n) { err.textContent = '請填寫姓名／單位。'; return; }
                     if (!validEmail(em)) { err.textContent = 'Email 格式不正確。'; return; }
@@ -2245,6 +2315,21 @@
                             const p = el('div', 'font-size:14px;color:#4b5563;line-height:1.8;');
                             if (r && r.ok) { h.textContent = '✅ 申請已送出'; p.textContent = '最高管理員審核通過後，您就可以用 ' + em + ' 與剛設定的密碼登入內部人員區。'; logAction('送出內部人員帳號申請：' + em); }
                             else if (r && r.error === 'exists') { h.textContent = 'ℹ️ 此 Email 已申請過'; p.textContent = '這個 Email 已經在名單中（可能正在審核、或已核准）。若忘記密碼，請洽最高管理員重設。'; }
+                            else { h.textContent = '⚠️ 送出失敗'; p.textContent = '系統暫時無法處理（' + ((r && r.error) || '未知原因') + '），請稍後再試。'; }
+                            const cb = document.createElement('button'); cb.style.cssText = BTN + 'width:100%;margin-top:16px;background:#f3f4f6;color:#333;'; cb.textContent = '關閉'; cb.onclick = () => m.ov.remove();
+                            m.box.appendChild(h); m.box.appendChild(p); m.box.appendChild(cb);
+                        }).catch(() => { err.textContent = '無法連線，請檢查網路後再試。'; });
+                        return;
+                    }
+                    if (window.alpCloudApply) {
+                        err.textContent = '送出中…';
+                        window.alpCloudApply(em, n, acctHash(em, p1.value)).then(r => {
+                            m.box.innerHTML = '';
+                            const h = el('div', 'font-size:17px;font-weight:800;margin-bottom:8px;');
+                            const p = el('div', 'font-size:14px;color:#4b5563;line-height:1.8;');
+                            if (r && r.ok) { h.textContent = '✅ 申請已送出 Submitted'; p.textContent = '最高管理員會收到 Email 通知。核准後，您就可以用 ' + em + ' 與剛設定的密碼登入內部人員區。'; logAction('送出內部人員帳號申請：' + em); }
+                            else if (r && r.error === 'exists') { h.textContent = 'ℹ️ 此 Email 已申請過'; p.textContent = '這個 Email 已經在名單中（可能正在審核、或已核准）。若忘記密碼，請洽最高管理員重設。'; }
+                            else if (r && r.error === 'admin') { h.textContent = 'ℹ️ 無需申請'; p.textContent = '此 Email 為最高管理員帳號，請直接登入。'; }
                             else { h.textContent = '⚠️ 送出失敗'; p.textContent = '系統暫時無法處理（' + ((r && r.error) || '未知原因') + '），請稍後再試。'; }
                             const cb = document.createElement('button'); cb.style.cssText = BTN + 'width:100%;margin-top:16px;background:#f3f4f6;color:#333;'; cb.textContent = '關閉'; cb.onclick = () => m.ov.remove();
                             m.box.appendChild(h); m.box.appendChild(p); m.box.appendChild(cb);
@@ -2283,6 +2368,7 @@
             function edOpenAccts() {
                 if (editing) setEditMode(false, true);
                 if (dbOn()) { openListLink('acct', '帳號清單'); return; }
+                if (window.alpOpenAcctsCloud) { window.alpOpenAcctsCloud(); return; }
                 const m = edModal('👥 帳號審核與管理', '只有最高管理員可以審核。核准的帳號為「次要管理員」：可登入內部人員區檢視全部資料，不能修改內容。');
                 const body = el('div', ''); m.box.appendChild(body);
                 const cl = document.createElement('button'); cl.style.cssText = BTN + 'width:100%;margin-top:18px;background:#f3f4f6;color:#333;'; cl.textContent = '關閉'; cl.onclick = () => m.ov.remove(); m.box.appendChild(cl);
@@ -2766,7 +2852,7 @@
             document.querySelectorAll('.menu-item').forEach(item => {
                 item.addEventListener('click', function() {
                     const formId = this.getAttribute('data-form');
-                    if (formId === 'dataViewer' && currentRole === 'admin' && window.alpOpenCloud) { const k = this.getAttribute('data-key'); window.alpOpenCloud(k === '__all__' ? null : (k === 'license' ? 'plate' : k)); return; }
+                    if (formId === 'dataViewer' && isInternal() && window.alpOpenCloud) { const k = this.getAttribute('data-key'); window.alpOpenCloud(k === '__all__' ? null : (k === 'license' ? 'plate' : k)); return; }
                     if (formId) {
                         showForm(formId);
                         if (formId === 'dataViewer') {
@@ -2915,11 +3001,21 @@
                     return;
                 }
 
-                let role = '';
-                if (checkAdmin(email, pwd)) role = 'admin';
-                else if (checkSub(email, pwd)) role = 'sub';
-                if (!role) { fail(); return; }
-                finishLogin(role, email);
+                if (checkAdmin(email, pwd)) { finishLogin('admin', email); return; }
+                if (window.alpCloudSubLogin) {
+                    const em = email.trim().toLowerCase();
+                    errBox.innerText = '登入中，請稍候…';
+                    window.alpCloudSubLogin(em, acctHash(em, pwd)).then(r => {
+                        if (r && r.ok) { errBox.innerText = ''; failCount = 0; localStorage.setItem('alp_login_fail', '0'); finishLogin('sub', em); }
+                        else if (r && r.error === 'pending') errBox.innerText = '您的帳號申請還在審核中，請等最高管理員核准後再登入。';
+                        else if (r && r.error === 'disabled') errBox.innerText = '此帳號已被停用，請洽最高管理員。';
+                        else if (r && r.error === 'locked') errBox.innerText = '密碼錯誤太多次，請 15 分鐘後再試。';
+                        else fail();
+                    }).catch(() => { errBox.innerText = '無法連線，請檢查網路後再試。'; });
+                    return;
+                }
+                if (checkSub(email, pwd)) { finishLogin('sub', email); return; }
+                fail();
             });
 
             /* ===== 報修照片檔名顯示 ===== */
