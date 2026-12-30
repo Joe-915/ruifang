@@ -3716,8 +3716,12 @@
 
                 const sideDrinkSelect = card.querySelector('.cf-side-drink');
                 const coffeeOptGroup = card.querySelector('.cf-coffee-opt-group');
+                const sideIceGroup = card.querySelector('.cf-side-ice').closest('.ios-group');
                 sideDrinkSelect.addEventListener('change', function() {
-                    const so = this.selectedOptions[0]; coffeeOptGroup.style.display = ((so && so.dataset.edopt) || this.value) === "黑咖啡" ? 'block' : 'none';
+                    const so = this.selectedOptions[0], v = (so && so.dataset.edopt) || this.value;
+                    coffeeOptGroup.style.display = v === "黑咖啡" ? 'block' : 'none';
+                    /* 關東煮湯是湯品，不用選冰塊／溫度 */
+                    sideIceGroup.style.display = /關東煮湯/.test(v) ? 'none' : '';
                 });
 
                 const delBtn = card.querySelector('.delete-card-btn');
@@ -4021,7 +4025,8 @@
                     const checkedOpts = Array.from(card.querySelectorAll('.cf-opt-cb:checked')).map(cb => cb.value);
                     const customStr = checkedOpts.length > 0 ? checkedOpts.join('/') : "無";
                     const sideDrink = card.querySelector('.cf-side-drink').value;
-                    const sideIce = card.querySelector('.cf-side-ice').value;
+                    const sideIceEl = card.querySelector('.cf-side-ice'), sideIceGrp = sideIceEl.closest('.ios-group');
+                    const sideIce = sideIceGrp && sideIceGrp.style.display === 'none' ? '' : sideIceEl.value;
                     const coffeeOptGroup = card.querySelector('.cf-coffee-opt-group');
                     const coffeeOpt = coffeeOptGroup.style.display !== 'none' ? ` (${card.querySelector('.cf-coffee-opt').value})` : "";
 
@@ -4032,7 +4037,7 @@
                         "飯或麵": base || "不適用",
                         "飯麵量": size,
                         "客製化選項": customStr,
-                        "附餐飲品": `${sideDrink}${coffeeOpt} [${sideIce}]`
+                        "附餐飲品": `${sideDrink}${coffeeOpt}` + (sideIce ? ` [${sideIce}]` : '')
                     });
                 });
 
