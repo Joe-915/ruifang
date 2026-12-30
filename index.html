@@ -886,9 +886,9 @@
                 <div class="locked-tip" id="lockedTip">請登入後使用設備維護、廠商紀錄及資料匯出功能。 <span class=en>Log in to use maintenance, vendor records and data export.</span></div>
                 <div class="menu-grid" id="internalMenuGrid" style="margin-top:14px; display:none;">
                     <div class="menu-item" id="warTile" onclick="window.alpOpenWar && window.alpOpenWar()" style="grid-column:1 / -1; background:linear-gradient(135deg,#0b1220,#1e3a8a); color:#fff; border:none;">
-                        <div class="icon" style="background:#1e293b; color:#38bdf8;">📺</div>
-                        <div class="title" style="color:#fff;">戰情室 <span class=en>War Room</span></div>
-                        <div class="desc" style="color:#cbd5e1;">今日即時數字、待處理案件、廠商進場、趨勢圖表，可全螢幕放在大螢幕自動更新 <span class=en style="color:#94a3b8;">Live dashboard for the big screen</span></div>
+                        <div class="icon" style="background:#1e293b; color:#38bdf8;">📈</div>
+                        <div class="title" style="color:#fff;">數據分析 <span class=en>Data Analytics</span></div>
+                        <div class="desc" style="color:#cbd5e1;">今日即時數字、待處理案件、廠商進場、趨勢圖表與完成率，可全螢幕放在大螢幕自動更新 <span class=en style="color:#94a3b8;">Live data dashboard</span></div>
                     </div>
                     <div class="menu-item" data-form="maintenance">
                         <div class="icon" style="background:#f3e8ff; color:var(--ios-purple);">⚙️</div>
@@ -1683,7 +1683,7 @@
     (function nav() {
       var B = document.body, adm = B.classList.contains('alp-admin'), sen = B.classList.contains('alp-senior'), mgr = B.classList.contains('alp-mgr');
       var who = adm ? '👑 最高管理員' : sen ? '🎖️ 高階管理員' : mgr ? '🛠️ 次要管理員' : '👤 內部人員';
-      var items = [['wr', '📺 戰情室', '#0f172a', true], ['ar', '🗂️ 設備巡檢與保養紀錄', '#6d28d9', true],
+      var items = [['wr', '📈 數據分析', '#0f172a', true], ['ar', '🗂️ 設備巡檢與保養紀錄', '#6d28d9', true],
         ['vz', '🛠️ 廠商維護保養修繕紀錄', '#ea580c', adm || B.classList.contains('alp-vz')],
         ['ed', '✏️ 修改網站內容', '#7c3aed', adm || mgr],
         ['us', '👥 人員與權限管理', '#0f766e', adm || sen],
@@ -2019,7 +2019,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var panel = document.createElement('div'); panel.id = 'alpCloud'; panel.setAttribute('data-noedit', '1');
     panel.innerHTML = '<div class="ac-head"><b id="acTitle">👑 最高管理員 管理中心</b><span class="ac-state" id="acState">—</span></div>' +
-      '<div class="ac-big"><button id="acWar" style="background:linear-gradient(135deg,#0b1220,#1e3a8a);">📺 戰情室<small>即時總覽・可全螢幕放大螢幕</small></button>' +
+      '<div class="ac-big"><button id="acWar" style="background:linear-gradient(135deg,#0b1220,#1e3a8a);">📈 數據分析<small>即時總覽・可全螢幕放大螢幕</small></button>' +
       '<button id="acAll" style="background:#2563eb;">📊 查看全部表單資料<small>所有客戶送出的表單、照片、處理狀態</small></button>' +
       '<button id="acEdit" style="background:#7c3aed;">✏️ 修改網站內容<small>公告、文字、菜單、欄位…點了再改</small></button>' +
       '<button id="acUsers" style="background:#0f766e;">👥 人員與權限管理<small>內部人員、管理員、廠商帳號審核與權限設定</small></button>' +
@@ -5254,7 +5254,7 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
 .wr-ov svg text { font-family: inherit; }
 </style>
 <script>
-/* ===== 戰情室：內部人員專用的即時總覽（全螢幕、每分鐘自動更新） ===== */
+/* ===== 數據分析：內部人員專用的即時總覽（全螢幕、每分鐘自動更新） ===== */
 (function () {
   var GAS = 'https://script.google.com/macros/s/AKfycbzcHrHSEVzuMCh8Q-t85OyrtVKgED3k-4XgTn7IKplrl-xhciBHXqd7MilLGb4HKsRw/exec';
   var CAT = [
@@ -5387,11 +5387,11 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     if (ov) ov.remove(); ov = null; last = null;
   }
   window.alpOpenWar = function () {
-    if (!document.body.classList.contains('is-internal')) { alert('戰情室僅限內部人員登入後使用。'); return; }
+    if (!document.body.classList.contains('is-internal')) { alert('數據分析僅限內部人員登入後使用。'); return; }
     document.querySelectorAll('.alp-ov').forEach(function (x) { x.remove(); });
     if (ov) close();
     ov = document.createElement('div'); ov.className = 'wr-ov'; ov.setAttribute('data-noedit', '1');
-    ov.innerHTML = '<div class="wr-wrap"><div class="wr-top"><div class="wr-title">📺 瑞芳園區 戰情室<small>永聯物流開發 園區服務平台・即時總覽（每 ' + REFRESH + ' 秒自動更新）・<span id="wrUpd">讀取中…</span></small></div>' +
+    ov.innerHTML = '<div class="wr-wrap"><div class="wr-top"><div class="wr-title">📈 瑞芳園區 數據分析<small>永聯物流開發 園區服務平台・即時總覽（每 ' + REFRESH + ' 秒自動更新）・<span id="wrUpd">讀取中…</span></small></div>' +
       '<div class="wr-btns"><button id="wrRef">🔄 立即更新</button><button id="wrFs">⛶ 全螢幕</button><button id="wrX">✕ 關閉</button></div><div class="wr-clock" id="wrClk"></div></div>' +
       '<div id="wrBody"><div class="wr-msg">讀取中…</div></div></div>';
     document.body.appendChild(ov);
