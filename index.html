@@ -748,7 +748,7 @@
         <div class="auth-bar">
             <div class="auth-info">
                 <span class="user-name" id="userName">訪客 / 租戶模式 <span class=en>Visitor / Tenant Mode</span></span>
-                <span class="user-perm" id="userPerm">用 Email 驗證登入後即可使用：園區報修、車輛通行申請、園區聯絡人登記、園區咖啡廳線上點餐 <span class="en en-b">Verify your email to use: repairs, vehicle access, contact registration, café ordering</span></span>
+                <span class="user-perm" id="userPerm">輸入 Email 登入後即可使用：園區報修、車輛通行申請、園區聯絡人登記、園區咖啡廳線上點餐 <span class="en en-b">Sign in with your email to use: repairs, vehicle access, contact registration, café ordering</span></span>
             </div>
             <div class="auth-btns"><button type="button" class="auth-btn vendor" id="vendorBtn">廠商登入 <span class=en>Vendor Login</span></button><button type="button" class="auth-btn" id="authBtn">內部人員登入 <span class=en>Staff Login</span></button></div>
         </div>
@@ -818,7 +818,7 @@
             <!-- 區塊一 -->
             <div class="section-header">
                 <div class="section-title">🏢 園區服務平台 <span class=en>Park Services</span></div>
-                <div class="section-subtitle">用 Email 驗證登入後 · 點擊圖示填表 <span class=en>Verify your email · Tap an icon to fill in a form</span></div>
+                <div class="section-subtitle">輸入 Email 登入後 · 點擊圖示填表 <span class=en>Sign in with your email · Tap an icon to fill in a form</span></div>
             </div>
             <div class="notify-guide">
                 <div class="ng-title">📣 如需相關通報，請點選以下內容 👇 <span class=en>Please choose a service below 👇</span></div>
@@ -1830,7 +1830,7 @@
     if (!tok()) { alert('尚未連上雲端，請登出後重新登入。'); return; }
     var ov = document.createElement('div'); ov.className = 'alp-ov';
     ov.innerHTML = '<div class="alp-box alp-dv"><button class="alp-close" id="guX">✕ 關閉</button><h3>📧 登入名單與黑名單</h3>' +
-      '<div class="alp-sub">租戶／訪客要先用 Email 收驗證碼登入才能填表。這裡可以看到有哪些 Email 登入過、送出過幾次，並封鎖亂填的人（封鎖後該 Email 或電話就無法再送出）。名單也存在 Google 試算表「租戶登入名單」分頁。</div>' +
+      '<div class="alp-sub">租戶／訪客要先輸入 Email 登入才能填表。這裡可以看到有哪些 Email 登入過、送出過幾次，並封鎖亂填的人（封鎖後該 Email 或電話就無法再送出）。名單也存在 Google 試算表「租戶登入名單」分頁。</div>' +
       '<div class="tools"><input id="guQ" placeholder="🔍 搜尋 Email…"><button id="guR" style="background:#e5e7eb;">↻ 重新整理</button></div>' +
       '<div class="bar" id="guT"></div><div id="guL"><div class="alp-empty">讀取中…</div></div></div>';
     document.body.appendChild(ov);
@@ -1996,7 +1996,7 @@
                 pageTitle: '永聯物流開發股份有限公司 園區服務平台 · 瑞芳園區 | ALP Ruifang Park Service Platform',
                 guestBadge: '👥 租戶／訪客服務 Public Services',
                 guestName: '訪客 / 租戶模式 Visitor / Tenant',
-                guestPerm: '用 Email 驗證登入後即可使用：園區報修、車輛通行申請、園區聯絡人登記、園區咖啡廳線上點餐\nVerify your email to use: repairs, vehicle access, contacts, café ordering',
+                guestPerm: '輸入 Email 登入後即可使用：園區報修、車輛通行申請、園區聯絡人登記、園區咖啡廳線上點餐\nSign in with your email to use: repairs, vehicle access, contacts, café ordering',
                 help: '園區管理中心 Park Management Office\n電話 Tel：02-8751-9639\n分機 Ext：2306、2307、2308、2309、1206\n服務時間：週一至週五 08:00–17:30（休息時間 12:00–13:30）\nHours: Mon–Fri 08:00–17:30 (break 12:00–13:30)',
                 forgot: '忘記密碼：\n請洽園區管理中心（02-8751-9639 轉分機）或您的系統管理員，由管理員協助重設密碼後，系統將寄送重設通知至您的公司信箱。',
                 cafeCutoff: '當日訂單請於上午 10:50 前完成 Same-day orders close at 10:50',
@@ -4953,7 +4953,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
 </script>
 
 <script>
-/* ===== 租戶／訪客 Email 登入（驗證碼）：登入後才能填寫報修、車輛、聯絡人、點餐 ===== */
+/* ===== 租戶／訪客 Email 登入（不寄驗證碼，只記錄信箱）：登入後才能填寫報修、車輛、聯絡人、點餐 ===== */
 (function () {
   var GAS = 'https://script.google.com/macros/s/AKfycbzcHrHSEVzuMCh8Q-t85OyrtVKgED3k-4XgTn7IKplrl-xhciBHXqd7MilLGb4HKsRw/exec';
   var GK = 'alp_guest';
@@ -4974,48 +4974,33 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
   function bar() {
     var b = $('gBar'); if (!b) return; var g = sess();
     b.innerHTML = g ? '📧 已用 <b>' + esc(g.email) + '</b> 登入，可以直接填表 <span class=en>Signed in</span>　<a id="gOut">登出 <span class=en>Sign out</span></a>'
-      : '🔒 填寫表單前，請先用您的 Email 收驗證碼登入（一台裝置只需登入一次） <span class=en>Please verify your email before filling in a form</span>　<button id="gIn">📧 Email 登入 <span class=en>Sign in</span></button>';
+      : '🔒 填寫表單前，請先輸入您的 Email 登入（一台裝置只需登入一次） <span class=en>Please verify your email before filling in a form</span>　<button id="gIn">📧 Email 登入 <span class=en>Sign in</span></button>';
     var o = $('gOut'); if (o) o.onclick = function () { if (confirm('登出這台裝置的 Email 登入？')) { localStorage.removeItem(GK); bar(); } };
     var i = $('gIn'); if (i) i.onclick = function () { openLogin(); };
   }
   function openLogin(cb) {
     var ov = document.createElement('div'); ov.className = 'alp-ov';
     ov.innerHTML = '<div class="alp-box" style="max-width:460px"><button class="alp-close" id="gX">✕</button><h3>📧 Email 登入 <span class=en>Email sign-in</span></h3>' +
-      '<div class="alp-sub">為了避免有人惡意點餐或亂報修，填寫表單前請先用 Email 收驗證碼登入。登入後這台裝置會記住 180 天。<br><span class=en>To prevent fake orders and reports, please verify your email first. This device will remember you for 180 days.</span></div>' +
+      '<div class="alp-sub">填寫表單前，請先輸入您的 Email 登入（建議用公司信箱），管理中心才知道是誰送出的。這台裝置會記住 180 天。<br><span class=en>Please enter your email before filling in a form. This device will remember you for 180 days.</span></div>' +
       '<input id="gE" type="email" autocomplete="email" placeholder="您的 Email（建議用公司信箱）" class="g-in">' +
-      '<button id="gS" class="g-btn" style="background:#2563eb">寄送驗證碼 <span class=en>Send code</span></button>' +
-      '<div id="g2" style="display:none"><div class="alp-sub" style="margin:12px 0 0">驗證碼已寄到 <b id="gTo"></b>，請在 10 分鐘內輸入（找不到請看垃圾郵件匣）。</div>' +
-      '<input id="gC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位數驗證碼 6-digit code" class="g-in" style="letter-spacing:6px;font-size:20px;text-align:center">' +
-      '<button id="gV" class="g-btn" style="background:#16a34a">登入 <span class=en>Sign in</span></button><div style="text-align:center;margin-top:8px"><a id="gRe" style="font-size:13px;color:#2563eb;cursor:pointer">重新寄送驗證碼</a></div></div>' +
+      '<button id="gS" class="g-btn" style="background:#2563eb">登入 <span class=en>Sign in</span></button>' +
       '<div id="gM" style="color:#dc2626;font-size:13.5px;margin-top:10px;min-height:18px"></div></div>';
     document.body.appendChild(ov);
-    var g = sess(); var last = localStorage.getItem('alp_guest_last'); if (last) $('gE').value = last;
+    var last = localStorage.getItem('alp_guest_last'); if (last) $('gE').value = last;
     var msg = function (t, ok) { $('gM').style.color = ok ? '#16a34a' : '#dc2626'; $('gM').textContent = t || ''; };
     $('gX').onclick = function () { ov.remove(); };
-    var send = function () {
+    var go = function () {
       var em = $('gE').value.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg(ERR.input); return; }
-      msg('寄送中…', true); $('gS').disabled = true;
-      post({ action: 'otp', email: em }).then(function (r) {
+      msg('登入中…', true); $('gS').disabled = true;
+      post({ action: 'glogin', email: em }).then(function (r) {
         $('gS').disabled = false;
-        if (r && r.ok) { localStorage.setItem('alp_guest_last', em); $('gTo').textContent = em; $('g2').style.display = ''; $('gS').style.display = 'none'; $('gE').readOnly = true; msg('✅ 已寄出驗證碼', true); setTimeout(function () { $('gC').focus(); }, 50); }
-        else msg(ERR[r && r.error] || '寄送失敗，請稍後再試。');
+        if (r && r.ok) { localStorage.setItem('alp_guest_last', em); localStorage.setItem(GK, JSON.stringify({ email: r.email, token: r.token, exp: r.exp })); ov.remove(); bar(); if (cb) cb(); }
+        else msg(ERR[r && r.error] || '登入失敗，請稍後再試。');
       }).catch(function () { $('gS').disabled = false; msg('無法連線，請檢查網路後再試。'); });
     };
-    $('gS').onclick = send; $('gRe').onclick = send;
-    $('gE').onkeydown = function (e) { if (e.key === 'Enter') send(); };
-    var verify = function () {
-      var em = $('gE').value.trim().toLowerCase(), c = $('gC').value.replace(/\D/g, '');
-      if (c.length !== 6) { msg('請輸入 6 位數驗證碼。'); return; }
-      msg('驗證中…', true); $('gV').disabled = true;
-      post({ action: 'otpVerify', email: em, code: c }).then(function (r) {
-        $('gV').disabled = false;
-        if (r && r.ok) { localStorage.setItem(GK, JSON.stringify({ email: r.email, token: r.token, exp: r.exp })); ov.remove(); bar(); if (cb) cb(); }
-        else msg(ERR[r && r.error] || '登入失敗，請再試一次。');
-      }).catch(function () { $('gV').disabled = false; msg('無法連線，請檢查網路後再試。'); });
-    };
-    $('gV').onclick = verify;
-    $('gC').onkeydown = function (e) { if (e.key === 'Enter') verify(); };
+    $('gS').onclick = go;
+    $('gE').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     setTimeout(function () { $('gE').focus(); }, 50);
   }
   window.alpGuestLogin = openLogin;
