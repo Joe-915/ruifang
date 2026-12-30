@@ -684,6 +684,8 @@
         body.edit-mode .modal-overlay .login-modal { margin: 0 auto; }
         body.edit-mode .upload-box input[type="file"] { pointer-events: none; }
         body.edit-mode [data-edk="i"] { outline: 2px dashed #5856d6; outline-offset: 2px; cursor: text; }
+        body.edit-mode [data-edk="i"] .en { display: inline-block; min-width: 40px; margin: 2px 0 2px 6px; padding: 0 6px; border: 1.5px dashed #0ea5e9; border-radius: 6px; background: #f0f9ff; color: #0369a1 !important; }
+        body.edit-mode [data-edk="i"] .en::before { content: 'EN'; font-size: 9px; font-weight: 800; color: #fff; background: #0ea5e9; border-radius: 4px; padding: 0 3px; margin-right: 4px; vertical-align: 2px; }
         body.edit-mode [data-edk="d"] { outline: 2px dashed #d97706; outline-offset: 2px; cursor: pointer; }
         body.edit-mode [data-edk] { pointer-events: auto !important; }
         body.edit-mode [data-edk="i"] { -webkit-user-select: text !important; user-select: text !important; -webkit-user-modify: read-write; }
@@ -730,13 +732,32 @@
         .qr-done h2 { font-size:20px; margin:10px 0 6px; }
         .qr-done p { color:var(--ios-subtext); font-size:14px; line-height:1.7; }
     </style>
-<style>.en{font-weight:500;opacity:.72;font-size:.86em;letter-spacing:0}.en-b{display:block;margin-top:2px}</style>
+<style>.alp-logo{display:block;margin:0 0 8px;line-height:0}.alp-logo svg{height:46px;width:auto;display:block}@media(max-width:600px){.alp-logo svg{height:36px}}.en{font-weight:500;opacity:.72;font-size:.86em;letter-spacing:0}.en-b{display:block;margin-top:2px}</style>
 </head>
 <body>
 
     <div class="app-shell">
         <div class="app-header">
             <div>
+                <div class="alp-logo" data-noedit="1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" role="img" aria-label="ALP Ally Logistic Property">
+  <g fill="none" stroke-linecap="butt" stroke-linejoin="miter">
+    <g stroke="#111" stroke-width="10">
+      <path d="M8 74 L34 6 L60 74"/>
+      <path d="M76 6 L76 70 L116 70"/>
+      <path d="M128 76 L128 11 L150 11 Q174 11 174 31 Q174 51 150 51 L128 51"/>
+    </g>
+    <g stroke="#fff" stroke-width="2.6">
+      <path d="M8 74 L34 6 L60 74"/>
+      <path d="M76 6 L76 70 L116 70"/>
+      <path d="M128 76 L128 11 L150 11 Q174 11 174 31 Q174 51 150 51 L128 51"/>
+    </g>
+  </g>
+  <g fill="#111" font-family="'Arial Narrow','Roboto Condensed',Arial,sans-serif" font-weight="700" font-size="19.5" >
+    <text x="188" y="24" textLength="44" lengthAdjust="spacingAndGlyphs">ALLY</text>
+    <text x="188" y="48" textLength="86" lengthAdjust="spacingAndGlyphs">LOGISTIC</text>
+    <text x="188" y="72" textLength="98" lengthAdjust="spacingAndGlyphs">PROPERTY</text>
+  </g>
+</svg></div>
                 <div class="brand">永聯物流開發股份有限公司 <span class=en>Ally Logistic Property Co., Ltd.</span></div>
                 <h1>園區服務平台 <span class=en>Park Service Platform</span> <span style="font-size:15px; color:var(--ios-blue); font-weight:700;">· 瑞芳園區 <span class=en>Ruifang Park</span></span></h1>
             </div>
@@ -810,7 +831,7 @@
         </div>
 
         <div class="banner-box">
-            <div class="banner-title-zh">園區服務 一站完成 <span class=en>All park services in one place</span></div>
+            <div class="banner-title-zh">園區服務平台 <span class=en>Park Service Platform</span></div>
             <div class="banner-desc-zh">點選下方圖示直接填表；內部人員登入後可進行設備維護、廠商紀錄、案件檢視與資料匯出。 <span class="en en-b">Tap an icon below to fill in a form. Staff can log in for maintenance, vendor records, case review and data export.</span></div>
         </div>
 
@@ -1453,7 +1474,9 @@
   /* ---- 4. 角色切換：顯示／隱藏管理中心 ---- */
   var RLBL = { admin: '最高管理員', senior: '高階管理員', editor: '次要管理員', sub: '內部人員' };
   window.alpOnRole = function (role) {
-    var on = role === 'admin', mgr = role === 'senior' || role === 'editor', internal = on || mgr || role === 'sub';
+    var sp = {}; try { sp = JSON.parse(sessionStorage.getItem('alp_sub_perms') || '{}') || {}; } catch (e) {}
+    var on = role === 'admin', mgr = role === 'senior' || role === 'editor' || (role === 'sub' && !!sp.content), internal = on || mgr || role === 'sub';
+    document.body.classList.toggle('alp-vz', internal && !on && (role !== 'sub' || !!sp.vendor));
     var B = document.body;
     B.classList.toggle('alp-admin', on);
     B.classList.toggle('alp-sub', internal && !on);
@@ -1466,10 +1489,10 @@
       if (internal) card.innerHTML = '<div class="icon" style="background:#dcfce7; color:#16a34a;">✅</div><div class="title">已登入（' + RLBL[role] + '） <span class=en>Logged in</span></div><div class="desc">' + (on || mgr ? '點此前往管理中心' : '點此查看全部表單資料') + ' <span class=en>' + (on || mgr ? 'Open admin center' : 'View all records') + '</span></div>';
       else card.innerHTML = card.getAttribute('data-orig');
     }
-    var t = $('acTitle'); if (t) t.textContent = on ? '👑 最高管理員 管理中心' : role === 'senior' ? '🎖️ 高階管理員 管理中心' : '🛠️ 次要管理員 管理中心';
+    var t = $('acTitle'); if (t) t.textContent = on ? '👑 最高管理員 管理中心' : role === 'senior' ? '🎖️ 高階管理員 管理中心' : role === 'editor' ? '🛠️ 次要管理員 管理中心' : '👤 內部人員 管理中心';
     var show = function (id, v) { var e = $(id); if (e) e.style.display = v ? '' : 'none'; };
     show('acUsers', on || role === 'senior'); show('acLog', on || role === 'senior'); show('acGuests', on || role === 'senior'); show('acSheetW', on);
-    if (!internal) { try { sessionStorage.removeItem(TK); sessionStorage.removeItem(SX); sessionStorage.removeItem(SE); } catch (e) {} data = null; }
+    if (!internal) { try { sessionStorage.removeItem(TK); sessionStorage.removeItem(SX); sessionStorage.removeItem(SE); sessionStorage.removeItem('alp_sub_perms'); } catch (e) {} data = null; }
   };
 
 
@@ -1483,7 +1506,7 @@
   window.alpCloudSubLogin = function (email, hash) {
     return post({ action: 'login', email: email, hash: hash }).then(function (r) {
       if (r && r.ok && r.role === 'vendor') return { ok: false, error: 'vendor' };
-      if (r && r.ok) { sessionStorage.setItem(TK, r.token); sessionStorage.setItem(SX, r.subExport ? '1' : '0'); sessionStorage.setItem(SE, r.canEdit ? '1' : '0'); data = null; }
+      if (r && r.ok) { sessionStorage.setItem(TK, r.token); sessionStorage.setItem(SX, r.subExport ? '1' : '0'); sessionStorage.setItem(SE, r.canEdit ? '1' : '0'); sessionStorage.setItem('alp_sub_perms', JSON.stringify(r.perms || {})); data = null; }
       return r || { ok: false };
     });
   };
@@ -1516,14 +1539,15 @@
     function permBox(x, want) {
       if (x.role === 'vendor') { var f = (x.perms && x.perms.forms) || want || []; return '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">可填寫的保養單：</div>' + FORMS.map(function (k) { return chk('f:' + k.key, k.name, f.indexOf(k.key) >= 0); }).join(''); }
       if (x.role === 'editor' || x.role === 'senior') {
-        var L = ['查看全部表單資料', '下載 Excel', '更新處理狀態', '修改網站內容（每次修改留紀錄）'].concat(x.role === 'senior' ? ['審核帳號與設定權限', '查看修改紀錄'] : []);
+        var L = ['查看全部表單資料', '下載 Excel', '更新處理狀態', '查看廠商維護保養修繕紀錄', '修改網站內容（每次修改留紀錄）'].concat(x.role === 'senior' ? ['審核帳號與設定權限', '查看修改紀錄'] : []);
         return '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">權限（依身分固定）：</div><div style="font-size:12.5px;color:#374151;line-height:1.9">' + L.map(function (t) { return '✔ ' + t; }).join('　') + '</div>';
       }
-      var p = x.perms || {}; return '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">權限：</div>' + chk('view', '查看全部表單資料', true).replace('<input', '<input disabled') + chk('export', '下載 Excel', !!p.export) + chk('edit', '更新處理狀態／負責同事／備註', !!p.edit);
+      var p = x.perms || {}; return '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">權限：</div>' + chk('view', '查看全部表單資料', true).replace('<input', '<input disabled') + chk('export', '下載 Excel', !!p.export) + chk('edit', '更新處理狀態／負責同事／備註', !!p.edit) + chk('vendor', '查看廠商維護保養修繕紀錄', !!p.vendor) + chk('content', '修改網站內容（留紀錄）', !!p.content);
     }
     function readPerms(card, role) {
       if (role === 'vendor') return { forms: [].slice.call(card.querySelectorAll('input[data-p^="f:"]:checked')).map(function (x) { return x.getAttribute('data-p').slice(2); }) };
-      return { export: !!(card.querySelector('[data-p=export]') || {}).checked, edit: !!(card.querySelector('[data-p=edit]') || {}).checked };
+      var q = function (k) { return !!(card.querySelector('[data-p=' + k + ']') || {}).checked; };
+      return { export: q('export'), edit: q('edit'), vendor: q('vendor'), content: q('content') };
     }
     function card(x, pending) {
       var title = (x.role === 'vendor' ? '🛠️ ' + esc(x.company || '') + '　' : (x.role === 'senior' ? '🎖️ ' : x.role === 'editor' ? '🛠️ ' : '👤 ')) + esc(x.name) + '　<span style="font-weight:400;color:#6b7280">' + esc(x.email) + '</span>';
@@ -1547,7 +1571,7 @@
       tabs.querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cur = b.getAttribute('data-t'); draw(); }; });
       var h = '';
       if (cur === 'pending') h = a.pending.length ? a.pending.map(function (x) { return card(x, true); }).join('') : '<div class="alp-empty">目前沒有待審核的申請。</div>';
-      if (cur === 'staff') h = '<div class="alp-sub" style="margin-top:8px;line-height:1.8">🎖️ <b>高階管理員</b>：修改內容、審核帳號、查看修改紀錄（由最高管理員指定，名額 <b style="color:' + (nS >= mx ? '#dc2626' : '#b45309') + '">' + nS + ' / ' + mx + '</b>）<br>🛠️ <b>次要管理員</b>：可修改網站內容與處理狀態，每次修改都會記錄是誰改的<br>👤 <b>內部人員</b>：檢視資料，可個別開放下載 Excel／更新處理狀態</div>' + (staff.length ? staff.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有內部人員帳號。</div>');
+      if (cur === 'staff') h = '<div class="alp-sub" style="margin-top:8px;line-height:1.8">🎖️ <b>高階管理員</b>：修改內容、審核帳號、查看修改紀錄（由最高管理員指定，名額 <b style="color:' + (nS >= mx ? '#dc2626' : '#b45309') + '">' + nS + ' / ' + mx + '</b>）<br>🛠️ <b>次要管理員</b>：可修改網站內容與處理狀態，每次修改都會記錄是誰改的<br>👤 <b>內部人員</b>：檢視資料；可在下方逐一勾選開放「下載 Excel／更新處理狀態／查看廠商維護保養修繕紀錄／修改網站內容」</div>' + (staff.length ? staff.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有內部人員帳號。</div>');
       if (cur === 'vendor') h = '<div class="alp-sub" style="margin-top:8px">廠商從首頁上方「廠商登入」進入，只能填寫勾選的保養單，看不到其他資料。</div>' + (vend.length ? vend.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有廠商帳號。</div>');
       if (cur === 'add') h = '<div class="alp-sub" style="margin-top:8px">不經申請直接建立帳號，建立後把 Email 與臨時密碼告訴對方即可登入。</div>' +
         '<select id="adR" style="' + IN + '"><option value="sub">👤 內部人員</option><option value="editor">🛠️ 次要管理員</option>' + (boss() ? '<option value="senior">🎖️ 高階管理員（名額 ' + nS + ' / ' + mx + '）</option>' : '') + '<option value="vendor">廠商</option></select>' +
@@ -1652,6 +1676,7 @@
       var B = document.body, adm = B.classList.contains('alp-admin'), sen = B.classList.contains('alp-senior'), mgr = B.classList.contains('alp-mgr');
       var who = adm ? '👑 最高管理員' : sen ? '🎖️ 高階管理員' : mgr ? '🛠️ 次要管理員' : '👤 內部人員';
       var items = [['ar', '🗂️ 設備巡檢與保養紀錄', '#6d28d9', true],
+        ['vz', '🛠️ 廠商維護保養修繕紀錄', '#ea580c', adm || B.classList.contains('alp-vz')],
         ['ed', '✏️ 修改網站內容', '#7c3aed', adm || mgr],
         ['us', '👥 人員與權限管理', '#0f766e', adm || sen],
         ['lg', '📜 修改紀錄', '#b45309', adm || sen],
@@ -1663,6 +1688,7 @@
         b.onclick = function () {
           var k = b.getAttribute('data-n');
           if (k === 'ar') openArchive();
+          else if (k === 'vz') { ov.remove(); var z = document.getElementById('vendorZone'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
           else if (k === 'ed') { ov.remove(); openEditMenu(); }
           else if (k === 'us') window.alpOpenAcctsCloud();
           else if (k === 'lg') openChangeLog();
@@ -1949,7 +1975,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    var panel = document.createElement('div'); panel.id = 'alpCloud';
+    var panel = document.createElement('div'); panel.id = 'alpCloud'; panel.setAttribute('data-noedit', '1');
     panel.innerHTML = '<div class="ac-head"><b id="acTitle">👑 最高管理員 管理中心</b><span class="ac-state" id="acState">—</span></div>' +
       '<div class="ac-big"><button id="acAll" style="background:#2563eb;">📊 查看全部表單資料<small>所有客戶送出的表單、照片、處理狀態</small></button>' +
       '<button id="acEdit" style="background:#7c3aed;">✏️ 修改網站內容<small>公告、文字、菜單、欄位…點了再改</small></button>' +
@@ -2381,7 +2407,7 @@
                 return !!a && acctHash(em, pwd) === a.hash;
             }
             const isInternal = () => ['admin', 'senior', 'editor', 'sub'].includes(currentRole);
-            const canContent = () => ['admin', 'senior', 'editor'].includes(currentRole);
+            const canContent = () => ['admin', 'senior', 'editor'].includes(currentRole) || document.body.classList.contains('alp-mgr');
 
             function el(tag, css, html) { const e = document.createElement(tag); e.style.cssText = css || ''; if (html) e.innerHTML = html; return e; }
             const BTN = 'border:none;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;';
@@ -2403,7 +2429,7 @@
             function updateEditBar(role) {
                 bar.style.display = 'none';
                 try { if (window.alpOnRole) window.alpOnRole(role); } catch (e) {}
-                if (!['admin', 'senior', 'editor'].includes(role) && editing) setEditMode(false, false);
+                if (!['admin', 'senior', 'editor'].includes(role) && !document.body.classList.contains('alp-mgr') && editing) setEditMode(false, false);
             }
 
             let edTipShown = false;
@@ -2416,7 +2442,7 @@
                     edEnable(edShell, true);
                     btn.innerText = '💾 儲存文字'; btn.style.background = '#16a34a'; cancel.style.display = '';
                     window.scrollTo({ top: 0 });
-                    if (!edTipShown) { edTipShown = true; alert('已進入編輯模式，所有表單與頁面會一次攤開：\n\n• 紫色虛線：直接點擊文字就能打字修改\n• 橘色虛線（按鈕、選項等）：點擊後在視窗中修改\n• 欄位右上角的「必填／選填／隱藏」標籤：點一下就切換（立即儲存）\n\n改完文字請按下方「💾 儲存文字」。'); }
+                    if (!edTipShown) { edTipShown = true; alert('已進入編輯模式，所有表單與頁面會一次攤開：\n\n• 紫色虛線：直接點擊文字就能打字修改\n• 藍色「EN」框：這段的英文，跟中文一樣直接點進去改\n• 橘色虛線（按鈕、選項等）：點擊後在視窗中修改\n• 欄位右上角的「必填／選填／隱藏」標籤：點一下就切換（立即儲存）\n\n改完文字請按下方「💾 儲存文字」。'); }
                 } else {
                     if (save) {
                         const c = loadCfg(); c.h = c.h || {};
@@ -4324,7 +4350,7 @@
 body.is-internal .need-internal { display: block !important; }
 body.is-internal .need-internal.menu-grid { display: grid !important; }
 #vendorZone { display: none; }
-body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
+body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone { display: block; }
 .vz-card.off { opacity: .45; }
 .vz-card.entry { border: 2px solid #fb923c; background: #fff7ed; }
 .vz-card.off .desc::after { content: '（尚未開放此帳號填寫）'; color: #dc2626; }
@@ -4462,6 +4488,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
   function vinfo() { try { return JSON.parse(ss(VI) || 'null'); } catch (e) { return null; } }
   function isAdm() { return document.body.classList.contains('alp-admin'); }
+  function isView() { return !isAdm() && document.body.classList.contains('alp-vz') && !document.body.classList.contains('is-vendor'); }
   function hash(em, p) { return window.alpAcctHash ? window.alpAcctHash(em, p) : ''; }
   function pad(n) { return ('0' + n).slice(-2); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -4684,8 +4711,8 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
     var v = vinfo(), on = !!(v && ss(VT));
     if (document.body.classList.contains('is-vendor') !== on) document.body.classList.toggle('is-vendor', on);
     var b = $('vendorBtn'); if (b) { b.classList.toggle('on', on); b.innerHTML = on ? '廠商登出 <span class=en>Vendor Logout</span>' : '廠商登入 <span class=en>Vendor Login</span>'; }
-    var who = $('vzWho'); if (who) who.textContent = on ? ('已登入：' + (v.company || v.name) + '（' + v.email + '）') : (isAdm() ? '最高管理員檢視中（可代填）' : '');
-    document.querySelectorAll('.vz-card').forEach(function (c) { var k = c.getAttribute('data-vf'); c.classList.toggle('off', !isAdm() && !(on && (k === 'v_entry' || (v.forms || []).indexOf(k) >= 0))); c.classList.toggle('entry', k === 'v_entry'); });
+    var who = $('vzWho'); if (who) who.textContent = on ? ('已登入：' + (v.company || v.name) + '（' + v.email + '）') : (isAdm() ? '最高管理員檢視中（可代填）' : isView() ? '內部人員檢視中（只能查看表單，不能送出）' : '');
+    document.querySelectorAll('.vz-card').forEach(function (c) { var k = c.getAttribute('data-vf'); c.classList.toggle('off', !isAdm() && !isView() && !(on && (k === 'v_entry' || (v.forms || []).indexOf(k) >= 0))); c.classList.toggle('entry', k === 'v_entry'); });
     var et = document.querySelector('.vz-card[data-vf=v_entry] .desc'); if (et) et.innerHTML = on && entryToday() ? '✅ 今天已送出進場申請（可再填一份）' : '工作許可申請單＋承攬商施工人員名冊<br><b style="color:#c2410c">進場施工前請先填寫</b>';
   }
   window.alpVendorRefresh = refreshZone;
@@ -4874,6 +4901,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
     if (v) ov.querySelector('#vfSigName').value = v.name || '';
     var err = ov.querySelector('#vfErr'), btn = ov.querySelector('#vfGo');
     btn.onclick = function () {
+      if (isView()) { ov.querySelector('#vfErr').textContent = '您目前是內部人員檢視模式，只能查看表單格式，不能送出。'; return; }
       var sheets = [].slice.call(list.querySelectorAll('.a4wrap')), bad = [];
       sheets.forEach(function (s, i) { var m = missing(s); if (m.length) bad.push((isEntry ? F.sheets[s.getAttribute('data-type')].name : '第 ' + (i + 1) + ' 張') + '：' + m.slice(0, 6).join('、') + (m.length > 6 ? '…' : '')); });
       if (bad.length) { err.textContent = '請完成必填欄位（紅框）— ' + bad.slice(0, 4).join('；'); var f = list.querySelector('.a4miss'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -4939,7 +4967,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
 
   function clickCard(k) {
     var v = vinfo();
-    if (isAdm()) { openForm(k); return; }
+    if (isAdm() || isView()) { openForm(k); return; }
     if (!v || !ss(VT)) { openLogin(function () { clickCard(k); }); return; }
     if (k !== 'v_entry' && (v.forms || []).indexOf(k) < 0) { alert('您的帳號目前沒有開放填寫「' + FORMS[k].title + '」，請洽園區管理中心。'); return; }
     if (k !== 'v_entry' && !entryToday()) { alert('進場施工前，請先填寫並送出「進場申請表單」（工作許可申請單＋承攬商施工人員名冊），送出後就可以填寫保養紀錄單。'); openForm('v_entry'); return; }
@@ -5042,7 +5070,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
   window.alpGuestNeed = function (cb) { if (sess()) return false; openLogin(cb); return true; };
   document.addEventListener('DOMContentLoaded', function () {
     var sub = document.querySelector('#mainMenu .section-header'); 
-    if (sub && !$('gBar')) { var d = document.createElement('div'); d.id = 'gBar'; d.className = 'g-bar'; sub.parentNode.insertBefore(d, sub.nextSibling); }
+    if (sub && !$('gBar')) { var d = document.createElement('div'); d.id = 'gBar'; d.className = 'g-bar'; d.setAttribute('data-noedit', '1'); sub.parentNode.insertBefore(d, sub.nextSibling); }
     bar();
     document.querySelectorAll('.ios-card-form form').forEach(function (f) {
       if (f.querySelector('.alp-hp')) return;
