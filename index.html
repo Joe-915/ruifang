@@ -1349,6 +1349,8 @@
     body.alp-admin #alpCloud, body.alp-mgr #alpCloud { display: block; }
     body.alp-mgr #adminPanel { display: none !important; }
     body.alp-mgr .alp-fab { display: block; }
+    .dv-bulk { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #fef2f2; border: 1px dashed #fca5a5; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #991b1b; }
+    .dv-bulk button { border: none; border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 800; background: #dc2626; color: #fff; cursor: pointer; }
     .dv-nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px; padding: 8px 10px; margin: 0 0 10px; }
     .dv-nav .dv-who { font-size: 13px; font-weight: 800; color: #374151; margin-right: 2px; }
     .dv-nav button { border: none; border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 800; color: #fff; cursor: pointer; }
@@ -1713,7 +1715,8 @@
         return true;
       }).sort(function (a, b) { return String(b['收到時間']).localeCompare(String(a['收到時間'])); });
       if (!list.length) { $('dvL').innerHTML = '<div class="alp-empty">沒有符合的資料</div>'; return; }
-      $('dvL').innerHTML = list.slice(0, 300).map(function (o, i) {
+      var boss = document.body.classList.contains('alp-admin');
+      $('dvL').innerHTML = (boss ? '<div class="dv-bulk"><span>🗑 最高管理員：可刪除測試資料</span><button id="dvDelAll">刪除目前顯示的 ' + Math.min(list.length, 300) + ' 筆</button></div>' : '') + list.slice(0, 300).map(function (o, i) {
         var st = o['處理狀態'] || '待處理', si = STATUS.indexOf(st);
         var fields = o._h.filter(function (h) { return LEAD.indexOf(h) < 0 && h !== '_A4' && String(o[h] || '').trim(); }).map(function (h) {
           var v = String(o[h]);
@@ -1723,11 +1726,29 @@
         return '<div class="alp-card s' + (si < 0 ? 0 : si) + '" data-i="' + i + '"><div class="top"><span><span class="tag">' + esc(o._sheet) + '</span>　<span class="time">' + esc(o['收到時間']) + '</span></span>' +
           '<select class="st">' + STATUS.map(function (s) { return '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
           '<div class="mg"><input class="ow" placeholder="負責同事" value="' + esc(o['負責同事']) + '"><input class="nt" placeholder="處理備註" value="' + esc(o['處理備註']) + '"></div>' +
-          (canBlock() && (o['登入Email'] || phonesOf(o).length) && VK.indexOf(o._key) < 0 ? '<div style="text-align:right;margin-top:6px"><button class="blk" style="border:none;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;background:#fee2e2;color:#b91c1c">🚫 標記無效並封鎖此人</button></div>' : '') +
+          ((canBlock() && (o['登入Email'] || phonesOf(o).length) && VK.indexOf(o._key) < 0) || boss ? '<div style="text-align:right;margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">' +
+            (canBlock() && (o['登入Email'] || phonesOf(o).length) && VK.indexOf(o._key) < 0 ? '<button class="blk" style="border:none;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;background:#fee2e2;color:#b91c1c">🚫 標記無效並封鎖此人</button>' : '') +
+            (boss ? '<button class="del" style="border:none;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;background:#111827;color:#fff">🗑 刪除這筆</button>' : '') + '</div>' : '') +
           '<dl>' + fields + '</dl></div>';
       }).join('') + (list.length > 300 ? '<div class="alp-empty">只顯示最新 300 筆，其餘請用搜尋或開啟試算表。</div>' : '');
+      function delRows(arr, label) {
+        post({ action: 'delrows', token: tok(), items: arr.map(function (o) { return { sheet: o._sheet, row: o._row, t: o['收到時間'] }; }) }).then(function (r) {
+          if (r && r.ok) { toast('🗑 已刪除 ' + r.deleted + ' 筆' + (r.deleted < arr.length ? '（' + (arr.length - r.deleted) + ' 筆資料已變動，未刪除）' : '')); data = null; $('dvL').innerHTML = '<div class="alp-empty">重新讀取中…</div>'; loadData().then(draw); }
+          else toast(r && r.error === 'readonly' ? '⚠️ 只有最高管理員可以刪除' : r && r.error === 'auth' ? '⚠️ 登入已過期，請重新登入' : '⚠️ 刪除失敗');
+        }).catch(function () { toast('⚠️ 刪除失敗，請檢查網路'); });
+      }
+      var da = $('dvDelAll');
+      if (da) da.onclick = function () {
+        var arr = list.slice(0, 300);
+        var v = prompt('⚠️ 即將永久刪除目前畫面顯示的 ' + arr.length + ' 筆資料（試算表裡也會一起刪掉，無法復原）。\n\n建議先用上方分類或搜尋篩選出測試資料再刪。\n確定要刪除，請輸入「刪除」兩個字：', '');
+        if (v === '刪除') delRows(arr); else if (v !== null) alert('沒有輸入「刪除」，已取消。');
+      };
       $('dvL').querySelectorAll('.alp-card').forEach(function (card) {
         var o = list[+card.getAttribute('data-i')];
+        var dl = card.querySelector('.del');
+        if (dl) dl.onclick = function () {
+          if (confirm('永久刪除這筆資料？\n\n' + o._sheet + '　' + (o['收到時間'] || '') + '\n\n試算表裡也會一起刪掉，無法復原。')) delRows([o]);
+        };
         var save = function (field, val) {
           var p = { action: 'status', token: tok(), sheet: o._sheet, row: o._row };
           p[field] = val;
@@ -3233,6 +3254,7 @@
             const roleBadge = document.getElementById('roleBadge');
 
             function applyGuestMode() {
+                try { sessionStorage.removeItem('alp_sess'); } catch (e) {}
                 dbSess = null; Object.keys(dbCache).forEach(k => delete dbCache[k]);
                 isAdmin = false;
                 updateEditBar("");
@@ -3291,7 +3313,8 @@
                 openApply();
             });
 
-            function finishLogin(role, email) {
+            function finishLogin(role, email, restore) {
+                try { sessionStorage.setItem('alp_sess', JSON.stringify({ role: role, email: email })); } catch (e) {}
                 failCount = 0;
                 localStorage.setItem('alp_login_fail', '0');
                 document.getElementById('failCountHint').innerText = '登入失敗次數：0 / 5';
@@ -3315,6 +3338,7 @@
 
                 updateCounts();
                 renderLogs();
+                if (restore) return;
                 logAction('登入成功（角色：' + ROLE_LABEL[role] + '）');
                 if (window.alpLand) window.alpLand(ROLE_LABEL[role]); else alert('登入成功！身分：「' + ROLE_LABEL[role] + '」。');
             }
@@ -4319,7 +4343,19 @@
             updateCounts();
             renderLogs();
             renderAnnouncements();
-            applyGuestMode();
+            (function () {
+                /* 重新整理不用重新登入：同一個分頁內記住登入狀態（關閉網頁或按登出才會清除） */
+                var ss = null; try { ss = JSON.parse(sessionStorage.getItem('alp_sess') || 'null'); } catch (e) {}
+                var tk = ''; try { tk = sessionStorage.getItem('alp_admin_token') || ''; } catch (e) {}
+                if (ss && ss.role && ss.email && tk && ROLE_LABEL[ss.role]) {
+                    var K = ['alp_admin_token', 'alp_sub_export', 'alp_sub_edit', 'alp_sub_perms'], keep = {};
+                    K.forEach(function (k) { try { keep[k] = sessionStorage.getItem(k); } catch (e) {} });
+                    applyGuestMode();
+                    K.forEach(function (k) { try { if (keep[k] !== null && keep[k] !== undefined) sessionStorage.setItem(k, keep[k]); } catch (e) {} });
+                    finishLogin(ss.role, ss.email, true);
+                }
+                else applyGuestMode();
+            })();
             dbLoadAnn();
             dbFlush();
 
