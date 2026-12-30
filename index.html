@@ -1762,14 +1762,13 @@
       var da = $('dvDelAll');
       if (da) da.onclick = function () {
         var arr = list.slice();
-        var v = prompt('⚠️ 即將永久刪除目前篩選出的全部 ' + arr.length + ' 筆資料（試算表裡也會一起刪掉，無法復原）。\n\n建議先用上方分類或搜尋篩選出測試資料再刪。\n確定要刪除，請輸入「刪除」兩個字：', '');
-        if (v === '刪除') delRows(arr); else if (v !== null) alert('沒有輸入「刪除」，已取消。');
+        window.alpAsk({ title: '⚠️ 永久刪除 ' + arr.length + ' 筆資料', text: '即將永久刪除目前篩選出的全部 ' + arr.length + ' 筆資料，試算表裡也會一起刪掉，無法復原。\n\n建議先用上方分類或搜尋篩選出測試資料再刪。', type: '刪除', ok: '永久刪除' }, function () { delRows(arr); });
       };
       $('dvL').querySelectorAll('.alp-card').forEach(function (card) {
         var o = list[+card.getAttribute('data-i')];
         var dl = card.querySelector('.del');
         if (dl) dl.onclick = function () {
-          if (confirm('永久刪除這筆資料？\n\n' + o._sheet + '　' + (o['收到時間'] || '') + '\n\n試算表裡也會一起刪掉，無法復原。')) delRows([o]);
+          window.alpAsk({ title: '🗑 永久刪除這筆資料？', text: o._sheet + '　' + (o['收到時間'] || '') + '\n\n試算表裡也會一起刪掉，無法復原。', ok: '刪除' }, function () { delRows([o]); });
         };
         var save = function (field, val) {
           var p = { action: 'status', token: tok(), sheet: o._sheet, row: o._row };
@@ -5516,6 +5515,37 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     };
   };
 })();
+</script>
+<style>
+.ask-ov { position: fixed; inset: 0; z-index: 2147483000; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ask-box { background: #fff; border-radius: 16px; width: 100%; max-width: 420px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.3); font-size: 14.5px; color: #0f172a; }
+.ask-box h3 { margin: 0 0 8px; font-size: 17px; }
+.ask-box p { margin: 0 0 12px; white-space: pre-line; color: #334155; line-height: 1.6; }
+.ask-box input { width: 100%; box-sizing: border-box; border: 2px solid #cbd5e1; border-radius: 10px; padding: 9px 11px; font-size: 15px; margin-bottom: 6px; }
+.ask-box .ask-err { color: #dc2626; font-size: 12.5px; min-height: 18px; }
+.ask-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.ask-act button { border: none; border-radius: 10px; padding: 9px 16px; font-weight: 700; cursor: pointer; font-size: 14px; }
+</style>
+<script>
+/* 頁面內的確認視窗（取代瀏覽器的 confirm／prompt 彈出視窗，內建瀏覽器或擋彈窗時也能用） */
+window.alpAsk = function (o, onOk) {
+  var ov = document.createElement('div'); ov.className = 'ask-ov'; ov.setAttribute('data-noedit', '1');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  ov.innerHTML = '<div class="ask-box"><h3>' + esc(o.title || '請確認') + '</h3><p>' + esc(o.text || '') + '</p>' +
+    (o.type ? '<label style="font-size:13px;color:#475569">請輸入「' + esc(o.type) + '」兩個字確認：</label><input id="askIn" autocomplete="off"><div class="ask-err" id="askErr"></div>' : '') +
+    '<div class="ask-act"><button id="askNo" style="background:#e2e8f0;color:#0f172a">取消</button><button id="askYes" style="background:#dc2626;color:#fff">' + esc(o.ok || '確定') + '</button></div></div>';
+  document.body.appendChild(ov);
+  var inp = ov.querySelector('#askIn'); if (inp) setTimeout(function () { inp.focus(); }, 30);
+  var close = function () { ov.remove(); };
+  var yes = function () {
+    if (inp && inp.value.trim() !== o.type) { ov.querySelector('#askErr').textContent = '沒有輸入「' + o.type + '」，請再確認。'; inp.focus(); return; }
+    close(); onOk && onOk();
+  };
+  ov.querySelector('#askNo').onclick = close;
+  ov.querySelector('#askYes').onclick = yes;
+  ov.onclick = function (e) { if (e.target === ov) close(); };
+  if (inp) inp.onkeydown = function (e) { if (e.key === 'Enter') yes(); if (e.key === 'Escape') close(); };
+};
 </script>
 
 </body>
