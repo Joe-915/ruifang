@@ -1476,7 +1476,7 @@
   window.alpOnRole = function (role) {
     var sp = {}; try { sp = JSON.parse(sessionStorage.getItem('alp_sub_perms') || '{}') || {}; } catch (e) {}
     var on = role === 'admin', mgr = role === 'senior' || role === 'editor' || (role === 'sub' && !!sp.content), internal = on || mgr || role === 'sub';
-    document.body.classList.toggle('alp-vz', internal && !on && (role !== 'sub' || !!sp.vendor));
+    document.body.classList.toggle('alp-vz', internal && !on);
     var B = document.body;
     B.classList.toggle('alp-admin', on);
     B.classList.toggle('alp-sub', internal && !on);
@@ -1542,12 +1542,12 @@
         var L = ['查看全部表單資料', '下載 Excel', '更新處理狀態', '查看廠商維護保養修繕紀錄', '修改網站內容（每次修改留紀錄）'].concat(x.role === 'senior' ? ['審核帳號與設定權限', '查看修改紀錄'] : []);
         return '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">權限（依身分固定）：</div><div style="font-size:12.5px;color:#374151;line-height:1.9">' + L.map(function (t) { return '✔ ' + t; }).join('　') + '</div>';
       }
-      var p = x.perms || {}; return '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">權限：</div>' + chk('view', '查看全部表單資料', true).replace('<input', '<input disabled') + chk('export', '下載 Excel', !!p.export) + chk('edit', '更新處理狀態／負責同事／備註', !!p.edit) + chk('vendor', '查看廠商維護保養修繕紀錄', !!p.vendor) + chk('content', '修改網站內容（留紀錄）', !!p.content);
+      var p = x.perms || {}; return '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">權限：</div>' + chk('view', '查看全部表單資料', true).replace('<input', '<input disabled') + chk('vendor', '查看廠商維護保養修繕紀錄', true).replace('<input', '<input disabled') + chk('edit', '更新處理狀態／負責同事／備註', !!p.edit) + chk('content', '修改網站內容（留紀錄）', !!p.content) + '<div style="font-size:12px;color:#b91c1c;margin-top:4px">🔒 內部人員只能線上查看，不能下載 Excel／列印／另存，畫面有個人浮水印。</div>';
     }
     function readPerms(card, role) {
       if (role === 'vendor') return { forms: [].slice.call(card.querySelectorAll('input[data-p^="f:"]:checked')).map(function (x) { return x.getAttribute('data-p').slice(2); }) };
       var q = function (k) { return !!(card.querySelector('[data-p=' + k + ']') || {}).checked; };
-      return { export: q('export'), edit: q('edit'), vendor: q('vendor'), content: q('content') };
+      return { export: false, edit: q('edit'), vendor: true, content: q('content') };
     }
     function card(x, pending) {
       var title = (x.role === 'vendor' ? '🛠️ ' + esc(x.company || '') + '　' : (x.role === 'senior' ? '🎖️ ' : x.role === 'editor' ? '🛠️ ' : '👤 ')) + esc(x.name) + '　<span style="font-weight:400;color:#6b7280">' + esc(x.email) + '</span>';
@@ -1571,7 +1571,7 @@
       tabs.querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cur = b.getAttribute('data-t'); draw(); }; });
       var h = '';
       if (cur === 'pending') h = a.pending.length ? a.pending.map(function (x) { return card(x, true); }).join('') : '<div class="alp-empty">目前沒有待審核的申請。</div>';
-      if (cur === 'staff') h = '<div class="alp-sub" style="margin-top:8px;line-height:1.8">🎖️ <b>高階管理員</b>：修改內容、審核帳號、查看修改紀錄（由最高管理員指定，名額 <b style="color:' + (nS >= mx ? '#dc2626' : '#b45309') + '">' + nS + ' / ' + mx + '</b>）<br>🛠️ <b>次要管理員</b>：可修改網站內容與處理狀態，每次修改都會記錄是誰改的<br>👤 <b>內部人員</b>：檢視資料；可在下方逐一勾選開放「下載 Excel／更新處理狀態／查看廠商維護保養修繕紀錄／修改網站內容」</div>' + (staff.length ? staff.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有內部人員帳號。</div>');
+      if (cur === 'staff') h = '<div class="alp-sub" style="margin-top:8px;line-height:1.8">🎖️ <b>高階管理員</b>：修改內容、審核帳號、查看修改紀錄（由最高管理員指定，名額 <b style="color:' + (nS >= mx ? '#dc2626' : '#b45309') + '">' + nS + ' / ' + mx + '</b>）<br>🛠️ <b>次要管理員</b>：可修改網站內容與處理狀態，每次修改都會記錄是誰改的<br>👤 <b>內部人員</b>：可查看園區服務平台、廠商維護保養修繕紀錄、內部營運管理（只能看，不能下載）；可另外勾選「更新處理狀態／修改網站內容」</div>' + (staff.length ? staff.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有內部人員帳號。</div>');
       if (cur === 'vendor') h = '<div class="alp-sub" style="margin-top:8px">廠商從首頁上方「廠商登入」進入，只能填寫勾選的保養單，看不到其他資料。</div>' + (vend.length ? vend.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有廠商帳號。</div>');
       if (cur === 'add') h = '<div class="alp-sub" style="margin-top:8px">不經申請直接建立帳號，建立後把 Email 與臨時密碼告訴對方即可登入。</div>' +
         '<select id="adR" style="' + IN + '"><option value="sub">👤 內部人員</option><option value="editor">🛠️ 次要管理員</option>' + (boss() ? '<option value="senior">🎖️ 高階管理員（名額 ' + nS + ' / ' + mx + '）</option>' : '') + '<option value="vendor">廠商</option></select>' +
@@ -5089,6 +5089,59 @@ body.is-internal .g-bar { display: none; }
 .g-in { width: 100%; box-sizing: border-box; border: 1.5px solid #d1d5db; border-radius: 12px; padding: 12px; font-size: 16px; margin-top: 10px; }
 .g-btn { width: 100%; border: none; border-radius: 12px; padding: 12px; font-size: 15.5px; font-weight: 800; color: #fff; cursor: pointer; margin-top: 10px; }
 .g-btn:disabled { opacity: .6; }
+</style>
+<script>
+/* ===== 內部資料防外流：浮水印、禁止複製／右鍵／列印、離開視窗時模糊 ===== */
+(function () {
+  function on() { var B = document.body; return B.classList.contains('is-internal') && !B.classList.contains('alp-admin'); }
+  var wm = null, last = '';
+  function render() {
+    var B = document.body;
+    if (!on()) { if (wm) { wm.remove(); wm = null; last = ''; } if (B.classList.contains('wm-on')) B.classList.remove('wm-on'); if (B.classList.contains('wm-hide')) B.classList.remove('wm-hide'); return; }
+    if (!B.classList.contains('wm-on')) B.classList.add('wm-on');
+    var u = ((document.getElementById('userName') || {}).textContent || '').trim();
+    var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
+    var t = u + '　' + d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + '　內部資料 禁止外流';
+    if (t === last && wm) return; last = t;
+    var esc = function (s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var l2 = d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + '　內部資料 禁止外流';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260"><g transform="rotate(-22 210 130)" font-family="sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle"><text x="210" y="122">' + esc(u) + '</text><text x="210" y="146">' + esc(l2) + '</text></g></svg>';
+    if (!wm) { wm = document.createElement('div'); wm.id = 'alpWM'; wm.setAttribute('data-noedit', '1'); document.body.appendChild(wm); }
+    wm.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    render();
+    new MutationObserver(render).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    setInterval(render, 30000);
+  });
+  var stop = function (e) { if (on() && !(e.target && e.target.closest && e.target.closest('input,textarea,[contenteditable="true"]'))) e.preventDefault(); };
+  document.addEventListener('contextmenu', stop);
+  document.addEventListener('copy', stop);
+  document.addEventListener('cut', stop);
+  document.addEventListener('dragstart', stop);
+  function hide(ms) { if (!on()) return; if (!document.body.classList.contains('wm-hide')) document.body.classList.add('wm-hide'); if (ms) setTimeout(function () { if (document.hasFocus()) show(); }, ms); }
+  document.addEventListener('keydown', function (e) {
+    if (!on()) return;
+    var k = (e.key || '').toLowerCase();
+    if (k === 'printscreen') { hide(1500); try { navigator.clipboard.writeText('內部資料，禁止截圖'); } catch (x) {} }
+    if ((e.ctrlKey || e.metaKey) && (k === 'p' || k === 's')) { e.preventDefault(); alert('內部資料僅供線上查看，不能列印或另存。'); }
+    if (e.metaKey && e.shiftKey) hide(1500);
+  }, true);
+  document.addEventListener('keyup', function (e) { if (on() && (e.key || '').toLowerCase() === 'printscreen') { try { navigator.clipboard.writeText('內部資料，禁止截圖'); } catch (x) {} } }, true);
+  window.addEventListener('blur', function () { hide(); });
+  function show() { if (document.body.classList.contains('wm-hide')) document.body.classList.remove('wm-hide'); }
+  window.addEventListener('focus', show);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) hide(); else show(); });
+})();
+</script>
+<style>
+#alpWM { position: fixed; inset: 0; z-index: 2147483646; pointer-events: none; opacity: .13; background-repeat: repeat; }
+body.wm-on { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.wm-on input, body.wm-on textarea, body.wm-on [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+body.wm-hide .app-shell, body.wm-hide .alp-ov, body.wm-hide .vf-ov, body.wm-hide #alpCloud { filter: blur(16px); }
+body.wm-hide::before { content: '🔒 內部資料已隱藏，點回此視窗即可繼續查看'; position: fixed; top: 40%; left: 0; right: 0; text-align: center; z-index: 2147483647; font: 800 18px sans-serif; color: #0f172a; }
+@media print { body.wm-on > * { display: none !important; } body.wm-on::after { content: '內部資料僅供線上查看，禁止列印'; display: block; font: 700 20px sans-serif; padding: 40px; } }
+body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Print, body.no-export #acXlsx, body.no-export #dvS { display: none !important; }
 </style>
 </body>
 </html>
