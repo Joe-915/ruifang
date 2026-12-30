@@ -885,6 +885,11 @@
                 </div>
                 <div class="locked-tip" id="lockedTip">請登入後使用設備維護、廠商紀錄及資料匯出功能。 <span class=en>Log in to use maintenance, vendor records and data export.</span></div>
                 <div class="menu-grid" id="internalMenuGrid" style="margin-top:14px; display:none;">
+                    <div class="menu-item" id="warTile" onclick="window.alpOpenWar && window.alpOpenWar()" style="grid-column:1 / -1; background:linear-gradient(135deg,#0b1220,#1e3a8a); color:#fff; border:none;">
+                        <div class="icon" style="background:#1e293b; color:#38bdf8;">📺</div>
+                        <div class="title" style="color:#fff;">戰情室 <span class=en>War Room</span></div>
+                        <div class="desc" style="color:#cbd5e1;">今日即時數字、待處理案件、廠商進場、趨勢圖表，可全螢幕放在大螢幕自動更新 <span class=en style="color:#94a3b8;">Live dashboard for the big screen</span></div>
+                    </div>
                     <div class="menu-item" data-form="maintenance">
                         <div class="icon" style="background:#f3e8ff; color:var(--ios-purple);">⚙️</div>
                         <div class="title">設備巡檢與保養紀錄 <span class=en>Maintenance Records</span></div>
@@ -1317,7 +1322,7 @@
       function post(payload){ return fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
           .then(function(r){ return r.json(); }).then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || 'fail'); return j; }); }
       function queue(p){ try { var a = JSON.parse(localStorage.getItem(OUTBOX) || '[]'); a.push(p); localStorage.setItem(OUTBOX, JSON.stringify(a.slice(-20))); } catch(e){} }
-      var FATAL = { login: '請先用 Email 登入後再送出。Please sign in with your email first.', blocked: '此 Email 或電話已被管理中心停止使用，如有疑問請直接聯繫管理中心。', rate: '送出太頻繁，請 10 分鐘後再試。Too many submissions, please try again later.', fast: '填寫時間過短，系統判定可能為自動程式，請確認內容後重新送出。' };
+      var FATAL = { login: '請先用 Email 登入後再送出。Please sign in with your email first.', blocked: '此 Email 或電話已被管理中心停止使用，如有疑問請直接聯繫管理中心。', rate: '送出太頻繁，請 10 分鐘後再試。Too many submissions, please try again later.', fast: '填寫時間過短，系統判定可能為自動程式，請確認內容後重新送出。', closed: '此項目目前暫停開放，如有需要請直接聯繫管理中心。This service is temporarily unavailable.' };
       function extra(){ var g = null; try { g = JSON.parse(localStorage.getItem('alp_guest') || 'null'); } catch(e){} var it = ''; try { it = sessionStorage.getItem('alp_admin_token') || ''; } catch(e){}
         var did = localStorage.getItem('alp_did'); if (!did) { did = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('alp_did', did); }
         var hp = ''; document.querySelectorAll('.alp-hp').forEach(function(x){ if (x.value) hp = x.value; });
@@ -1438,6 +1443,7 @@
       var cur = {}; try { cur = JSON.parse(localStorage.getItem('alp_cfg') || '{}') || {}; } catch (e) {}
       var n = j.cfg || {}; if (cur.adminHash) n.adminHash = cur.adminHash; if (cur.accts) n.accts = cur.accts;
       localStorage.setItem('alp_cfg', JSON.stringify(n)); localStorage.setItem(LV, String(j.ver));
+      try { if (window.alpVisApply) window.alpVisApply(); } catch (e) {}
       if (!sessionStorage.getItem('alp_cfg_reload')) { sessionStorage.setItem('alp_cfg_reload', '1'); location.reload(); }
     }).catch(function () {});
   } catch (e) {}
@@ -1493,7 +1499,7 @@
     }
     var t = $('acTitle'); if (t) t.textContent = on ? '👑 最高管理員 管理中心' : role === 'senior' ? '🎖️ 高階管理員 管理中心' : role === 'editor' ? '🛠️ 次要管理員 管理中心' : '👤 內部人員 管理中心';
     var show = function (id, v) { var e = $(id); if (e) e.style.display = v ? '' : 'none'; };
-    show('acUsers', on || role === 'senior'); show('acLog', on || role === 'senior'); show('acGuests', on || role === 'senior'); show('acSheetW', on);
+    show('acUsers', on || role === 'senior'); show('acLog', on || role === 'senior'); show('acGuests', on || role === 'senior'); show('acVis', on); show('acSheetW', on);
     if (!internal) { try { sessionStorage.removeItem(TK); sessionStorage.removeItem(SX); sessionStorage.removeItem(SE); sessionStorage.removeItem('alp_sub_perms'); } catch (e) {} data = null; }
   };
 
@@ -1677,24 +1683,27 @@
     (function nav() {
       var B = document.body, adm = B.classList.contains('alp-admin'), sen = B.classList.contains('alp-senior'), mgr = B.classList.contains('alp-mgr');
       var who = adm ? '👑 最高管理員' : sen ? '🎖️ 高階管理員' : mgr ? '🛠️ 次要管理員' : '👤 內部人員';
-      var items = [['ar', '🗂️ 設備巡檢與保養紀錄', '#6d28d9', true],
+      var items = [['wr', '📺 戰情室', '#0f172a', true], ['ar', '🗂️ 設備巡檢與保養紀錄', '#6d28d9', true],
         ['vz', '🛠️ 廠商維護保養修繕紀錄', '#ea580c', adm || B.classList.contains('alp-vz')],
         ['ed', '✏️ 修改網站內容', '#7c3aed', adm || mgr],
         ['us', '👥 人員與權限管理', '#0f766e', adm || sen],
         ['lg', '📜 修改紀錄', '#b45309', adm || sen],
         ['gu', '📧 登入名單與黑名單', '#be123c', adm || sen],
+        ['vi', '👁️ 項目顯示設定', '#0369a1', adm],
         ['hm', '🏠 回到首頁', '#475569', true]].filter(function (x) { return x[3]; });
       var nv = ov.querySelector('#dvNav');
       nv.innerHTML = '<span class="dv-who">' + who + '　可前往：</span>' + items.map(function (x) { return '<button data-n="' + x[0] + '" style="background:' + x[2] + '">' + x[1] + '</button>'; }).join('');
       nv.querySelectorAll('[data-n]').forEach(function (b) {
         b.onclick = function () {
           var k = b.getAttribute('data-n');
-          if (k === 'ar') openArchive();
+          if (k === 'wr') { ov.remove(); if (window.alpOpenWar) window.alpOpenWar(); }
+          else if (k === 'ar') openArchive();
           else if (k === 'vz') { ov.remove(); var z = document.getElementById('vendorZone'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
           else if (k === 'ed') { ov.remove(); openEditMenu(); }
           else if (k === 'us') window.alpOpenAcctsCloud();
           else if (k === 'lg') openChangeLog();
           else if (k === 'gu') openGuests();
+          else if (k === 'vi') { if (window.alpOpenVis) window.alpOpenVis(); }
           else if (k === 'hm') { ov.remove(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         };
       });
@@ -1716,7 +1725,7 @@
       }).sort(function (a, b) { return String(b['收到時間']).localeCompare(String(a['收到時間'])); });
       if (!list.length) { $('dvL').innerHTML = '<div class="alp-empty">沒有符合的資料</div>'; return; }
       var boss = document.body.classList.contains('alp-admin');
-      $('dvL').innerHTML = (boss ? '<div class="dv-bulk"><span>🗑 最高管理員：可刪除測試資料</span><button id="dvDelAll">刪除目前顯示的 ' + Math.min(list.length, 300) + ' 筆</button></div>' : '') + list.slice(0, 300).map(function (o, i) {
+      $('dvL').innerHTML = (boss ? '<div class="dv-bulk"><span>🗑 最高管理員：可刪除測試資料</span><button id="dvDelAll">刪除目前篩選出的全部 ' + list.length + ' 筆</button></div>' : '') + list.slice(0, 300).map(function (o, i) {
         var st = o['處理狀態'] || '待處理', si = STATUS.indexOf(st);
         var fields = o._h.filter(function (h) { return LEAD.indexOf(h) < 0 && h !== '_A4' && String(o[h] || '').trim(); }).map(function (h) {
           var v = String(o[h]);
@@ -1732,15 +1741,28 @@
           '<dl>' + fields + '</dl></div>';
       }).join('') + (list.length > 300 ? '<div class="alp-empty">只顯示最新 300 筆，其餘請用搜尋或開啟試算表。</div>' : '');
       function delRows(arr, label) {
-        post({ action: 'delrows', token: tok(), items: arr.map(function (o) { return { sheet: o._sheet, row: o._row, t: o['收到時間'] }; }) }).then(function (r) {
-          if (r && r.ok) { toast('🗑 已刪除 ' + r.deleted + ' 筆' + (r.deleted < arr.length ? '（' + (arr.length - r.deleted) + ' 筆資料已變動，未刪除）' : '')); data = null; $('dvL').innerHTML = '<div class="alp-empty">重新讀取中…</div>'; loadData().then(draw); }
-          else toast(r && r.error === 'readonly' ? '⚠️ 只有最高管理員可以刪除' : r && r.error === 'auth' ? '⚠️ 登入已過期，請重新登入' : '⚠️ 刪除失敗');
-        }).catch(function () { toast('⚠️ 刪除失敗，請檢查網路'); });
+        var items = arr.map(function (o) { return { sheet: o._sheet, row: o._row, t: o['收到時間'] }; });
+        var done = 0, skip = 0, CH = 300, err = '';
+        $('dvL').innerHTML = '<div class="alp-empty">🗑 刪除中，共 ' + items.length + ' 筆，請不要關閉視窗…</div>';
+        /* 同一張表要一次送（列號由大到小刪，避免列號位移），所以依試算表分批 */
+        var groups = {}; items.forEach(function (it) { (groups[it.sheet] = groups[it.sheet] || []).push(it); });
+        var packed = []; Object.keys(groups).forEach(function (k) { var g = groups[k].sort(function (x, y) { return y.row - x.row; }); for (var i = 0; i < g.length; i += CH) packed.push(g.slice(i, i + CH)); });
+        (function next(i) {
+          if (i >= packed.length) {
+            toast(err ? err : '🗑 已刪除 ' + done + ' 筆' + (skip ? '（' + skip + ' 筆資料已變動，未刪除，請重新整理後再試）' : ''), 5000);
+            data = null; $('dvL').innerHTML = '<div class="alp-empty">重新讀取中…</div>'; loadData().then(draw); return;
+          }
+          $('dvL').innerHTML = '<div class="alp-empty">🗑 刪除中… 已刪除 ' + done + ' / ' + items.length + ' 筆，請不要關閉視窗</div>';
+          post({ action: 'delrows', token: tok(), items: packed[i] }).then(function (r) {
+            if (r && r.ok) { done += r.deleted; skip += packed[i].length - r.deleted; next(i + 1); }
+            else { err = r && r.error === 'readonly' ? '⚠️ 只有最高管理員可以刪除' : r && r.error === 'auth' ? '⚠️ 登入已過期，請重新登入' : '⚠️ 刪除到一半失敗（已刪除 ' + done + ' 筆），請重新整理後再按一次'; next(packed.length); }
+          }).catch(function () { err = '⚠️ 刪除到一半連線中斷（已刪除 ' + done + ' 筆），請重新整理後再按一次'; next(packed.length); });
+        })(0);
       }
       var da = $('dvDelAll');
       if (da) da.onclick = function () {
-        var arr = list.slice(0, 300);
-        var v = prompt('⚠️ 即將永久刪除目前畫面顯示的 ' + arr.length + ' 筆資料（試算表裡也會一起刪掉，無法復原）。\n\n建議先用上方分類或搜尋篩選出測試資料再刪。\n確定要刪除，請輸入「刪除」兩個字：', '');
+        var arr = list.slice();
+        var v = prompt('⚠️ 即將永久刪除目前篩選出的全部 ' + arr.length + ' 筆資料（試算表裡也會一起刪掉，無法復原）。\n\n建議先用上方分類或搜尋篩選出測試資料再刪。\n確定要刪除，請輸入「刪除」兩個字：', '');
         if (v === '刪除') delRows(arr); else if (v !== null) alert('沒有輸入「刪除」，已取消。');
       };
       $('dvL').querySelectorAll('.alp-card').forEach(function (card) {
@@ -1998,19 +2020,23 @@
   document.addEventListener('DOMContentLoaded', function () {
     var panel = document.createElement('div'); panel.id = 'alpCloud'; panel.setAttribute('data-noedit', '1');
     panel.innerHTML = '<div class="ac-head"><b id="acTitle">👑 最高管理員 管理中心</b><span class="ac-state" id="acState">—</span></div>' +
-      '<div class="ac-big"><button id="acAll" style="background:#2563eb;">📊 查看全部表單資料<small>所有客戶送出的表單、照片、處理狀態</small></button>' +
+      '<div class="ac-big"><button id="acWar" style="background:linear-gradient(135deg,#0b1220,#1e3a8a);">📺 戰情室<small>即時總覽・可全螢幕放大螢幕</small></button>' +
+      '<button id="acAll" style="background:#2563eb;">📊 查看全部表單資料<small>所有客戶送出的表單、照片、處理狀態</small></button>' +
       '<button id="acEdit" style="background:#7c3aed;">✏️ 修改網站內容<small>公告、文字、菜單、欄位…點了再改</small></button>' +
       '<button id="acUsers" style="background:#0f766e;">👥 人員與權限管理<small>內部人員、管理員、廠商帳號審核與權限設定</small></button>' +
       '<button id="acLog" style="background:#b45309;">📜 修改紀錄<small>誰在什麼時候改了什麼</small></button>' +
-      '<button id="acGuests" style="background:#be123c;">📧 登入名單與黑名單<small>哪些 Email 登入過、封鎖亂填的人</small></button></div>' +
+      '<button id="acGuests" style="background:#be123c;">📧 登入名單與黑名單<small>哪些 Email 登入過、封鎖亂填的人</small></button>' +
+      '<button id="acVis" style="background:#0369a1;">👁️ 項目顯示設定<small>哪些項目開放、哪些先暫時隱藏</small></button></div>' +
       '<div class="ac-stats" id="acStats"></div>' +
       '<div class="ac-links"><span id="acSheetW">試算表：<a id="acSheet" target="_blank">開啟 Google 試算表</a>　·　</span><a id="acXlsx">⬇ 下載全部 Excel</a></div>';
     var ap = $('adminPanel'); if (ap && ap.parentNode) ap.parentNode.insertBefore(panel, ap.nextSibling); else document.body.appendChild(panel);
     $('acAll').onclick = function () { openViewer(); };
+    $('acWar').onclick = function () { if (window.alpOpenWar) window.alpOpenWar(); };
     $('acEdit').onclick = openEditMenu;
     $('acUsers').onclick = function () { window.alpOpenAcctsCloud(); };
     $('acLog').onclick = openChangeLog;
     $('acGuests').onclick = openGuests;
+    $('acVis').onclick = function () { if (window.alpOpenVis) window.alpOpenVis(); };
     $('acXlsx').onclick = function () { if (data) exportXlsx(); else loadData().then(exportXlsx); };
     window.alpOpenCenter = function () { var p = $('alpCloud'); if (!p) { openEditMenu(); return; } p.scrollIntoView({ behavior: 'smooth', block: 'center' }); p.style.transition = 'box-shadow .3s'; p.style.boxShadow = '0 0 0 4px #f59e0b'; setTimeout(function () { p.style.boxShadow = ''; }, 1600); };
     var fab = document.createElement('button'); fab.className = 'alp-fab'; fab.textContent = '⚙️ 管理選單'; fab.onclick = openEditMenu; document.body.appendChild(fab);
@@ -5179,5 +5205,313 @@ body.wm-hide::before { content: '🔒 內部資料已隱藏，點回此視窗即
 @media print { body.wm-on > * { display: none !important; } body.wm-on::after { content: '內部資料僅供線上查看，禁止列印'; display: block; font: 700 20px sans-serif; padding: 40px; } }
 body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Print, body.no-export #acXlsx, body.no-export #dvS { display: none !important; }
 </style>
+<style>
+.wr-ov { position: fixed; inset: 0; z-index: 99980; background: #0b1220; color: #e2e8f0; overflow: auto; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
+.wr-wrap { max-width: 1800px; margin: 0 auto; padding: 18px 22px 28px; }
+.wr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #1e293b; padding-bottom: 12px; }
+.wr-title { font-size: 26px; font-weight: 900; letter-spacing: 1px; color: #f8fafc; }
+.wr-title small { display: block; font-size: 12.5px; font-weight: 600; color: #64748b; letter-spacing: 0; margin-top: 2px; }
+.wr-clock { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; color: #38bdf8; text-align: right; line-height: 1.1; }
+.wr-clock small { display: block; font-size: 12.5px; color: #64748b; font-weight: 600; }
+.wr-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.wr-btns button { border: 1px solid #334155; background: #111a2e; color: #cbd5e1; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.wr-btns button:hover { background: #1e293b; }
+.wr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 16px; }
+.wr-kpi { background: #111a2e; border: 1px solid #1e293b; border-radius: 16px; padding: 14px 16px; position: relative; overflow: hidden; }
+.wr-kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c, #38bdf8); }
+.wr-kpi .l { font-size: 14px; color: #94a3b8; font-weight: 700; }
+.wr-kpi .n { font-size: 46px; font-weight: 900; color: #f8fafc; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.wr-kpi .s { font-size: 12.5px; color: #64748b; margin-top: 2px; }
+.wr-kpi.alert .n { color: #f87171; }
+.wr-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-top: 14px; }
+@media (max-width: 1000px) { .wr-grid { grid-template-columns: 1fr; } }
+.wr-card { background: #111a2e; border: 1px solid #1e293b; border-radius: 16px; padding: 14px 16px; min-width: 0; }
+.wr-card h4 { margin: 0 0 10px; font-size: 16px; color: #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wr-card h4 small { font-size: 12px; color: #64748b; font-weight: 600; }
+.wr-list { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
+.wr-item { display: grid; grid-template-columns: 92px 1fr auto; gap: 10px; align-items: center; background: #0f1729; border: 1px solid #1e293b; border-radius: 10px; padding: 8px 10px; font-size: 13.5px; }
+.wr-item .tg { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 8px; text-align: center; color: #0b1220; }
+.wr-item .tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e2e8f0; }
+.wr-item .tx small { color: #64748b; margin-left: 6px; }
+.wr-item .ag { font-size: 12.5px; font-weight: 800; white-space: nowrap; color: #94a3b8; }
+.wr-item.warn { border-color: #a16207; } .wr-item.warn .ag { color: #facc15; }
+.wr-item.late { border-color: #b91c1c; background: #1f0f14; } .wr-item.late .ag { color: #f87171; }
+.wr-empty { color: #475569; font-size: 14px; padding: 18px 4px; text-align: center; }
+.wr-seg button { border: 1px solid #334155; background: transparent; color: #94a3b8; padding: 4px 10px; font-size: 12.5px; cursor: pointer; }
+.wr-seg button:first-child { border-radius: 8px 0 0 8px; } .wr-seg button:last-child { border-radius: 0 8px 8px 0; border-left: none; }
+.wr-seg button.on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+.wr-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: #94a3b8; margin-top: 8px; }
+.wr-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.wr-rates { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+.wr-rate { background: #0f1729; border: 1px solid #1e293b; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; color: #94a3b8; }
+.wr-rate b { display: block; font-size: 20px; color: #f8fafc; }
+.wr-rate .bar { height: 5px; background: #1e293b; border-radius: 3px; margin-top: 5px; overflow: hidden; } .wr-rate .bar i { display: block; height: 100%; background: #22c55e; }
+.wr-msg { margin-top: 30px; text-align: center; color: #94a3b8; font-size: 16px; }
+.wr-ov svg text { font-family: inherit; }
+</style>
+<script>
+/* ===== 戰情室：內部人員專用的即時總覽（全螢幕、每分鐘自動更新） ===== */
+(function () {
+  var GAS = 'https://script.google.com/macros/s/AKfycbzcHrHSEVzuMCh8Q-t85OyrtVKgED3k-4XgTn7IKplrl-xhciBHXqd7MilLGb4HKsRw/exec';
+  var CAT = [
+    ['repair', '報修', '#f97316', ['repair']],
+    ['cafe', '訂餐', '#a78bfa', ['cafe']],
+    ['plate', '車輛', '#38bdf8', ['plate']],
+    ['vendor', '廠商', '#facc15', ['v_entry', 'v_gen', 'v_ac', 'v_lift', 'v_sew', 'v_fix', 'vendor', 'maint']],
+    ['other', '其他', '#94a3b8', ['contact', 'other']]
+  ];
+  var VEND = ['v_entry', 'v_gen', 'v_ac', 'v_lift', 'v_sew', 'v_fix'];
+  var DONE = ['已完成', '取消', '無效'];
+  var REFRESH = 60;
+  function catOf(k) { for (var i = 0; i < CAT.length; i++) if (CAT[i][3].indexOf(k) >= 0) return CAT[i]; return CAT[CAT.length - 1]; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dkey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseT(s) {
+    var m = String(s || '').match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:\D+(上午|下午)?\s*(\d{1,2}):(\d{2}))?/);
+    if (!m) return null;
+    var h = m[5] ? +m[5] : 0; if (m[4] === '下午' && h < 12) h += 12; if (m[4] === '上午' && h === 12) h = 0;
+    return new Date(+m[1], +m[2] - 1, +m[3], h, m[6] ? +m[6] : 0);
+  }
+  function ago(ms) { var m = Math.floor(ms / 60000); if (m < 60) return m + ' 分鐘'; var h = Math.floor(m / 60); if (h < 48) return h + ' 小時'; return Math.floor(h / 24) + ' 天'; }
+  var SUMK = ['報修類別', '詳細報修項目', '故障描述', '車牌號碼', '車號', '申請類別', '取餐時間', '工作內容', '施工內容', '保養項目'];
+  var META = ['收到時間', '處理狀態', '負責同事', '處理備註', '照片連結', '登入Email', '廠商帳號', '申請時間', '_A4'];
+  function who(o) { return o['公司名稱'] || o['公司'] || o['填寫廠商'] || o['客戶名稱'] || o['姓名'] || o['聯絡人'] || ''; }
+  function summary(o) {
+    var out = [];
+    SUMK.forEach(function (k) { if (o[k] && out.length < 2) out.push(String(o[k]).replace(/\s+/g, ' ').slice(0, 40)); });
+    if (!out.length) o._h.some(function (h) { if (META.indexOf(h) < 0 && !/編號|Email|電話|手機/.test(h) && String(o[h] || '').trim() && o[h] !== who(o)) out.push(String(o[h]).replace(/\s+/g, ' ').slice(0, 40)); return out.length >= 2; });
+    return out.join('｜');
+  }
+  function rowsOf(s) { return s.rows.map(function (r) { var o = { _key: s.key, _sheet: s.name, _h: s.header }; s.header.forEach(function (h, i) { o[h] = r.v[i]; }); o._t = parseT(o['收到時間']); return o; }).filter(function (o) { return o._t; }); }
+
+  var ov = null, timer = null, tick = null, left = REFRESH, range = 7, last = null;
+  function post(p) { return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) }).then(function (r) { return r.json(); }); }
+  function tok() { try { return sessionStorage.getItem('alp_admin_token') || ''; } catch (e) { return ''; } }
+
+  function load() {
+    if (!ov) return;
+    var t = tok();
+    if (!t || !document.body.classList.contains('is-internal')) { ov.querySelector('#wrBody').innerHTML = '<div class="wr-msg">🔒 登入已結束，請重新以內部人員登入。</div>'; return; }
+    ov.querySelector('#wrUpd').textContent = '更新中…';
+    post({ action: 'list', token: t }).then(function (r) {
+      if (!ov) return;
+      if (!r || !r.ok) { ov.querySelector('#wrUpd').textContent = r && r.error === 'auth' ? '⚠️ 登入已過期，請重新登入' : '⚠️ 讀取失敗，稍後自動重試'; return; }
+      last = r; draw(); var n = new Date(); ov.querySelector('#wrUpd').textContent = '最後更新 ' + pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds());
+    }).catch(function () { if (ov) ov.querySelector('#wrUpd').textContent = '⚠️ 網路中斷，稍後自動重試'; });
+  }
+
+  function draw() {
+    if (!ov || !last) return;
+    var all = []; (last.sheets || []).forEach(function (s) { all = all.concat(rowsOf(s)); });
+    var now = new Date(), today = dkey(now);
+    var td = all.filter(function (o) { return dkey(o._t) === today; });
+    var cnt = function (arr, keys) { return arr.filter(function (o) { return keys.indexOf(o._key) >= 0; }).length; };
+    var pend = all.filter(function (o) { return DONE.indexOf(o['處理狀態'] || '待處理') < 0 && VEND.indexOf(o._key) < 0 && o._key !== 'contact'; })
+      .sort(function (a, b) { return a._t - b._t; });
+    var late = pend.filter(function (o) { return now - o._t > 864e5; }).length;
+    var vtd = td.filter(function (o) { return VEND.indexOf(o._key) >= 0; }).sort(function (a, b) { return b._t - a._t; });
+    var vcos = {}; vtd.forEach(function (o) { var w = o['填寫廠商'] || who(o); if (w) vcos[w] = 1; });
+    var K = [
+      ['今日報修', cnt(td, ['repair']), '#f97316', '待處理 ' + pend.filter(function (o) { return o._key === 'repair'; }).length + ' 件'],
+      ['今日訂餐', cnt(td, ['cafe']), '#a78bfa', ''],
+      ['今日車輛申請', cnt(td, ['plate']), '#38bdf8', ''],
+      ['今日廠商進場', Object.keys(vcos).length, '#facc15', vtd.length + ' 份表單'],
+      ['全部待處理', pend.length, '#22c55e', '報修、訂餐、車輛等'],
+      ['逾時未處理', late, '#ef4444', '超過 24 小時', late > 0]
+    ];
+    var h = '<div class="wr-kpis">' + K.map(function (k) { return '<div class="wr-kpi' + (k[4] ? ' alert' : '') + '" style="--c:' + k[2] + '"><div class="l">' + k[0] + '</div><div class="n">' + k[1] + '</div><div class="s">' + (k[3] || '&nbsp;') + '</div></div>'; }).join('') + '</div>';
+
+    h += '<div class="wr-grid"><div class="wr-card"><h4>📋 待處理案件 <small>最久的排最上面　🟡 超過 4 小時　🔴 超過 24 小時</small></h4><div class="wr-list">' +
+      (pend.length ? pend.slice(0, 80).map(function (o) {
+        var a = now - o._t, c = catOf(o._key), cls = a > 864e5 ? ' late' : a > 144e5 ? ' warn' : '';
+        return '<div class="wr-item' + cls + '"><span class="tg" style="background:' + c[2] + '">' + esc(o._sheet) + '</span><span class="tx">' + esc(who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + esc(o['處理狀態'] || '待處理') + '・' + ago(a) + '</span></div>';
+      }).join('') : '<div class="wr-empty">✅ 目前沒有待處理案件</div>') + '</div></div>';
+
+    h += '<div class="wr-card"><h4>🛠️ 廠商今日進場 <small>' + Object.keys(vcos).length + ' 家廠商・' + vtd.length + ' 份表單</small></h4><div class="wr-list">' +
+      (vtd.length ? vtd.map(function (o) {
+        return '<div class="wr-item"><span class="tg" style="background:#facc15">' + esc(o._sheet) + '</span><span class="tx">' + esc(o['填寫廠商'] || who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + pad(o._t.getHours()) + ':' + pad(o._t.getMinutes()) + '</span></div>';
+      }).join('') : '<div class="wr-empty">今天還沒有廠商進場紀錄</div>') + '</div></div></div>';
+
+    h += '<div class="wr-card" style="margin-top:14px"><h4>📈 近 ' + range + ' 天表單趨勢 <span class="wr-seg"><button data-r="7"' + (range === 7 ? ' class="on"' : '') + '>7 天</button><button data-r="30"' + (range === 30 ? ' class="on"' : '') + '>30 天</button></span></h4>' + chart(all, now) + '</div>';
+    ov.querySelector('#wrBody').innerHTML = h;
+    ov.querySelectorAll('.wr-seg button').forEach(function (b) { b.onclick = function () { range = +b.getAttribute('data-r'); draw(); }; });
+  }
+
+  function chart(all, now) {
+    var days = []; for (var i = range - 1; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); days.push(dkey(d)); }
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - range + 1);
+    var M = {}; days.forEach(function (d) { M[d] = {}; });
+    var tot = {}, done = {};
+    all.forEach(function (o) {
+      if (o._t < start) return;
+      var c = catOf(o._key)[0], d = dkey(o._t); if (!M[d]) return;
+      M[d][c] = (M[d][c] || 0) + 1; tot[c] = (tot[c] || 0) + 1;
+      if (DONE.indexOf(o['處理狀態'] || '待處理') >= 0) done[c] = (done[c] || 0) + 1;
+    });
+    var mx = 1; days.forEach(function (d) { var s = 0; CAT.forEach(function (c) { s += M[d][c[0]] || 0; }); if (s > mx) mx = s; });
+    var step = Math.max(1, Math.ceil(mx / 4)); mx = step * 4;
+    var W = 1000, H = 240, L = 34, B = 26, T = 8, pw = W - L - 8, ph = H - B - T, bw = pw / days.length;
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;max-height:300px" preserveAspectRatio="none">';
+    for (var g = 0; g <= 4; g++) { var y = T + ph - ph * g / 4; svg += '<line x1="' + L + '" x2="' + (W - 8) + '" y1="' + y + '" y2="' + y + '" stroke="#1e293b"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" fill="#64748b" font-size="11" text-anchor="end">' + step * g + '</text>'; }
+    days.forEach(function (d, i) {
+      var x = L + i * bw + bw * 0.18, w = bw * 0.64, y = T + ph, s = 0;
+      CAT.forEach(function (c) { var v = M[d][c[0]] || 0; if (!v) return; var hh = ph * v / mx; y -= hh; s += v; svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(hh - 1, 1).toFixed(1) + '" fill="' + c[2] + '" rx="2"><title>' + d + ' ' + c[1] + ' ' + v + ' 筆</title></rect>'; });
+      if (s && bw > 22) svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" fill="#cbd5e1" font-size="11" text-anchor="middle">' + s + '</text>';
+      if (range <= 7 || i % 3 === (days.length - 1) % 3) svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8) + '" fill="#64748b" font-size="11" text-anchor="middle">' + d.slice(5).replace('-', '/') + '</text>';
+    });
+    svg += '</svg>';
+    var leg = '<div class="wr-legend">' + CAT.map(function (c) { return '<span><i style="background:' + c[2] + '"></i>' + c[1] + '</span>'; }).join('') + '</div>';
+    var rates = '<div class="wr-rates">' + CAT.filter(function (c) { return c[0] !== 'other'; }).map(function (c) {
+      var t = tot[c[0]] || 0, dn = done[c[0]] || 0, p = t ? Math.round(dn * 100 / t) : 0;
+      if (c[0] === 'vendor') return '<div class="wr-rate">廠商表單（' + range + ' 天）<b>' + t + ' 份</b>保養、修繕、進場申請<div class="bar"><i style="width:100%;background:#facc15"></i></div></div>';
+      return '<div class="wr-rate">' + c[1] + '完成率（' + range + ' 天）<b>' + (t ? p + '%' : '—') + '</b>' + dn + ' / ' + t + ' 筆<div class="bar"><i style="width:' + p + '%"></i></div></div>';
+    }).join('') + '</div>';
+    return svg + leg + rates;
+  }
+
+  function clock() {
+    if (!ov) return;
+    var n = new Date(), W = '日一二三四五六';
+    ov.querySelector('#wrClk').innerHTML = pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds()) + '<small>' + n.getFullYear() + '/' + pad(n.getMonth() + 1) + '/' + pad(n.getDate()) + '（' + W[n.getDay()] + '）・' + left + ' 秒後更新</small>';
+    left--; if (left < 0) { left = REFRESH; load(); }
+  }
+
+  function close() {
+    clearInterval(tick); tick = null;
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    if (ov) ov.remove(); ov = null; last = null;
+  }
+  window.alpOpenWar = function () {
+    if (!document.body.classList.contains('is-internal')) { alert('戰情室僅限內部人員登入後使用。'); return; }
+    document.querySelectorAll('.alp-ov').forEach(function (x) { x.remove(); });
+    if (ov) close();
+    ov = document.createElement('div'); ov.className = 'wr-ov'; ov.setAttribute('data-noedit', '1');
+    ov.innerHTML = '<div class="wr-wrap"><div class="wr-top"><div class="wr-title">📺 瑞芳園區 戰情室<small>永聯物流開發 園區服務平台・即時總覽（每 ' + REFRESH + ' 秒自動更新）・<span id="wrUpd">讀取中…</span></small></div>' +
+      '<div class="wr-btns"><button id="wrRef">🔄 立即更新</button><button id="wrFs">⛶ 全螢幕</button><button id="wrX">✕ 關閉</button></div><div class="wr-clock" id="wrClk"></div></div>' +
+      '<div id="wrBody"><div class="wr-msg">讀取中…</div></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#wrX').onclick = close;
+    ov.querySelector('#wrRef').onclick = function () { left = REFRESH; load(); };
+    ov.querySelector('#wrFs').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} };
+    left = REFRESH; clock(); tick = setInterval(clock, 1000); load();
+  };
+  document.addEventListener('keydown', function (e) { if (ov && e.key === 'Escape' && !document.fullscreenElement) close(); });
+  function obs() { new MutationObserver(function () { if (ov && !document.body.classList.contains('is-internal')) close(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
+  if (document.body) obs(); else document.addEventListener('DOMContentLoaded', obs);
+})();
+</script>
+
+<style>
+.alp-vis-hide { display: none !important; }
+.alp-vis-mark { position: relative; outline: 2px dashed #94a3b8; outline-offset: -2px; opacity: .55; }
+.alp-vis-mark::after { content: attr(data-vis-badge); position: absolute; top: 6px; right: 6px; z-index: 3; background: #111827; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; pointer-events: none; }
+#vendorZone.alp-vis-mark::after { top: 0; }
+.vis-ov { position: fixed; inset: 0; z-index: 99990; background: rgba(15,23,42,.55); display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 24px 12px; }
+.vis-box { background: #fff; border-radius: 18px; width: 100%; max-width: 640px; padding: 18px 18px 14px; box-shadow: 0 20px 50px rgba(0,0,0,.25); font-size: 14px; }
+.vis-box h3 { margin: 0 0 4px; font-size: 18px; }
+.vis-box .vis-tip { color: #64748b; font-size: 12.5px; line-height: 1.6; margin-bottom: 10px; }
+.vis-box .vis-g { font-weight: 800; color: #0f172a; margin: 14px 0 6px; font-size: 13.5px; }
+.vis-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #f1f5f9; flex-wrap: wrap; }
+.vis-row .vis-n { font-weight: 600; }
+.vis-seg { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
+.vis-seg button { border: none; background: #fff; padding: 6px 10px; font-size: 12.5px; cursor: pointer; color: #334155; }
+.vis-seg button + button { border-left: 1px solid #cbd5e1; }
+.vis-seg button.on[data-v="all"] { background: #16a34a; color: #fff; }
+.vis-seg button.on[data-v="staff"] { background: #2563eb; color: #fff; }
+.vis-seg button.on[data-v="off"] { background: #475569; color: #fff; }
+.vis-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.vis-act button { border: none; border-radius: 10px; padding: 9px 16px; font-weight: 700; cursor: pointer; }
+</style>
+<script>
+/* ===== 項目顯示設定：最高管理員決定每個項目給誰看（所有人／僅內部人員／暫時隱藏） ===== */
+(function () {
+  var ITEMS = [
+    ['g', '🏢 園區服務平台（首頁）'],
+    ['announce', '📢 園區最新公告', '#announceCard'],
+    ['repair', '🔧 園區報修', '.menu-item[data-form="repair"]'],
+    ['license', '🚗 車輛通行申請', '.menu-item[data-form="license"]'],
+    ['contact', '📇 園區聯絡人登記', '.menu-item[data-form="contact"]'],
+    ['cafe', '☕ 園區咖啡廳線上點餐', '.menu-item[data-form="cafe"]'],
+    ['g', '🛠️ 廠商維護保養修繕紀錄'],
+    ['vendorZone', '整個廠商專區', '#vendorZone'],
+    ['v_entry', '進場申請表單', '.vz-card[data-vf="v_entry"]'],
+    ['v_gen', '發電機保養', '.vz-card[data-vf="v_gen"]'],
+    ['v_ac', '空調保養', '.vz-card[data-vf="v_ac"]'],
+    ['v_lift', '貨梯保養', '.vz-card[data-vf="v_lift"]'],
+    ['v_sew', '汙水保養', '.vz-card[data-vf="v_sew"]'],
+    ['v_fix', '一般修繕紀錄', '.vz-card[data-vf="v_fix"]'],
+    ['g', '🔐 內部營運管理'],
+    ['maintenance', '⚙️ 設備巡檢與保養紀錄', '#internalMenuGrid [data-form="maintenance"]']
+  ];
+  var LBL = { all: '所有人', staff: '僅內部人員', off: '暫時隱藏' };
+  var BADGE = { staff: '🔒 僅內部人員', off: '🙈 已隱藏' };
+  function cfg() { try { return JSON.parse(localStorage.getItem('alp_cfg') || '{}') || {}; } catch (e) { return {}; } }
+  function vis() { var v = cfg().vis; return v && typeof v === 'object' ? v : {}; }
+  window.alpVis = vis;
+  function apply() {
+    var B = document.body; if (!B) return;
+    var adm = B.classList.contains('alp-admin'), internal = B.classList.contains('is-internal'), v = vis();
+    ITEMS.forEach(function (it) {
+      if (it[0] === 'g') return;
+      var lv = v[it[0]] || 'all';
+      var hide = lv === 'off' ? !adm : lv === 'staff' ? !internal : false;
+      var mark = adm && lv !== 'all';
+      document.querySelectorAll(it[2]).forEach(function (el) {
+        if (el.classList.contains('alp-vis-hide') !== hide) el.classList.toggle('alp-vis-hide', hide);
+        if (el.classList.contains('alp-vis-mark') !== mark) el.classList.toggle('alp-vis-mark', mark);
+        if (mark) { if (el.getAttribute('data-vis-badge') !== BADGE[lv]) el.setAttribute('data-vis-badge', BADGE[lv]); }
+        else if (el.hasAttribute('data-vis-badge')) el.removeAttribute('data-vis-badge');
+      });
+    });
+  }
+  window.alpVisApply = apply;
+  window.alpVisAllowed = function (key) {
+    var B = document.body, lv = vis()[key] || 'all';
+    if (lv === 'off') return B.classList.contains('alp-admin');
+    if (lv === 'staff') return B.classList.contains('is-internal');
+    return true;
+  };
+  var lastCls = null;
+  function watch() {
+    apply();
+    new MutationObserver(function () { var c = document.body.className; if (c !== lastCls) { lastCls = c; apply(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    var g = document.getElementById('vzGrid'); if (g) new MutationObserver(apply).observe(g, { childList: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  apply();
+
+  window.alpOpenVis = function () {
+    if (!document.body.classList.contains('alp-admin')) { alert('只有最高管理員可以設定項目顯示。'); return; }
+    var cur = JSON.parse(JSON.stringify(vis()));
+    var ov = document.createElement('div'); ov.className = 'vis-ov'; ov.setAttribute('data-noedit', '1');
+    ov.innerHTML = '<div class="vis-box"><h3>👁️ 項目顯示設定</h3>' +
+      '<div class="vis-tip">選擇每個項目要給誰看：<br><b style="color:#16a34a">所有人</b>＝客戶、廠商、內部人員都看得到；<b style="color:#2563eb">僅內部人員</b>＝客戶和廠商看不到，內部人員登入後才看得到；<b style="color:#475569">暫時隱藏</b>＝只有最高管理員看得到。<br>隱藏的項目在您的畫面上會變淡並標示「已隱藏」，方便預覽。隱藏後，客戶就算從舊連結或 QR Code 進去也無法送出。</div>' +
+      ITEMS.map(function (it) {
+        if (it[0] === 'g') return '<div class="vis-g">' + it[1] + '</div>';
+        var lv = cur[it[0]] || 'all';
+        return '<div class="vis-row" data-k="' + it[0] + '"><span class="vis-n">' + it[1] + '</span><span class="vis-seg">' +
+          ['all', 'staff', 'off'].map(function (x) { return '<button type="button" data-v="' + x + '"' + (x === lv ? ' class="on"' : '') + '>' + LBL[x] + '</button>'; }).join('') + '</span></div>';
+      }).join('') +
+      '<div class="vis-act"><button type="button" id="visCancel" style="background:#e2e8f0;color:#0f172a">取消</button><button type="button" id="visSave" style="background:#0369a1;color:#fff">儲存並同步</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelectorAll('.vis-row').forEach(function (r) {
+      r.querySelectorAll('button').forEach(function (b) {
+        b.onclick = function () { r.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); var k = r.getAttribute('data-k'), v = b.getAttribute('data-v'); if (v === 'all') delete cur[k]; else cur[k] = v; };
+      });
+    });
+    ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    ov.querySelector('#visCancel').onclick = function () { ov.remove(); };
+    ov.querySelector('#visSave').onclick = function () {
+      var c = cfg(); if (Object.keys(cur).length) c.vis = cur; else delete c.vis;
+      localStorage.setItem('alp_cfg', JSON.stringify(c));
+      apply();
+      if (window.alpCfgSaved) window.alpCfgSaved(c);
+      ov.remove();
+    };
+  };
+})();
+</script>
+
 </body>
 </html>
