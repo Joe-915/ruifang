@@ -866,8 +866,8 @@
                 <div class="menu-grid" id="internalMenuGrid" style="margin-top:14px; display:none;">
                     <div class="menu-item" data-form="maintenance">
                         <div class="icon" style="background:#f3e8ff; color:var(--ios-purple);">⚙️</div>
-                        <div class="title">設備巡檢與保養 <span class=en>Equipment Inspection &amp; Maintenance</span></div>
-                        <div class="desc">設備保養紀錄建檔與查詢 <span class=en>Create and look up maintenance records</span></div>
+                        <div class="title">設備巡檢與保養紀錄 <span class=en>Maintenance Records</span></div>
+                        <div class="desc">廠商回填的進場申請與保養單，依年／月自動歸檔 <span class=en>Vendor submissions filed by year / month</span></div>
                     </div>
                     <div class="menu-item" data-form="dataViewer" data-key="__all__">
                         <div class="icon" style="background:#e0e7ff; color:#4338ca;">🗂️</div>
@@ -1368,6 +1368,15 @@
     .alp-card dt { color: #6b7280; font-weight: 700; }
     .alp-card dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
     .alp-empty { text-align: center; color: #9ca3af; padding: 30px 0; }
+    .ar-m { border: 1px solid #e5e7eb; border-radius: 12px; margin-top: 10px; background: #fff; }
+    .ar-m > summary { padding: 10px 12px; font-weight: 800; cursor: pointer; }
+    .ar-m > summary span { font-weight: 400; color: #6b7280; }
+    .ar-r { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; border-top: 1px solid #f1f5f9; padding: 9px 12px; }
+    .ar-i { min-width: 0; flex: 1 1 260px; font-size: 14px; }
+    .ar-i .time { font-size: 12.5px; color: #6b7280; }
+    .ar-i .tag { font-size: 11.5px; background: #f1f5f9; border-radius: 6px; padding: 1px 6px; }
+    .ar-b { display: flex; gap: 6px; }
+    .ar-b button { border: none; border-radius: 8px; padding: 7px 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
 </style>
 <script>
 /* ===== 最高管理員：雲端管理中心（資料檢視、處理狀態、網站設定同步給所有人） ===== */
@@ -1605,7 +1614,7 @@
       if (!list.length) { $('dvL').innerHTML = '<div class="alp-empty">沒有符合的資料</div>'; return; }
       $('dvL').innerHTML = list.slice(0, 300).map(function (o, i) {
         var st = o['處理狀態'] || '待處理', si = STATUS.indexOf(st);
-        var fields = o._h.filter(function (h) { return LEAD.indexOf(h) < 0 && String(o[h] || '').trim(); }).map(function (h) {
+        var fields = o._h.filter(function (h) { return LEAD.indexOf(h) < 0 && h !== '_A4' && String(o[h] || '').trim(); }).map(function (h) {
           var v = String(o[h]);
           var cell = h === '照片連結' ? v.split(/\n/).map(function (u, j) { return /^https?:/.test(u) ? '<a href="' + esc(u) + '" target="_blank">📷 照片 ' + (j + 1) + '</a>' : esc(u); }).join('　') : esc(v);
           return '<dt>' + esc(h) + '</dt><dd>' + cell + '</dd>';
@@ -1641,13 +1650,72 @@
     if (!data || !window.XLSX) { alert('資料尚未讀取完成'); return; }
     var wb = XLSX.utils.book_new();
     data.sheets.forEach(function (s) {
-      var ws = XLSX.utils.aoa_to_sheet([s.header].concat(s.rows.map(function (r) { return r.v; })));
+      var keep = s.header.map(function (h, i) { return h === '_A4' ? -1 : i; }).filter(function (i) { return i >= 0; });
+      var ws = XLSX.utils.aoa_to_sheet([keep.map(function (i) { return s.header[i]; })].concat(s.rows.map(function (r) { return keep.map(function (i) { return r.v[i]; }); })));
       ws['!cols'] = s.header.map(function (h) { return { wch: h === '處理備註' || h === '照片連結' ? 30 : Math.max(12, String(h).length * 2 + 2) }; });
       XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0, 31));
     });
     var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
     XLSX.writeFile(wb, '瑞芳園區_全部表單資料_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.xlsx');
   }
+  /* ---- 5b. 設備巡檢與保養紀錄：廠商回填的表單自動歸檔（依年／月） ---- */
+  var VK = ['v_entry', 'v_gen', 'v_ac', 'v_lift', 'v_sew', 'v_fix'];
+  function openArchive() {
+    if (!tok()) { alert('尚未連上雲端資料，請登出後重新登入。'); return; }
+    var ov = document.createElement('div'); ov.className = 'alp-ov';
+    ov.innerHTML = '<div class="alp-box alp-dv"><button class="alp-close" id="arX">✕ 關閉</button><h3>🗂️ 設備巡檢與保養紀錄</h3>' +
+      '<div class="alp-sub">廠商在網站上送出的進場申請與保養紀錄單，會自動依「年／月」歸檔在這裡。點「📄 查看 A4」可看到跟紙本一樣的格式，也能列印或存成 PDF。</div>' +
+      '<div class="tools"><input id="arQ" placeholder="🔍 搜尋廠商、編號、設備…"><button id="arR" style="background:#e5e7eb;">↻ 重新整理</button></div>' +
+      '<div class="bar" id="arY"></div><div class="bar" id="arT"></div><div id="arL"><div class="alp-empty">讀取中…</div></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#arX').onclick = function () { ov.remove(); };
+    ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    var forms = window.alpVendorAll || VK.map(function (k) { return { key: k, name: k, icon: '' }; });
+    var cur = { y: '', t: 'all', q: '' };
+    ov.querySelector('#arQ').oninput = function () { cur.q = this.value.trim().toLowerCase(); draw(); };
+    ov.querySelector('#arR').onclick = function () { $('arL').innerHTML = '<div class="alp-empty">讀取中…</div>'; loadData().then(draw); };
+    function all() {
+      var out = []; if (!data) return out;
+      data.sheets.forEach(function (s) { if (VK.indexOf(s.key) >= 0) rowsOf(s).forEach(function (o) { out.push(o); }); });
+      out.forEach(function (o) { var m = String(o['收到時間'] || '').match(/(\d{4})\D(\d{1,2})/); o._y = m ? m[1] : '其他'; o._m = m ? ('0' + m[2]).slice(-2) : '--'; });
+      return out.sort(function (a, b) { return String(b['收到時間']).localeCompare(String(a['收到時間'])); });
+    }
+    function draw() {
+      var rows = all();
+      if (!rows.length) { $('arY').innerHTML = ''; $('arT').innerHTML = ''; $('arL').innerHTML = '<div class="alp-empty">目前還沒有廠商回填的紀錄。廠商登入後送出的表單會自動出現在這裡。</div>'; return; }
+      var years = []; rows.forEach(function (o) { if (years.indexOf(o._y) < 0) years.push(o._y); });
+      if (!cur.y || years.indexOf(cur.y) < 0) cur.y = years[0];
+      $('arY').innerHTML = years.map(function (y) { var n = rows.filter(function (o) { return o._y === y; }).length; return '<button class="chip' + (cur.y === y ? ' on' : '') + '" data-y="' + esc(y) + '">' + esc(y) + ' 年 (' + n + ')</button>'; }).join('');
+      $('arY').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cur.y = b.getAttribute('data-y'); draw(); }; });
+      var yr = rows.filter(function (o) { return o._y === cur.y; });
+      $('arT').innerHTML = [['all', '全部表單', yr.length]].concat(forms.map(function (f) { return [f.key, f.icon + ' ' + f.name, yr.filter(function (o) { return o._key === f.key; }).length]; })).filter(function (t) { return t[0] === 'all' || t[2]; })
+        .map(function (t) { return '<button class="chip' + (cur.t === t[0] ? ' on' : '') + '" data-t="' + t[0] + '">' + esc(t[1]) + ' (' + t[2] + ')</button>'; }).join('');
+      $('arT').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cur.t = b.getAttribute('data-t'); draw(); }; });
+      var list = yr.filter(function (o) {
+        if (cur.t !== 'all' && o._key !== cur.t) return false;
+        if (cur.q && o._h.map(function (h) { return h === '_A4' ? '' : o[h]; }).join(' ').toLowerCase().indexOf(cur.q) < 0) return false;
+        return true;
+      });
+      var months = {}; list.forEach(function (o) { (months[o._m] = months[o._m] || []).push(o); });
+      var keys = Object.keys(months).sort().reverse();
+      if (!keys.length) { $('arL').innerHTML = '<div class="alp-empty">沒有符合的紀錄</div>'; return; }
+      var idx = [];
+      $('arL').innerHTML = keys.map(function (m, mi) {
+        return '<details class="ar-m"' + (mi === 0 ? ' open' : '') + '><summary>📁 ' + esc(cur.y) + ' 年 ' + (m === '--' ? '（日期不明）' : parseInt(m, 10) + ' 月') + '　<span>' + months[m].length + ' 筆</span></summary>' +
+          months[m].map(function (o) {
+            var i = idx.length; idx.push(o); var f = forms.filter(function (x) { return x.key === o._key; })[0] || { icon: '', name: o._sheet };
+            var who = o['填寫廠商'] || '', no = o['紀錄編號'] || '', cnt = o['紀錄單張數'] ? '　' + o['紀錄單張數'] + ' 張' : '';
+            var extra = o._key === 'v_entry' ? '施工期間：' + (o['施工期間'] || '') + '　地點：' + (o['工作地點'] || '') : (o['保養人員'] ? '保養人員：' + o['保養人員'] : '');
+            return '<div class="ar-r"><div class="ar-i"><b>' + f.icon + ' ' + esc(f.name) + '</b>　<span class="tag">' + esc(o['處理狀態'] || '待處理') + '</span><br><span class="time">' + esc(o['收到時間']) + '　' + esc(who) + '　' + esc(no) + cnt + '</span>' + (extra ? '<br><span class="time">' + esc(extra) + '</span>' : '') + '</div>' +
+              '<div class="ar-b">' + (o['_A4'] ? '<button data-a="' + i + '" style="background:#2563eb;color:#fff">📄 查看 A4</button>' : '') + '<button data-d="' + i + '" style="background:#e5e7eb">詳細內容</button></div></div>';
+          }).join('') + '</details>';
+      }).join('');
+      $('arL').querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var o = idx[+b.getAttribute('data-a')]; if (window.alpA4View) window.alpA4View(o['_A4'], (o['紀錄編號'] || '') + '　' + (o['填寫廠商'] || '')); }; });
+      $('arL').querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { var o = idx[+b.getAttribute('data-d')]; openViewer(o._key); setTimeout(function () { var q = document.getElementById('dvQ'); if (q && o['紀錄編號']) { q.value = o['紀錄編號']; q.oninput && q.oninput.call(q); } }, 600); }; });
+    }
+    if (data) draw(); else loadData().then(draw);
+  }
+  window.alpOpenArchive = openArchive;
   window.alpOpenCloud = openViewer;
 
   /* ---- 6. 修改網站內容：一個清楚的選單，點了再去改 ---- */
@@ -2894,6 +2962,7 @@
             document.querySelectorAll('.menu-item').forEach(item => {
                 item.addEventListener('click', function() {
                     const formId = this.getAttribute('data-form');
+                    if (formId === 'maintenance' && isInternal() && window.alpOpenArchive) { window.alpOpenArchive(); return; }
                     if (formId === 'dataViewer' && isInternal() && window.alpOpenCloud) { const k = this.getAttribute('data-key'); window.alpOpenCloud(k === '__all__' ? null : (k === 'license' ? 'plate' : k)); return; }
                     if (formId) {
                         showForm(formId);
@@ -2948,7 +3017,7 @@
                 document.getElementById('adminPanel').classList.add('active');
                 document.getElementById('btnClearDb').style.display = superA ? 'inline-block' : 'none';
                 document.getElementById('btnClearLog').style.display = superA ? 'inline-block' : 'none';
-                document.querySelectorAll('#internalMenuGrid [data-form="maintenance"], #internalMenuGrid [data-form="vendor"]').forEach(c => { c.style.display = superA ? 'flex' : 'none'; });
+                document.querySelectorAll('#internalMenuGrid [data-form="vendor"]').forEach(c => { c.style.display = superA ? 'flex' : 'none'; });
                 document.body.classList.toggle('no-export', role === 'sub' && !getAccts().subExport);
             }
 
@@ -4041,6 +4110,7 @@ body.is-internal .need-internal.menu-grid { display: grid !important; }
 #vendorZone { display: none; }
 body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
 .vz-card.off { opacity: .45; }
+.vz-card.entry { border: 2px solid #fb923c; background: #fff7ed; }
 .vz-card.off .desc::after { content: '（尚未開放此帳號填寫）'; color: #dc2626; }
 .auth-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .auth-btn.vendor { background: #fff7ed; color: #c2410c; }
@@ -4147,12 +4217,13 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
 .a4.tight select.a4s { height: 18px; padding: 0; }
 .a4.tight label.a4r input { width: 14px; height: 14px; }
 .a4.tight .a4ln { margin: 3px 0; }
+.a4 input:disabled, .a4 select:disabled, .a4 textarea[readonly], .a4 input[readonly] { opacity: 1; color: #1e3a8a; -webkit-text-fill-color: #1e3a8a; }
 @media print {
   @page { size: A4; margin: 0; }
   body.a4printing > *:not(.vf-ov) { display: none !important; }
   body.a4printing .vf-ov { position: static; background: none; padding: 0; overflow: visible; }
   body.a4printing .vf-box { background: none; box-shadow: none; padding: 0; max-width: none; }
-  body.a4printing .vf-box > *:not(#a4Step1):not(#a4Step2), body.a4printing #a4Step1 > *:not(#a4Pre), body.a4printing #a4Step2 > *:not(#a4Sheets), body.a4printing .a4bar, body.a4printing .a4foot { display: none !important; }
+  body.a4printing .vf-box > *:not(#a4Sheets), body.a4printing .a4bar, body.a4printing .a4foot { display: none !important; }
   body.a4printing .a4scale { zoom: 1 !important; overflow: visible; }
   body.a4printing .a4 { box-shadow: none; page-break-after: always; break-after: page; margin: 0; }
   body.a4printing .a4 input.a4i, body.a4printing .a4 textarea.a4a, body.a4printing .a4 select.a4s { background: none; border-bottom-color: transparent; -webkit-appearance: none; appearance: none; }
@@ -4376,6 +4447,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
 
   var COMMON = { permit: { name: '工作許可申請單', html: sheetPermit }, roster: { name: '承攬商施工人員名冊', html: sheetRoster } };
   var FORMS = {
+    v_entry: { icon: '📋', title: '進場申請表單', sub: '工作許可申請單＋承攬商施工人員名冊（進場施工前填寫）', entry: true, sheets: { permit: COMMON.permit, roster: COMMON.roster }, init: ['permit', 'roster'] },
     v_gen: { icon: '⚡', title: '發電機保養', sub: '用電裝置檢查記錄表＋發電機試運轉記錄表', sheets: { gen1: { name: '用電裝置檢查記錄表', html: sheetGen1 }, gen2: { name: '發電機試運轉記錄表', html: sheetGen2 } }, init: ['gen1', 'gen2'] },
     v_ac: { icon: '❄️', title: '空調保養', sub: '冰水主機定期檢查＋泵浦／空調箱保養運轉紀錄表（A2 雅詩蘭黛）', sheets: { chiller: { name: '冰水主機定期檢查紀錄表', html: sheetChiller } }, init: ['chiller'] },
     v_lift: { icon: '🛗', title: '貨梯保養', sub: '建築物昇降設備（客）貨梯維護保養記錄表', sheets: { lift: { name: '貨梯維護保養記錄表', html: sheetLift, cls: 'tight' } }, init: ['lift'] },
@@ -4383,8 +4455,8 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
     v_fix: { icon: '🛠️', title: '一般修繕紀錄', sub: '其他修繕、施工與驗收紀錄', sheets: { fix: { name: '廠商修繕施工紀錄表', html: sheetFix } }, init: ['fix'] }
   };
   AC_EQ.forEach(function (e, i) { var k = 'eq' + (i + 1); FORMS.v_ac.sheets[k] = { name: e[0], html: function () { return sheetEq(i); } }; FORMS.v_ac.init.push(k); });
-  var ORDER = ['v_gen', 'v_ac', 'v_lift', 'v_sew', 'v_fix'];
-  window.alpVendorForms = ORDER.map(function (k) { return { key: k, name: FORMS[k].title }; });
+  var ORDER = ['v_entry', 'v_gen', 'v_ac', 'v_lift', 'v_sew', 'v_fix'];
+  window.alpVendorForms = ORDER.filter(function (k) { return k !== 'v_entry'; }).map(function (k) { return { key: k, name: FORMS[k].title }; });
 
   /* ---------- 首頁區塊 ---------- */
   function cardsHtml() {
@@ -4395,7 +4467,8 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
     if (document.body.classList.contains('is-vendor') !== on) document.body.classList.toggle('is-vendor', on);
     var b = $('vendorBtn'); if (b) { b.classList.toggle('on', on); b.innerHTML = on ? '廠商登出 <span class=en>Vendor Logout</span>' : '廠商登入 <span class=en>Vendor Login</span>'; }
     var who = $('vzWho'); if (who) who.textContent = on ? ('已登入：' + (v.company || v.name) + '（' + v.email + '）') : (isAdm() ? '最高管理員檢視中（可代填）' : '');
-    document.querySelectorAll('.vz-card').forEach(function (c) { var k = c.getAttribute('data-vf'); c.classList.toggle('off', !isAdm() && !(on && (v.forms || []).indexOf(k) >= 0)); });
+    document.querySelectorAll('.vz-card').forEach(function (c) { var k = c.getAttribute('data-vf'); c.classList.toggle('off', !isAdm() && !(on && (k === 'v_entry' || (v.forms || []).indexOf(k) >= 0))); c.classList.toggle('entry', k === 'v_entry'); });
+    var et = document.querySelector('.vz-card[data-vf=v_entry] .desc'); if (et) et.innerHTML = on && entryToday() ? '✅ 今天已送出進場申請（可再填一份）' : '工作許可申請單＋承攬商施工人員名冊<br><b style="color:#c2410c">進場施工前請先填寫</b>';
   }
   window.alpVendorRefresh = refreshZone;
 
@@ -4517,80 +4590,64 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
     var b = ov.querySelector('#a4Zoom'); if (b) b.textContent = mode === 'fit' ? '🔍 原尺寸（左右滑動）' : '🔍 縮小成整頁寬';
   }
 
+  function entryKey() { var v = vinfo(); return 'alp_entry_' + ((v && v.email) || 'x'); }
+  function entryToday() { try { return localStorage.getItem(entryKey()) === today(); } catch (e) { return false; } }
+
   function openForm(key) {
-    var F = FORMS[key], v = vinfo(); uid = 0;
+    var F = FORMS[key], v = vinfo(), isEntry = !!F.entry; uid = 0;
     var ov = overlay('<div class="a4top"><div><h2 style="margin:0">' + F.icon + ' ' + esc(F.title) + '</h2><div class="vf-sub" style="margin:2px 0 0">' + (v ? '填寫廠商：' + esc(v.company || v.name) + '　' : '') + '<span id="a4Saved"></span></div></div>' +
       '<div class="a4tools"><button type="button" class="vf-allok" id="a4Zoom"></button><button type="button" class="vf-allok" id="a4Print" style="background:#e0e7ff;color:#3730a3">🖨 列印／存 PDF</button></div></div>' +
-      '<div class="a4steps"><span id="st1" class="on">① 進場申請（必填）</span><span>➜</span><span id="st2">② 保養紀錄單</span><span>➜</span><span id="st3">③ 簽名送出</span></div>' +
-      '<div id="a4Step1"><div class="vf-note a4tip">請先填寫「工作許可申請單」與「承攬商施工人員名冊」（紅框為必填），完成後才能填寫保養紀錄單。藍底的格子可以直接點選填寫。</div><div id="a4Pre"></div>' +
-      '<div class="vf-err" id="a4Err1"></div><button type="button" class="vf-btn vf-submit" id="a4Next">下一步：開始填寫保養紀錄單 ➜</button></div>' +
-      '<div id="a4Step2" style="display:none"><button type="button" class="vf-allok" id="a4Back" style="background:#f1f5f9;color:#334155">⬅ 回到進場申請</button><div id="a4Sheets"></div>' +
-      '<div class="vf-sec"><h3>現場照片（選填，最多 5 張）</h3><input type="file" id="vfPh" accept="image/*" multiple><div class="vf-note">照片會附在寄給園區管理中心的通知信裡。</div></div>' +
-      '<div class="vf-sec"><h3 class="vf-req">保養人員簽名</h3><canvas class="vf-sig" id="vfSig"></canvas><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="vf-note">請用手指或滑鼠在框內簽名</span><button type="button" class="vf-allok" id="vfSigClr" style="background:#f1f5f9;color:#334155;margin:0">清除重簽</button></div>' +
-      '<div class="vf-grid" style="margin-top:8px"><div class="vf-f"><label class="vf-req">保養人員姓名</label><input type="text" id="vfSigName"></div><div class="vf-f"><label>聯絡電話</label><input type="text" id="vfSigTel"></div></div></div>' +
-      '<div class="vf-err" id="vfErr"></div><button type="button" class="vf-btn vf-submit" id="vfGo">送出全部紀錄單</button></div>');
+      '<div class="vf-note a4tip">' + (isEntry ? '進場施工前請先填寫「工作許可申請單」與「承攬商施工人員名冊」，紅框為必填。送出後園區管理中心會收到通知。' : '藍底的格子可以直接點選填寫，紅框為必填。一次保養有多台設備或多個區域，請在每張底下按「＋ 再填一張」，全部填完再一起送出。') + '</div>' +
+      '<div id="a4Sheets"></div>' +
+      (isEntry ? '' : '<div class="vf-sec"><h3>現場照片（選填，最多 5 張）</h3><input type="file" id="vfPh" accept="image/*" multiple><div class="vf-note">照片會附在寄給園區管理中心的通知信裡。</div></div>') +
+      '<div class="vf-sec"><h3 class="vf-req">' + (isEntry ? '申請人簽名' : '保養人員簽名') + '</h3><canvas class="vf-sig" id="vfSig"></canvas><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="vf-note">請用手指或滑鼠在框內簽名</span><button type="button" class="vf-allok" id="vfSigClr" style="background:#f1f5f9;color:#334155;margin:0">清除重簽</button></div>' +
+      '<div class="vf-grid" style="margin-top:8px"><div class="vf-f"><label class="vf-req">' + (isEntry ? '申請人姓名' : '保養人員姓名') + '</label><input type="text" id="vfSigName"></div><div class="vf-f"><label>聯絡電話</label><input type="text" id="vfSigTel"></div></div></div>' +
+      '<div class="vf-err" id="vfErr"></div><button type="button" class="vf-btn vf-submit" id="vfGo"></button>');
     ov.classList.add('a4ov');
-    var pre = ov.querySelector('#a4Pre'), list = ov.querySelector('#a4Sheets');
-    var pPermit = sheetEl('permit', COMMON.permit), pRoster = sheetEl('roster', COMMON.roster);
-    pre.appendChild(pPermit); pre.appendChild(pRoster);
+    var list = ov.querySelector('#a4Sheets');
     var types = Object.keys(F.sheets);
     function renumber() {
-      pPermit.querySelector('.a4no').textContent = '必填 1'; pRoster.querySelector('.a4no').textContent = '必填 2';
       var all = list.querySelectorAll('.a4wrap');
-      all.forEach(function (s, i) { s.querySelector('.a4no').textContent = '第 ' + (i + 1) + ' 張'; });
-      ov.querySelector('#vfGo').textContent = '送出全部紀錄單（共 ' + all.length + ' 張保養單＋進場申請）';
+      all.forEach(function (s, i) { s.querySelector('.a4no').textContent = isEntry ? (i + 1) + ' / ' + all.length : '第 ' + (i + 1) + ' 張'; });
+      ov.querySelector('#vfGo').textContent = isEntry ? '送出進場申請' : '送出全部保養紀錄單（共 ' + all.length + ' 張）';
     }
     function addSheet(type, after, state) {
       var d = sheetEl(type, F.sheets[type]);
-      var foot = document.createElement('div'); foot.className = 'a4foot';
-      foot.innerHTML = '<button type="button" class="a4add">＋ 再填一張「' + esc(F.sheets[type].name) + '」</button>' +
-        (types.length > 1 ? '<select class="a4pick"><option value="">＋ 填寫其他紀錄單…</option>' + types.map(function (t) { return '<option value="' + t + '">' + esc(F.sheets[t].name) + '</option>'; }).join('') + '</select>' : '') +
-        '<button type="button" class="a4del">🗑 刪除這張</button>';
-      d.appendChild(foot);
-      foot.querySelector('.a4add').onclick = function () { var n = addSheet(type, d); n.scrollIntoView({ behavior: 'smooth', block: 'start' }); save(); };
-      var pk = foot.querySelector('.a4pick'); if (pk) pk.onchange = function () { if (!pk.value) return; var n = addSheet(pk.value, d); pk.value = ''; n.scrollIntoView({ behavior: 'smooth', block: 'start' }); save(); };
-      foot.querySelector('.a4del').onclick = function () { if (list.querySelectorAll('.a4wrap').length <= 1) { alert('至少要保留一張保養紀錄單。'); return; } if (confirm('確定刪除這張「' + F.sheets[type].name + '」？填寫的內容會一起刪除。')) { d.remove(); renumber(); save(); } };
+      if (!isEntry) {
+        var foot = document.createElement('div'); foot.className = 'a4foot';
+        foot.innerHTML = '<button type="button" class="a4add">＋ 再填一張「' + esc(F.sheets[type].name) + '」</button>' +
+          (types.length > 1 ? '<select class="a4pick"><option value="">＋ 填寫其他紀錄單…</option>' + types.map(function (t) { return '<option value="' + t + '">' + esc(F.sheets[t].name) + '</option>'; }).join('') + '</select>' : '') +
+          '<button type="button" class="a4del">🗑 刪除這張</button>';
+        d.appendChild(foot);
+        foot.querySelector('.a4add').onclick = function () { var n = addSheet(type, d); n.scrollIntoView({ behavior: 'smooth', block: 'start' }); save(); };
+        var pk = foot.querySelector('.a4pick'); if (pk) pk.onchange = function () { if (!pk.value) return; var n = addSheet(pk.value, d); pk.value = ''; n.scrollIntoView({ behavior: 'smooth', block: 'start' }); save(); };
+        foot.querySelector('.a4del').onclick = function () { if (list.querySelectorAll('.a4wrap').length <= 1) { alert('至少要保留一張保養紀錄單。'); return; } if (confirm('確定刪除這張「' + F.sheets[type].name + '」？填寫的內容會一起刪除。')) { d.remove(); renumber(); save(); } };
+      }
       if (after && after.parentNode === list) list.insertBefore(d, after.nextSibling); else list.appendChild(d);
       if (state) setState(d, state);
-      else { var tdy = today(); d.querySelectorAll('input[type=date][data-req]').forEach(function (x) { x.value = tdy; }); }
+      else { var tdy = today(); d.querySelectorAll('input[type=date][data-req]').forEach(function (x) { if (!/施工期間/.test(x.getAttribute('data-k'))) x.value = tdy; }); }
       renumber(); applyZoom(ov); return d;
     }
     /* 草稿：每次填寫自動存在這台裝置，關掉再開可以接著填 */
     var tmr = null, savedEl = ov.querySelector('#a4Saved');
-    function snapshot() { return { t: Date.now(), permit: getState(pPermit), roster: getState(pRoster), sheets: [].map.call(list.querySelectorAll('.a4wrap'), function (s) { return { type: s.getAttribute('data-type'), st: getState(s) }; }), step: ov.querySelector('#a4Step2').style.display === 'none' ? 1 : 2 }; }
+    function snapshot() { return { t: Date.now(), sheets: [].map.call(list.querySelectorAll('.a4wrap'), function (s) { return { type: s.getAttribute('data-type'), st: getState(s) }; }) }; }
     function save() { clearTimeout(tmr); tmr = setTimeout(function () { try { localStorage.setItem(draftKey(key), JSON.stringify(snapshot())); var d = new Date(); savedEl.textContent = '✓ 草稿已自動儲存（' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '）'; } catch (e) { savedEl.textContent = ''; } }, 600); }
     ov.addEventListener('input', save); ov.addEventListener('change', save);
-    /* 點已選的圓圈可以取消 */
     ov.addEventListener('mousedown', function (e) { var r = e.target.closest && e.target.closest('label.a4r,label.a4rl'); var i = r ? r.querySelector('input[type=radio]') : (e.target.type === 'radio' ? e.target : null); if (i) i._was = i.checked; }, true);
     ov.addEventListener('click', function (e) { var i = e.target; if (i.type === 'radio' && i._was) { i.checked = false; i._was = false; save(); } });
 
     var draft = null; try { draft = JSON.parse(localStorage.getItem(draftKey(key)) || 'null'); } catch (e) {}
-    if (draft && draft.sheets && confirm('這台裝置有一份還沒送出的「' + F.title + '」草稿（' + new Date(draft.t).toLocaleString() + '），要接著填寫嗎？\n\n按「取消」會清空草稿重新開始。')) {
-      setState(pPermit, draft.permit || []); setState(pRoster, draft.roster || []);
-      draft.sheets.forEach(function (s) { if (F.sheets[s.type]) addSheet(s.type, null, s.st); });
-      if (draft.step === 2) go2(true);
+    var okTypes = draft && draft.sheets && draft.sheets.filter(function (s) { return F.sheets[s.type]; });
+    if (okTypes && okTypes.length && confirm('這台裝置有一份還沒送出的「' + F.title + '」草稿（' + new Date(draft.t).toLocaleString() + '），要接著填寫嗎？\n\n按「取消」會清空草稿重新開始。')) {
+      okTypes.forEach(function (s) { addSheet(s.type, null, s.st); });
     } else {
       try { localStorage.removeItem(draftKey(key)); } catch (e) {}
       F.init.forEach(function (t) { addSheet(t); });
-      var tdy = today(); ov.querySelectorAll('input[type=date][data-req]').forEach(function (x) { if (/申請日期|檢查日期|保養日期|維護日期|施工日期/.test(x.getAttribute('data-k'))) x.value = tdy; });
-      if (v) { var c = pPermit.querySelector('[data-k="承攬廠商－商號名稱"]'); if (c) c.value = v.company || ''; var r = pRoster.querySelector('[data-k="承攬商名稱"]'); if (r) r.value = v.company || ''; }
+      if (v && isEntry) { var c = list.querySelector('[data-k="承攬廠商－商號名稱"]'); if (c) c.value = v.company || ''; var r = list.querySelector('[data-k="承攬商名稱"]'); if (r) r.value = v.company || ''; }
     }
-    if (!list.querySelector('.a4wrap')) F.init.forEach(function (t) { addSheet(t); });
-
-    function go2(silent) {
-      var m = missing(pPermit).concat(missing(pRoster)), err = ov.querySelector('#a4Err1');
-      if (m.length && !silent) { err.textContent = '請先完成必填欄位：' + m.slice(0, 8).join('、') + (m.length > 8 ? '…等 ' + m.length + ' 項' : ''); var f = ov.querySelector('.a4miss'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-      err.textContent = '';
-      ov.querySelector('#a4Step1').style.display = 'none'; ov.querySelector('#a4Step2').style.display = '';
-      ov.querySelector('#st1').className = 'done'; ov.querySelector('#st2').className = 'on';
-      if (!silent) ov.scrollTop = 0; applyZoom(ov); save();
-      setTimeout(function () { if (sig && !sig.dirty()) sig.clear(); }, 60);
-    }
-    ov.querySelector('#a4Next').onclick = function () { go2(false); };
-    ov.querySelector('#a4Back').onclick = function () { ov.querySelector('#a4Step2').style.display = 'none'; ov.querySelector('#a4Step1').style.display = ''; ov.querySelector('#st1').className = 'on'; ov.querySelector('#st2').className = ''; ov.scrollTop = 0; save(); };
     ov.querySelector('#a4Zoom').onclick = function () { var m = ss(ZK) || 'full'; ss(ZK, m === 'fit' ? 'full' : 'fit'); applyZoom(ov); };
-    ov.querySelector('#a4Print').onclick = function () { document.body.classList.add('a4printing'); ov.querySelector('#a4Step1').style.display = ''; ov.querySelector('#a4Step2').style.display = ''; setTimeout(function () { window.print(); }, 50); };
-    window.addEventListener('afterprint', function () { document.body.classList.remove('a4printing'); var on2 = ov.querySelector('#st2').className === 'on'; ov.querySelector('#a4Step1').style.display = on2 ? 'none' : ''; ov.querySelector('#a4Step2').style.display = on2 ? '' : 'none'; });
+    ov.querySelector('#a4Print').onclick = function () { document.body.classList.add('a4printing'); setTimeout(function () { window.print(); }, 50); };
+    window.addEventListener('afterprint', function () { document.body.classList.remove('a4printing'); });
     window.addEventListener('resize', function () { applyZoom(ov); });
     applyZoom(ov);
 
@@ -4600,20 +4657,25 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
     var err = ov.querySelector('#vfErr'), btn = ov.querySelector('#vfGo');
     btn.onclick = function () {
       var sheets = [].slice.call(list.querySelectorAll('.a4wrap')), bad = [];
-      var m1 = missing(pPermit).concat(missing(pRoster));
-      if (m1.length) { ov.querySelector('#a4Back').click(); ov.querySelector('#a4Err1').textContent = '進場申請還有必填欄位沒填：' + m1.slice(0, 8).join('、'); return; }
-      sheets.forEach(function (s, i) { var m = missing(s); if (m.length) bad.push('第 ' + (i + 1) + ' 張：' + m.join('、')); });
+      sheets.forEach(function (s, i) { var m = missing(s); if (m.length) bad.push((isEntry ? F.sheets[s.getAttribute('data-type')].name : '第 ' + (i + 1) + ' 張') + '：' + m.slice(0, 6).join('、') + (m.length > 6 ? '…' : '')); });
       if (bad.length) { err.textContent = '請完成必填欄位（紅框）— ' + bad.slice(0, 4).join('；'); var f = list.querySelector('.a4miss'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       var name = ov.querySelector('#vfSigName').value.trim();
-      if (!name) { err.textContent = '請填寫保養人員姓名。'; return; }
+      if (!name) { err.textContent = '請填寫姓名。'; return; }
       if (!sig.dirty()) { err.textContent = '請在簽名框內簽名。'; return; }
-      var d = new Date(), id = 'VM-' + key.slice(2).toUpperCase() + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
-      var crew = []; pRoster.querySelectorAll('tr.crew').forEach(function (tr) { var x = [].map.call(tr.querySelectorAll('input'), function (i) { return i.value.trim(); }); if (x.slice(1).some(Boolean)) crew.push({ 進場日期: x[0], 施工人員姓名: x[1], 施工人員電話: x[2], 緊急連絡人: x[3], 緊急連絡人電話: x[4], 備註: x[5] }); });
-      var permit = readSheet(pPermit), rows = [];
-      sheets.forEach(function (s, i) { readSheet(s).forEach(function (r) { rows.push({ 張次: '第 ' + (i + 1) + ' 張', 紀錄單: F.sheets[s.getAttribute('data-type')].name, 項目: r.項目, 內容: r.內容 }); }); });
-      var summary = sheets.map(function (s, i) { return '第' + (i + 1) + '張 ' + F.sheets[s.getAttribute('data-type')].name; }).join('\n');
-      var rec = { 紀錄編號: id, 表單: F.title, 紀錄單張數: sheets.length, 紀錄單清單: summary, 工作許可申請單: permit, 承攬商施工人員名冊: crew, 保養紀錄內容: rows, 保養人員: name, 保養人員電話: ov.querySelector('#vfSigTel').value.trim(), 送出時間: d.toLocaleString() };
-      var files = [].slice.call(ov.querySelector('#vfPh').files || []).slice(0, 5);
+      var d = new Date(), id = (isEntry ? 'EN-' : 'VM-' + key.slice(2).toUpperCase() + '-') + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
+      var rec;
+      if (isEntry) {
+        var pPermit = list.querySelector('.a4wrap[data-type=permit]'), pRoster = list.querySelector('.a4wrap[data-type=roster]');
+        var crew = []; pRoster.querySelectorAll('tr.crew').forEach(function (tr) { var x = [].map.call(tr.querySelectorAll('input'), function (i) { return i.value.trim(); }); if (x.slice(1).some(Boolean)) crew.push({ 進場日期: x[0], 施工人員姓名: x[1], 施工人員電話: x[2], 緊急連絡人: x[3], 緊急連絡人電話: x[4], 備註: x[5] }); });
+        var g = function (k) { var e = pPermit.querySelector('[data-k="' + k + '"]'); return e ? e.value : ''; };
+        rec = { 紀錄編號: id, 表單: F.title, 施工期間: g('施工期間－開始日期') + ' ' + g('施工期間－開始時間') + ' ～ ' + g('施工期間－結束日期') + ' ' + g('施工期間－結束時間'), 工作地點: [g('工作地點－區') && g('工作地點－區') + '區', g('工作地點－樓') && g('工作地點－樓') + '樓', g('工作地點－區域')].filter(Boolean).join(' '), 工作內容: g('工作內容'), 施工人數: crew.length, 工作許可申請單: readSheet(pPermit), 承攬商施工人員名冊: crew, 申請人: name, 申請人電話: ov.querySelector('#vfSigTel').value.trim(), 送出時間: d.toLocaleString() };
+      } else {
+        var rows = [];
+        sheets.forEach(function (s, i) { readSheet(s).forEach(function (r) { rows.push({ 張次: '第 ' + (i + 1) + ' 張', 紀錄單: F.sheets[s.getAttribute('data-type')].name, 項目: r.項目, 內容: r.內容 }); }); });
+        rec = { 紀錄編號: id, 表單: F.title, 紀錄單張數: sheets.length, 紀錄單清單: sheets.map(function (s, i) { return '第' + (i + 1) + '張 ' + F.sheets[s.getAttribute('data-type')].name; }).join('\n'), 保養紀錄內容: rows, 保養人員: name, 保養人員電話: ov.querySelector('#vfSigTel').value.trim(), 送出時間: d.toLocaleString() };
+      }
+      rec._A4 = JSON.stringify({ v: 1, k: key, s: sheets.map(function (s) { return [s.getAttribute('data-type'), getState(s)]; }) });
+      var phEl = ov.querySelector('#vfPh'), files = phEl ? [].slice.call(phEl.files || []).slice(0, 5) : [];
       btn.disabled = true; btn.textContent = '傳送中，請稍候…'; err.textContent = '';
       Promise.all(files.map(shrink)).then(function (ph) {
         var p = { type: key, data: rec, photos: [{ data: sig.png(), mime: 'image/png' }].concat(ph.filter(Boolean)) };
@@ -4623,23 +4685,46 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
         return post(p);
       }).then(function (r) {
         if (r && r.ok) {
-          try { localStorage.removeItem(draftKey(key)); } catch (e) {}
-          ov.querySelector('.vf-box').innerHTML = '<div class="vf-done"><b>✅ 保養紀錄已送出</b>紀錄編號：' + esc(id) + '<br>共 ' + sheets.length + ' 張保養紀錄單＋工作許可申請單＋施工人員名冊<br>園區管理中心已收到通知，謝謝！<br><button class="vf-btn" style="margin-top:16px;background:#e5e7eb" onclick="this.closest(\'.vf-ov\').remove();document.body.style.overflow=\'\'">關閉</button></div>';
-          return;
+          try { localStorage.removeItem(draftKey(key)); if (isEntry) localStorage.setItem(entryKey(), today()); } catch (e) {}
+          ov.querySelector('.vf-box').innerHTML = '<div class="vf-done"><b>✅ ' + (isEntry ? '進場申請已送出' : '保養紀錄已送出') + '</b>編號：' + esc(id) + '<br>' + (isEntry ? '工作許可申請單＋承攬商施工人員名冊' : '共 ' + sheets.length + ' 張保養紀錄單') + '<br>園區管理中心已收到通知，謝謝！' + (isEntry ? '<br>現在可以開始填寫保養紀錄單。' : '') + '<br><button class="vf-btn" style="margin-top:16px;background:#e5e7eb" onclick="this.closest(\'.vf-ov\').remove();document.body.style.overflow=\'\'">關閉</button></div>';
+          refreshZone(); return;
         }
         btn.disabled = false; renumber();
         if (r && r.error === 'auth') { err.textContent = '登入已過期，請重新登入後再按一次送出（填寫內容都還在）。'; ss(VT, null); refreshZone(); openLogin(); }
-        else if (r && r.error === 'form') err.textContent = '您的帳號沒有開放填寫這份保養單，請洽園區管理中心。';
+        else if (r && r.error === 'form') err.textContent = '您的帳號沒有開放填寫這份表單，請洽園區管理中心。';
         else err.textContent = '送出失敗（' + ((r && r.error) || '未知') + '），請稍後再試（填寫內容已存成草稿）。';
       }).catch(function () { btn.disabled = false; renumber(); err.textContent = '無法連線，請檢查網路後再試（填寫內容已存成草稿）。'; });
     };
   }
 
+  /* ---------- 唯讀檢視：把送出的紀錄還原成 A4 紙本（內部人員檔案庫使用） ---------- */
+  window.alpA4View = function (raw, title) {
+    var d; try { d = JSON.parse(raw); } catch (x) { alert('這筆紀錄沒有 A4 格式資料（可能是舊版送出的）。'); return; }
+    var F = FORMS[d.k]; if (!F) { alert('找不到表單格式'); return; }
+    uid = 0;
+    var ov = overlay('<div class="a4top"><div><h2 style="margin:0">' + F.icon + ' ' + esc(title || F.title) + '</h2><div class="vf-sub" style="margin:2px 0 0">唯讀檢視（廠商送出的原始內容）</div></div><div class="a4tools"><button type="button" class="vf-allok" id="a4Zoom"></button><button type="button" class="vf-allok" id="a4Print" style="background:#e0e7ff;color:#3730a3">🖨 列印／存 PDF</button></div></div><div id="a4Sheets"></div>');
+    ov.classList.add('a4ov');
+    var list = ov.querySelector('#a4Sheets');
+    d.s.forEach(function (x, i) {
+      if (!F.sheets[x[0]]) return;
+      var el = sheetEl(x[0], F.sheets[x[0]]); list.appendChild(el); setState(el, x[1]);
+      el.querySelector('.a4no').textContent = '第 ' + (i + 1) + ' 張';
+      ctrls(el).forEach(function (c) { if (c.tagName === 'SELECT' || c.type === 'radio' || c.type === 'checkbox' || c.type === 'date' || c.type === 'time') c.disabled = true; else c.readOnly = true; });
+    });
+    ov.querySelector('#a4Zoom').onclick = function () { var m = ss(ZK) || 'full'; ss(ZK, m === 'fit' ? 'full' : 'fit'); applyZoom(ov); };
+    ov.querySelector('#a4Print').onclick = function () { document.body.classList.add('a4printing'); setTimeout(function () { window.print(); }, 50); };
+    window.addEventListener('afterprint', function () { document.body.classList.remove('a4printing'); });
+    applyZoom(ov);
+  };
+  window.alpVendorAll = ORDER_ALL();
+  function ORDER_ALL() { return ['v_entry', 'v_gen', 'v_ac', 'v_lift', 'v_sew', 'v_fix'].map(function (k) { return { key: k, name: FORMS[k].title, icon: FORMS[k].icon }; }); }
+
   function clickCard(k) {
     var v = vinfo();
     if (isAdm()) { openForm(k); return; }
     if (!v || !ss(VT)) { openLogin(function () { clickCard(k); }); return; }
-    if ((v.forms || []).indexOf(k) < 0) { alert('您的帳號目前沒有開放填寫「' + FORMS[k].title + '」，請洽園區管理中心。'); return; }
+    if (k !== 'v_entry' && (v.forms || []).indexOf(k) < 0) { alert('您的帳號目前沒有開放填寫「' + FORMS[k].title + '」，請洽園區管理中心。'); return; }
+    if (k !== 'v_entry' && !entryToday()) { alert('進場施工前，請先填寫並送出「進場申請表單」（工作許可申請單＋承攬商施工人員名冊），送出後就可以填寫保養紀錄單。'); openForm('v_entry'); return; }
     openForm(k);
   }
 
@@ -4654,6 +4739,33 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone { display: block; }
     refreshZone();
     new MutationObserver(refreshZone).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   });
+})();
+</script>
+
+<style>
+/* ===== 首頁色彩分類：每個主項目一個色系，子項目用同色系不同色 ===== */
+.menu-item.cc { border-top: 5px solid var(--c) !important; }
+.menu-item.cc .icon { background: var(--cl) !important; color: var(--c) !important; }
+.menu-item.cc > .title { color: var(--c); }
+.section-title.cc { color: var(--c) !important; border-left: 6px solid var(--c); padding-left: 9px; }
+.section-header.cc { border-bottom-color: var(--cl) !important; }
+</style>
+<script>
+(function () {
+  var SEC = [['園區最新公告', '#dc2626'], ['園區服務平台', '#2563eb'], ['廠商維護保養修繕紀錄', '#ea580c'], ['內部營運管理', '#7c3aed'], ['資料與權限', '#059669']];
+  var CARD = [
+    ['.menu-item[data-form="repair"]', '#1d4ed8'], ['.menu-item[data-form="license"]', '#0284c7'], ['.menu-item[data-form="contact"]', '#0891b2'], ['.menu-item[data-form="cafe"]', '#4f46e5'],
+    ['.vz-card[data-vf="v_entry"]', '#c2410c'], ['.vz-card[data-vf="v_gen"]', '#d97706'], ['.vz-card[data-vf="v_ac"]', '#f59e0b'], ['.vz-card[data-vf="v_lift"]', '#ea580c'], ['.vz-card[data-vf="v_sew"]', '#b45309'], ['.vz-card[data-vf="v_fix"]', '#9a3412'],
+    ['#internalMenuGrid [data-form="maintenance"]', '#6d28d9'], ['#internalMenuGrid [data-form="dataViewer"][data-key="__all__"]', '#9333ea'], ['#internalMenuGrid [data-form="dataViewer"][data-key="cafe"]', '#a855f7'],
+    ['#loginEntryCard', '#047857'], ['#loginEntryCard ~ [data-form="dataViewer"][data-key="__all__"]', '#0d9488'], ['#loginEntryCard ~ [data-form="dataViewer"][data-key="cafe"]', '#16a34a']];
+  function paint(el, c) { el.classList.add('cc'); el.style.setProperty('--c', c); el.style.setProperty('--cl', c + '1f'); }
+  function run() {
+    document.querySelectorAll('.section-title').forEach(function (t) {
+      SEC.forEach(function (s) { if (t.textContent.indexOf(s[0]) >= 0) { paint(t, s[1]); var h = t.closest('.section-header'); if (h) paint(h, s[1]); } });
+    });
+    CARD.forEach(function (c) { document.querySelectorAll(c[0]).forEach(function (el) { if (!el.closest('.vf-ov')) paint(el, c[1]); }); });
+  }
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 0); });
 })();
 </script>
 
