@@ -1328,6 +1328,9 @@
     body.alp-admin #alpCloud, body.alp-mgr #alpCloud { display: block; }
     body.alp-mgr #adminPanel { display: none !important; }
     body.alp-mgr .alp-fab { display: block; }
+    .dv-nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px; padding: 8px 10px; margin: 0 0 10px; }
+    .dv-nav .dv-who { font-size: 13px; font-weight: 800; color: #374151; margin-right: 2px; }
+    .dv-nav button { border: none; border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 800; color: #fff; cursor: pointer; }
     #alpCloud .ac-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     #alpCloud .ac-head b { font-size: 17px; }
     #alpCloud .ac-state { font-size: 12px; color: #6b7280; }
@@ -1632,7 +1635,7 @@
     ov.innerHTML = '<div class="alp-box alp-dv"><button class="alp-close" id="dvX">✕ 關閉</button><h3>📊 全部表單資料</h3>' +
       '<div class="alp-sub">客戶送出的資料都在這裡。可直接改「處理狀態／負責同事／處理備註」，會同步到 Google 試算表。</div>' +
       '<div class="tools"><input id="dvQ" placeholder="🔍 搜尋公司、姓名、車牌、編號…"><button id="dvR" style="background:#e5e7eb;">↻ 重新整理</button><button id="dvX2" style="background:#16a34a;color:#fff;">⬇ 下載 Excel</button><a id="dvS" target="_blank" style="background:#1f2937;color:#fff;">開啟試算表</a></div>' +
-      '<div class="bar" id="dvT"></div><div class="bar" id="dvF"></div><div id="dvL"><div class="alp-empty">讀取中…</div></div></div>';
+      '<div class="dv-nav" id="dvNav"></div><div class="bar" id="dvT"></div><div class="bar" id="dvF"></div><div id="dvL"><div class="alp-empty">讀取中…</div></div></div>';
     document.body.appendChild(ov);
     var cur = { key: key || 'all', st: 'all', q: '' }, ro = isSub() && !subEdit();
     if (isSub()) {
@@ -1645,6 +1648,29 @@
     ov.querySelector('#dvQ').oninput = function () { cur.q = this.value.trim().toLowerCase(); draw(); };
     ov.querySelector('#dvR').onclick = function () { $('dvL').innerHTML = '<div class="alp-empty">讀取中…</div>'; loadData().then(draw); };
     ov.querySelector('#dvX2').onclick = exportXlsx;
+    (function nav() {
+      var B = document.body, adm = B.classList.contains('alp-admin'), sen = B.classList.contains('alp-senior'), mgr = B.classList.contains('alp-mgr');
+      var who = adm ? '👑 最高管理員' : sen ? '🎖️ 高階管理員' : mgr ? '🛠️ 次要管理員' : '👤 內部人員';
+      var items = [['ar', '🗂️ 設備巡檢與保養紀錄', '#6d28d9', true],
+        ['ed', '✏️ 修改網站內容', '#7c3aed', adm || mgr],
+        ['us', '👥 人員與權限管理', '#0f766e', adm || sen],
+        ['lg', '📜 修改紀錄', '#b45309', adm || sen],
+        ['gu', '📧 登入名單與黑名單', '#be123c', adm || sen],
+        ['hm', '🏠 回到首頁', '#475569', true]].filter(function (x) { return x[3]; });
+      var nv = ov.querySelector('#dvNav');
+      nv.innerHTML = '<span class="dv-who">' + who + '　可前往：</span>' + items.map(function (x) { return '<button data-n="' + x[0] + '" style="background:' + x[2] + '">' + x[1] + '</button>'; }).join('');
+      nv.querySelectorAll('[data-n]').forEach(function (b) {
+        b.onclick = function () {
+          var k = b.getAttribute('data-n');
+          if (k === 'ar') openArchive();
+          else if (k === 'ed') { ov.remove(); openEditMenu(); }
+          else if (k === 'us') window.alpOpenAcctsCloud();
+          else if (k === 'lg') openChangeLog();
+          else if (k === 'gu') openGuests();
+          else if (k === 'hm') { ov.remove(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        };
+      });
+    })();
     function draw() {
       if (!data) { $('dvL').innerHTML = '<div class="alp-empty">無法讀取資料</div>'; return; }
       if (data.url) ov.querySelector('#dvS').href = data.url;
@@ -1778,6 +1804,15 @@
     if (data) draw(); else loadData().then(draw);
   }
   window.alpOpenArchive = openArchive;
+  /* ---- 內部人員登入後：第一個畫面就是「全部表單資料」 ---- */
+  window.alpLand = function (label) {
+    toast('✅ 登入成功（' + label + '）', 2600);
+    var n = 0;
+    (function wait() {
+      if (tok()) { document.querySelectorAll('.alp-ov').forEach(function (o) { o.remove(); }); openViewer(); return; }
+      if (++n < 40) setTimeout(wait, 300);
+    })();
+  };
   /* ---- 5c. 修改紀錄：誰、什麼時候、改了什麼 ---- */
   function openChangeLog() {
     if (!tok()) { alert('尚未連上雲端，請登出後重新登入。'); return; }
@@ -3255,7 +3290,7 @@
                 updateCounts();
                 renderLogs();
                 logAction('登入成功（角色：' + ROLE_LABEL[role] + '）');
-                alert('登入成功！身分：「' + ROLE_LABEL[role] + '」。');
+                if (window.alpLand) window.alpLand(ROLE_LABEL[role]); else alert('登入成功！身分：「' + ROLE_LABEL[role] + '」。');
             }
 
             document.getElementById('formLogin').addEventListener('submit', function(e) {
