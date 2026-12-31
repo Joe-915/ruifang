@@ -5362,6 +5362,12 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
 .wc-list .wr-item { margin-bottom: 6px; } .wc-note { font-size: 12.5px; color: #64748b; margin: 4px 0 10px; }
 .wr-item[data-ri], [data-mk], [data-sl], tr[data-fk] { cursor: pointer; } .wr-item[data-ri]:hover { border-color: #38bdf8; } .wd-mini div[data-mk]:hover { background: #16213a; } .wd-leg span[data-sl]:hover { text-decoration: underline; } tr[data-fk]:hover td { background: #16213a; }
 .wr-tip { font-size: 12px; color: #38bdf8; font-weight: 700; margin-left: 6px; }
+.cf-day tr.grp td { color: #38bdf8 !important; font-weight: 800; text-align: left !important; padding-top: 12px; border-bottom: 1px solid #1e293b; }
+.cf-cost td, .cf-cost th { white-space: nowrap; } .cf-cost td.v, .cf-cost th.v { text-align: right; } .cf-cost tr.grp td { color: #38bdf8; font-weight: 800; padding-top: 12px; }
+.cf-cost tfoot td { border-top: 2px solid #334155; font-weight: 900; color: #f8fafc; } .cf-cost .neg { color: #f87171; } .cf-cost .pos { color: #4ade80; } .cf-cost .na { color: #64748b; }
+.cf-in { width: 86px; background: #0b1220; border: 1px solid #334155; color: #f8fafc; border-radius: 8px; padding: 4px 6px; text-align: right; font-size: 13.5px; }
+.cf-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; } .cf-bar button { border: none; border-radius: 10px; padding: 8px 14px; font-weight: 800; cursor: pointer; } .cf-bar #cfSave { background: #2563eb; color: #fff; } .cf-bar #cfXls { background: #16a34a; color: #fff; }
+.cf-note { font-size: 12.5px; color: #94a3b8; margin: 6px 0 2px; line-height: 1.6; } .cf-sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0 4px; } .cf-sum div { background: #0b1220; border: 1px solid #1e293b; border-radius: 10px; padding: 6px 10px; } .cf-sum span { display: block; font-size: 12px; color: #94a3b8; } .cf-sum b { font-size: 19px; color: #f8fafc; }
 @media (max-width: 600px) { .wc-grid { grid-template-columns: 1fr; } .wc-box dl { grid-template-columns: 1fr; gap: 2px; } .wc-box dd { margin-bottom: 6px; } }
 .wr-ov { position: fixed; inset: 0; z-index: 99980; background: #0b1220; color: #e2e8f0; overflow: auto; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
 .wr-wrap { max-width: 1800px; margin: 0 auto; padding: 18px 22px 28px; }
@@ -5661,6 +5667,101 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
       svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8) + '" fill="#94a3b8" font-size="10.5" text-anchor="middle">' + esc(b.l) + '</text>'; });
     return '<div class="wd-card wd-wide"><h5>' + esc(title) + '</h5><div style="overflow:auto">' + svg + '</svg></div></div>';
   }
+  /* ===== 訂餐：每道餐每天幾份、營收、成本、毛利 ===== */
+  var BK = null, CDRAFT = {}, KO = { '主餐': 0, '附餐飲品': 1, '單點飲料': 2 };
+  function money(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString(); }
+  function cafeCostCfg() { try { var c = JSON.parse(localStorage.getItem('alp_cfg') || '{}') || {}; return c.cafeCost || {}; } catch (e) { return {}; } }
+  function canCost() { var B = document.body.classList; return B.contains('alp-admin') || B.contains('alp-mgr'); }
+  function cafeBook(rows, gran, r) {
+    var cols = gran === 'day' ? [{ k: 'd', l: '當天' }] : buckets(gran, r), IT = {}, ids = [];
+    var add = function (kind, name, qty, price, o) {
+      if (!name) return; var id = kind + '|' + name, x = IT[id];
+      if (!x) { x = IT[id] = { id: id, kind: kind, name: name, qty: 0, price: 0, rev: 0, d: {} }; ids.push(id); }
+      var ck = gran === 'day' ? 'd' : bkey(gran, o); x.qty += qty; x.d[ck] = (x.d[ck] || 0) + qty; if (price) x.price = price; x.rev += (price || 0) * qty;
+    };
+    rows.forEach(function (o) { var it = cafeItems(o); it.meals.forEach(function (m) { add('主餐', m.name, m.qty, m.price, o); if (m.side) add('附餐飲品', m.side, m.qty, 0, o); }); it.drinks.forEach(function (d) { add('單點飲料', d.name, d.qty, d.price, o); }); });
+    ids.sort(function (a, b) { return KO[IT[a].kind] - KO[IT[b].kind] || IT[b].qty - IT[a].qty; });
+    return { cols: cols, IT: IT, ids: ids, orders: rows.length };
+  }
+  function cafeDailyHTML(bk) {
+    if (!bk.ids.length) return '';
+    var body = '', n = bk.cols.length + 2;
+    ['主餐', '附餐飲品', '單點飲料'].forEach(function (kd) {
+      var ids = bk.ids.filter(function (id) { return bk.IT[id].kind === kd; }); if (!ids.length) return;
+      body += '<tr class="grp"><td colspan="' + n + '">' + (kd === '主餐' ? '🍱 ' : kd === '附餐飲品' ? '☕ ' : '🥤 ') + kd + '</td></tr>';
+      ids.forEach(function (id) { var x = bk.IT[id]; body += '<tr><td>' + esc(x.name) + '</td>' + bk.cols.map(function (c) { var v = x.d[c.k] || 0; return '<td class="v' + (v ? '' : ' z') + '">' + (v || '—') + '</td>'; }).join('') + '<td class="v tot">' + x.qty + '</td></tr>'; });
+      body += '<tr class="sum"><td>' + kd + '小計</td>' + bk.cols.map(function (c) { var t = ids.reduce(function (a, id) { return a + (bk.IT[id].d[c.k] || 0); }, 0); return '<td class="v">' + (t || '—') + '</td>'; }).join('') + '<td class="v tot">' + ids.reduce(function (a, id) { return a + bk.IT[id].qty; }, 0) + '</td></tr>';
+    });
+    return '<div class="wd-card wd-wide"><h5>🍱 每日餐點數量 <small>每一道餐、每一天各賣幾份（依取餐日期）</small></h5><div style="overflow:auto"><table class="wd-t wd-m cf-day"><tr><th>品項</th>' + bk.cols.map(function (c) { return '<th>' + esc(c.l) + '</th>'; }).join('') + '<th>合計</th></tr>' + body + '</table></div></div>';
+  }
+  function costOf(id) { if (CDRAFT[id] !== undefined) return CDRAFT[id]; var c = cafeCostCfg(); return c[id] !== undefined && c[id] !== '' ? c[id] : ''; }
+  function cafeCostHTML(bk) {
+    if (!bk.ids.length) return '';
+    var can = canCost(), body = '';
+    ['主餐', '附餐飲品', '單點飲料'].forEach(function (kd) {
+      var ids = bk.ids.filter(function (id) { return bk.IT[id].kind === kd; }); if (!ids.length) return;
+      body += '<tr class="grp"><td colspan="8">' + (kd === '主餐' ? '🍱 ' : kd === '附餐飲品' ? '☕ ' : '🥤 ') + kd + '</td></tr>';
+      ids.forEach(function (id) {
+        var x = bk.IT[id], c = costOf(id);
+        body += '<tr data-cid="' + esc(id) + '"><td>' + esc(x.name) + '</td><td class="v">' + x.qty + '</td><td class="v">' + (kd === '附餐飲品' ? '<span class="na">含在主餐</span>' : x.price ? money(x.price) : '—') + '</td><td class="v">' + (x.rev ? money(x.rev) : '—') + '</td>' +
+          '<td class="v">' + (can ? '<input class="cf-in" type="number" min="0" step="0.5" value="' + esc(c) + '" placeholder="輸入">' : (c !== '' ? money(+c) : '<span class="na">未設定</span>')) + '</td><td class="v cf-tc"></td><td class="v cf-gp"></td><td class="v cf-gm"></td></tr>';
+      });
+    });
+    return '<div class="wd-card wd-wide"><h5>💰 成本與毛利試算 <small>單位成本自己輸入一次就會記住，之後自動計算</small></h5>' +
+      '<div class="cf-note">・<b>單位成本</b>＝做一份的食材＋包材成本（例如牛腩飯一份 $55）。' + (can ? '輸入後按「💾 儲存成本設定」，其他同事也會看到。' : '成本由管理員設定。') + '<br>・附餐飲品的售價已含在主餐裡，所以只計算它的成本。<br>・營收是依菜單價格 × 份數計算。</div>' +
+      '<div class="cf-sum" id="cfSum"></div>' +
+      '<div style="overflow:auto"><table class="wd-t cf-cost"><tr><th>品項</th><th class="v">份數</th><th class="v">售價</th><th class="v">營收</th><th class="v">單位成本</th><th class="v">總成本</th><th class="v">毛利</th><th class="v">毛利率</th></tr>' + body +
+      '<tfoot><tr><td>合計</td><td class="v" id="cfQ"></td><td></td><td class="v" id="cfR"></td><td></td><td class="v" id="cfC"></td><td class="v" id="cfG"></td><td class="v" id="cfM"></td></tr></tfoot></table></div>' +
+      '<div class="cf-bar">' + (can ? '<button id="cfSave" type="button">💾 儲存成本設定</button>' : '') + '<button id="cfXls" type="button">⬇ 下載餐點統計（Excel）</button><span id="cfMsg" class="cf-note"></span></div></div>';
+  }
+  function cafeCalc(bk) {
+    var T = { q: 0, r: 0, c: 0, miss: 0 }, out = {};
+    bk.ids.forEach(function (id) {
+      var x = bk.IT[id], c = costOf(id), has = c !== '' && !isNaN(+c), tc = has ? +c * x.qty : null, gp = has ? x.rev - tc : null;
+      if (x.kind !== '附餐飲品') T.q += x.qty; T.r += x.rev; if (has) T.c += tc; else T.miss++;
+      out[id] = { tc: tc, gp: gp, gm: has && x.rev ? gp * 100 / x.rev : null };
+    });
+    T.out = out; return T;
+  }
+  function cafeBind(bk, label) {
+    var box = ov && ov.querySelector('.cf-cost'); if (!box) return;
+    var paint = function () {
+      var T = cafeCalc(bk);
+      box.querySelectorAll('tr[data-cid]').forEach(function (tr) {
+        var o = T.out[tr.getAttribute('data-cid')];
+        tr.querySelector('.cf-tc').innerHTML = o.tc === null ? '<span class="na">—</span>' : money(o.tc);
+        tr.querySelector('.cf-gp').innerHTML = o.gp === null ? '<span class="na">—</span>' : '<span class="' + (o.gp < 0 ? 'neg' : 'pos') + '">' + money(o.gp) + '</span>';
+        tr.querySelector('.cf-gm').innerHTML = o.gm === null ? '<span class="na">—</span>' : Math.round(o.gm) + '%';
+      });
+      var g = T.r - T.c;
+      ov.querySelector('#cfQ').textContent = T.q + ' 份'; ov.querySelector('#cfR').textContent = money(T.r); ov.querySelector('#cfC').textContent = money(T.c);
+      ov.querySelector('#cfG').innerHTML = '<span class="' + (g < 0 ? 'neg' : 'pos') + '">' + money(g) + '</span>'; ov.querySelector('#cfM').textContent = T.r ? Math.round(g * 100 / T.r) + '%' : '—';
+      ov.querySelector('#cfSum').innerHTML = [['訂單數', bk.orders + ' 筆'], ['賣出餐點＋飲料', T.q + ' 份'], ['營收（依菜單價）', money(T.r)], ['成本', money(T.c)], ['毛利', money(g)], ['毛利率', T.r ? Math.round(g * 100 / T.r) + '%' : '—']].map(function (x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') +
+        (T.miss ? '<div style="border-color:#a16207"><span>⚠️ 還沒設定成本</span><b style="color:#facc15">' + T.miss + ' 項</b></div>' : '');
+      return T;
+    };
+    paint();
+    box.querySelectorAll('.cf-in').forEach(function (inp) { inp.oninput = function () { CDRAFT[inp.closest('tr').getAttribute('data-cid')] = inp.value.trim(); paint(); }; });
+    var msg = function (t) { var e = ov.querySelector('#cfMsg'); if (e) e.textContent = t; };
+    var sv = ov.querySelector('#cfSave');
+    if (sv) sv.onclick = function () {
+      var c = {}; try { c = JSON.parse(localStorage.getItem('alp_cfg') || '{}') || {}; } catch (e) {}
+      var m = c.cafeCost || {}; Object.keys(CDRAFT).forEach(function (k) { if (CDRAFT[k] === '' || isNaN(+CDRAFT[k])) delete m[k]; else m[k] = +CDRAFT[k]; });
+      c.cafeCost = m; localStorage.setItem('alp_cfg', JSON.stringify(c)); CDRAFT = {};
+      if (window.alpCfgSaved) window.alpCfgSaved(c); msg('✅ 成本設定已儲存並同步到雲端');
+    };
+    ov.querySelector('#cfXls').onclick = function () {
+      var T = cafeCalc(bk), day = [['類型', '品項'].concat(bk.cols.map(function (c) { return c.l; })).concat(['合計'])];
+      bk.ids.forEach(function (id) { var x = bk.IT[id]; day.push([x.kind, x.name].concat(bk.cols.map(function (c) { return x.d[c.k] || 0; })).concat([x.qty])); });
+      var cs = [['類型', '品項', '份數', '售價', '營收', '單位成本', '總成本', '毛利', '毛利率']];
+      bk.ids.forEach(function (id) { var x = bk.IT[id], o = T.out[id], c = costOf(id); cs.push([x.kind, x.name, x.qty, x.kind === '附餐飲品' ? '含在主餐' : x.price, x.rev, c === '' ? '' : +c, o.tc === null ? '' : o.tc, o.gp === null ? '' : o.gp, o.gm === null ? '' : Math.round(o.gm) / 100]); });
+      cs.push(['合計', '', T.q, '', T.r, '', T.c, T.r - T.c, T.r ? Math.round((T.r - T.c) * 100 / T.r) / 100 : '']);
+      var name = '瑞芳園區_咖啡廳餐點統計_' + String(label).replace(/[\\/:*?"<>|（）\s～]+/g, '_');
+      if (window.XLSX) { var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(day), '每日餐點數量'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(cs), '成本與毛利'); XLSX.writeFile(wb, name + '.xlsx'); }
+      else { var csv = '\ufeff' + day.concat([[]]).concat(cs).map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n'); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name + '.csv'; a.click(); }
+      msg('⬇ 已下載');
+    };
+  }
   /* ===== 點案件：看內容、直接改處理狀態 ===== */
   var REG = {}, LISTS = {};
   function reg(o) { var k = o._key + ':' + o._row; REG[k] = o; return k; }
@@ -5813,6 +5914,8 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     var GN = GRAN.filter(function (g) { return g[0] === detail.gran; })[0][1];
     h += secNow(detail.cat, all);
     var noSt = detail.cat === 'cafe', N3 = noSt ? '②' : '③', N4 = noSt ? '③' : '④';
+    N3 = '③'; N4 = '④';
+    if (noSt) { BK = cafeBook(rows, detail.gran, r); h += '<div class="wd-h">② 餐點數量與成本 <small>' + r.label + '・每道餐賣幾份、營收、成本與毛利</small></div>' + (rows.length ? '<div class="wd-grid">' + cafeDailyHTML(BK) + cafeCostHTML(BK) + '</div>' : '<div class="wr-empty">這段期間沒有訂單</div>'); }
     if (!noSt) h += '<div class="wd-h">② 處理進度 <small>' + r.label + '・這段期間送出的單子處理到哪裡</small></div>' + progHTML(rows);
     h += '<div class="wd-h">' + N3 + ' 內容分析 <small>' + r.label + '・每一項的數量與占比</small></div>' + kpH;
     if (!rows.length) h += '<div class="wr-msg">這段期間（' + r.label + '）沒有資料。可以按上方「‹ 上一' + GN + '」往前看。</div>';
@@ -5823,6 +5926,7 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
       h += '</div>';
     }
     ov.querySelector('#wrBody').innerHTML = h;
+    if (detail.cat === 'cafe' && BK) cafeBind(BK, r.label);
     var q = function (s) { return ov.querySelector(s); };
     q('#wdBack').onclick = function () { detail = null; draw(); };
     ov.querySelectorAll('.wd-seg button').forEach(function (b) { b.onclick = function () { detail.gran = b.getAttribute('data-g'); drawDetail(); }; });
