@@ -1547,10 +1547,10 @@
     function permBox(x, want) {
       if (x.role === 'vendor') { var f = (x.perms && x.perms.forms) || want || []; return '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">可填寫的保養單：</div>' + FORMS.map(function (k) { return chk('f:' + k.key, k.name, f.indexOf(k.key) >= 0); }).join(''); }
       if (x.role === 'editor' || x.role === 'senior') {
-        var L = ['查看全部表單資料', '下載 Excel', '更新處理狀態', '查看廠商維護保養修繕紀錄', '修改網站內容（每次修改留紀錄）'].concat(x.role === 'senior' ? ['審核帳號與設定權限', '查看修改紀錄'] : []);
+        var L = ['查看表單資料（範圍見下方「可查看的表單」）', '下載 Excel', '更新處理狀態', '查看廠商維護保養修繕紀錄', '修改網站內容（每次修改留紀錄）'].concat(x.role === 'senior' ? ['審核帳號與設定權限', '查看修改紀錄'] : []);
         return '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">權限（依身分固定）：</div><div style="font-size:12.5px;color:#374151;line-height:1.9">' + L.map(function (t) { return '✔ ' + t; }).join('　') + '</div>';
       }
-      var p = x.perms || {}; return '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">權限：</div>' + chk('view', '查看全部表單資料', true).replace('<input', '<input disabled') + chk('vendor', '查看廠商維護保養修繕紀錄', true).replace('<input', '<input disabled') + chk('edit', '更新處理狀態／負責同事／備註', !!p.edit) + chk('content', '修改網站內容（留紀錄）', !!p.content) + '<div style="font-size:12px;color:#b91c1c;margin-top:4px">🔒 內部人員只能線上查看，不能下載 Excel／列印／另存，畫面有個人浮水印。</div>';
+      var p = x.perms || {}; return '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">權限：</div>' + chk('view', '查看表單資料（範圍見下方）', true).replace('<input', '<input disabled') + chk('vendor', '查看廠商維護保養修繕紀錄', true).replace('<input', '<input disabled') + chk('edit', '更新處理狀態／負責同事／備註', !!p.edit) + chk('content', '修改網站內容（留紀錄）', !!p.content) + '<div style="font-size:12px;color:#b91c1c;margin-top:4px">🔒 內部人員只能線上查看，不能下載 Excel／列印／另存，畫面有個人浮水印。</div>';
     }
     function readPerms(card, role) {
       if (role === 'vendor') return { forms: [].slice.call(card.querySelectorAll('input[data-p^="f:"]:checked')).map(function (x) { return x.getAttribute('data-p').slice(2); }) };
@@ -1566,7 +1566,64 @@
       var rline = x.role === 'vendor' ? '' : '<div style="margin-top:8px;font-size:12.5px;color:#6b7280;display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + (pending ? '申請身分：' : '身分：') + (locked ? '<b style="color:' + RC.senior + '">高階管理員</b>' : roleSel(x)) + (pending ? '<span style="color:#9ca3af">（可在核准前調整）</span>' : '') + '</div>';
       return '<div class="acc" data-em="' + esc(x.email) + '" data-role="' + x.role + '"' + (locked ? ' data-locked="1"' : '') + ' style="border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff">' +
         '<div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center"><div style="min-width:0;flex:1 1 220px"><div style="font-weight:700;font-size:14px;word-break:break-all">' + title + '</div><div style="font-size:12px;color:#6b7280">' + sub + '</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">' + btns + '</div></div>' +
-        rline + '<div class="pbx">' + permBox(x, x.want) + '</div>' + (pending ? '<div style="font-size:12px;color:#9ca3af;margin-top:4px">先勾選要給的權限，再按「核准」。</div>' : '') + '</div>';
+        rline + '<div class="pbx">' + permBox(x, x.want) + '</div>' + viewLine(x, pending) + (pending ? '<div style="font-size:12px;color:#9ca3af;margin-top:4px">先勾選要給的權限，再按「核准」。</div>' : '') + '</div>';
+    }
+    function allF() { return (last && last.allForms) || []; }
+    function effViews(x) { if (x.views) return x.views; var d = last && last.formview && last.formview[x.role]; return d || allF().map(function (f) { return f.key; }); }
+    function viewLine(x, pending) {
+      if (x.role === 'vendor' || pending || !last || !last.allForms) return '';
+      var v = effViews(x), n = allF().length, mode = x.views ? '個別設定' : '跟隨「' + RN[x.role] + '」預設';
+      var names = v.length === n ? '全部表單' : v.length ? v.map(function (k) { var f = allF().filter(function (y) { return y.key === k; })[0]; return f ? f.name : k; }).join('、') : '⛔ 全部不可看';
+      return '<div style="margin-top:8px;font-size:12.5px;color:#374151;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:6px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+        '<span>📋 <b>可查看的表單</b>（' + mode + '，' + v.length + ' / ' + n + '）：' + esc(names) + '</span>' +
+        (boss() ? '<button data-f="views" style="border:none;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#0f766e">設定</button>' : '') + '</div>';
+    }
+    function viewsModal(title, cur, inheritable, onSave) {
+      var ov2 = document.createElement('div'); ov2.className = 'alp-ov'; ov2.setAttribute('data-noedit', '1');
+      var F = allF(), on = cur ? cur.slice() : F.map(function (f) { return f.key; }), inh = inheritable && !cur;
+      var G = [['🏢 園區服務平台', ['repair', 'plate', 'contact', 'cafe']], ['🛠️ 廠商維護保養修繕', ['v_entry', 'v_gen', 'v_ac', 'v_lift', 'v_sew', 'v_fix', 'vendor']], ['🔐 內部營運管理', ['maint']]];
+      var rest = F.map(function (f) { return f.key; }).filter(function (k) { return !G.some(function (g) { return g[1].indexOf(k) >= 0; }); }); if (rest.length) G.push(['其他', rest]);
+      function nm(k) { var f = F.filter(function (y) { return y.key === k; })[0]; return f ? f.name : k; }
+      ov2.innerHTML = '<div class="alp-box" style="max-width:560px"><button class="alp-close" id="vwX">✕ 關閉</button><h3>📋 ' + esc(title) + '</h3>' +
+        '<div class="alp-sub">勾選的表單，對方在「全部表單資料」、「數據分析」、「設備巡檢與保養紀錄」才看得到；沒勾的表單資料完全不會傳給對方。</div>' +
+        (inheritable ? '<div style="margin:10px 0 4px;display:flex;gap:14px;flex-wrap:wrap;font-size:14px"><label><input type="radio" name="vwM" value="inh"' + (inh ? ' checked' : '') + '> 跟隨職級預設</label><label><input type="radio" name="vwM" value="own"' + (inh ? '' : ' checked') + '> 個別設定</label></div>' : '') +
+        '<div id="vwG">' + G.filter(function (g) { return g[1].some(function (k) { return F.some(function (f) { return f.key === k; }); }); }).map(function (g) {
+          return '<div style="font-weight:800;font-size:13.5px;margin:12px 0 4px">' + g[0] + '</div>' + g[1].filter(function (k) { return F.some(function (f) { return f.key === k; }); }).map(function (k) { return chk('v:' + k, esc(nm(k)), on.indexOf(k) >= 0); }).join('');
+        }).join('') + '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="vwAll" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer">全選</button><button id="vwNone" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer">全不選</button></div>' +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button id="vwNo" style="border:none;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;background:#e2e8f0">取消</button><button id="vwOk" style="border:none;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;background:#0f766e;color:#fff">儲存</button></div></div>';
+      document.body.appendChild(ov2);
+      var q = function (sel) { return ov2.querySelector(sel); };
+      var boxes = function () { return [].slice.call(ov2.querySelectorAll('input[data-p^="v:"]')); };
+      var sync = function () { var dis = inheritable && q('input[name=vwM]:checked').value === 'inh'; q('#vwG').style.opacity = dis ? '.45' : '1'; boxes().forEach(function (b) { b.disabled = dis; b.parentNode.style.background = b.checked ? '#eff6ff' : '#fff'; }); };
+      boxes().forEach(function (b) { b.onchange = sync; });
+      if (inheritable) [].forEach.call(ov2.querySelectorAll('input[name=vwM]'), function (r) { r.onchange = sync; });
+      q('#vwAll').onclick = function () { boxes().forEach(function (b) { if (!b.disabled) b.checked = true; }); sync(); };
+      q('#vwNone').onclick = function () { boxes().forEach(function (b) { if (!b.disabled) b.checked = false; }); sync(); };
+      q('#vwX').onclick = q('#vwNo').onclick = function () { ov2.remove(); };
+      q('#vwOk').onclick = function () {
+        var inhNow = inheritable && q('input[name=vwM]:checked').value === 'inh';
+        var sel = boxes().filter(function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-p').slice(2); });
+        ov2.remove(); onSave(inhNow ? null : sel);
+      };
+      sync();
+    }
+    function openDefaults() {
+      var fv = (last && last.formview) || {}, ov3 = document.createElement('div'); ov3.className = 'alp-ov'; ov3.setAttribute('data-noedit', '1');
+      var F = allF(), R = ['sub', 'editor', 'senior'];
+      ov3.innerHTML = '<div class="alp-box" style="max-width:640px"><button class="alp-close" id="fdX">✕ 關閉</button><h3>📋 各職級預設可查看的表單</h3>' +
+        '<div class="alp-sub">設定每個職級預設能看哪些表單的資料。個別設定過的人不受影響。勾選後按「儲存」，對方重新整理資料就會套用。</div>' +
+        '<div style="overflow:auto;margin-top:10px"><table style="border-collapse:collapse;width:100%;font-size:13.5px"><tr><th style="text-align:left;padding:6px;border-bottom:2px solid #e5e7eb">表單</th>' + R.map(function (r) { return '<th style="padding:6px;border-bottom:2px solid #e5e7eb;color:' + RC[r] + '">' + RN[r] + '</th>'; }).join('') + '</tr>' +
+        F.map(function (f) { return '<tr><td style="padding:6px;border-bottom:1px solid #f1f5f9">' + esc(f.name) + '</td>' + R.map(function (r) { var v = fv[r]; var on = !v || v.indexOf(f.key) >= 0; return '<td style="text-align:center;border-bottom:1px solid #f1f5f9"><input type="checkbox" data-r="' + r + '" data-k="' + f.key + '"' + (on ? ' checked' : '') + ' style="width:18px;height:18px"></td>'; }).join('') + '</tr>'; }).join('') +
+        '</table></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button id="fdNo" style="border:none;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;background:#e2e8f0">取消</button><button id="fdOk" style="border:none;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;background:#0f766e;color:#fff">儲存</button></div></div>';
+      document.body.appendChild(ov3);
+      ov3.querySelector('#fdX').onclick = ov3.querySelector('#fdNo').onclick = function () { ov3.remove(); };
+      ov3.querySelector('#fdOk').onclick = function () {
+        var set = {}; R.forEach(function (r) { var sel = [].slice.call(ov3.querySelectorAll('input[data-r="' + r + '"]')).filter(function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-k'); }); set[r] = sel.length === F.length ? null : sel; });
+        post({ action: 'formview', token: tok(), set: set }).then(function (r) {
+          if (r && r.ok) { last.formview = r.defaults; ov3.remove(); draw(); toast('✅ 各職級預設已更新'); } else alert(r && r.error === 'readonly' ? '只有最高管理員可以設定。' : '儲存失敗（' + ((r && r.error) || '未知') + '）');
+        }).catch(function () { alert('無法連線雲端，請檢查網路。'); });
+      };
     }
     var IN = 'width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:10px;padding:9px 10px;font-size:14px;margin-top:6px;';
     function draw() {
@@ -1579,7 +1636,7 @@
       tabs.querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cur = b.getAttribute('data-t'); draw(); }; });
       var h = '';
       if (cur === 'pending') h = a.pending.length ? a.pending.map(function (x) { return card(x, true); }).join('') : '<div class="alp-empty">目前沒有待審核的申請。</div>';
-      if (cur === 'staff') h = '<div class="alp-sub" style="margin-top:8px;line-height:1.8">🎖️ <b>高階管理員</b>：修改內容、審核帳號、查看修改紀錄（由最高管理員指定，名額 <b style="color:' + (nS >= mx ? '#dc2626' : '#b45309') + '">' + nS + ' / ' + mx + '</b>）<br>🛠️ <b>次要管理員</b>：可修改網站內容與處理狀態，每次修改都會記錄是誰改的<br>👤 <b>內部人員</b>：可查看園區服務平台、廠商維護保養修繕紀錄、內部營運管理（只能看，不能下載）；可另外勾選「更新處理狀態／修改網站內容」</div>' + (staff.length ? staff.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有內部人員帳號。</div>');
+      if (cur === 'staff') h = '<div class="alp-sub" style="margin-top:8px;line-height:1.8">🎖️ <b>高階管理員</b>：修改內容、審核帳號、查看修改紀錄（由最高管理員指定，名額 <b style="color:' + (nS >= mx ? '#dc2626' : '#b45309') + '">' + nS + ' / ' + mx + '</b>）<br>🛠️ <b>次要管理員</b>：可修改網站內容與處理狀態，每次修改都會記錄是誰改的<br>👤 <b>內部人員</b>：可查看園區服務平台、廠商維護保養修繕紀錄、內部營運管理（只能看，不能下載）；可另外勾選「更新處理狀態／修改網站內容」</div>' + (boss() && a.allForms ? '<button id="fvDef" style="margin-top:8px;border:none;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer;background:#0f766e;color:#fff">📋 各職級預設可查看的表單</button>' : '') + (staff.length ? staff.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有內部人員帳號。</div>');
       if (cur === 'vendor') h = '<div class="alp-sub" style="margin-top:8px">廠商從首頁上方「廠商登入」進入，只能填寫勾選的保養單，看不到其他資料。</div>' + (vend.length ? vend.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有廠商帳號。</div>');
       if (cur === 'add') h = '<div class="alp-sub" style="margin-top:8px">不經申請直接建立帳號，建立後把 Email 與臨時密碼告訴對方即可登入。</div>' +
         '<select id="adR" style="' + IN + '"><option value="sub">👤 內部人員</option><option value="editor">🛠️ 次要管理員</option>' + (boss() ? '<option value="senior">🎖️ 高階管理員（名額 ' + nS + ' / ' + mx + '）</option>' : '') + '<option value="vendor">廠商</option></select>' +
@@ -1599,6 +1656,7 @@
         };
         return;
       }
+      var fvb = body.querySelector('#fvDef'); if (fvb) fvb.onclick = openDefaults;
       body.querySelectorAll('.acc').forEach(function (c) {
         var em = c.getAttribute('data-em'), role = c.getAttribute('data-role'), pending = cur === 'pending';
         var rs = c.querySelector('[data-rs]');
@@ -1622,6 +1680,7 @@
             if (f === 'approve') { var pm = readPerms(c, role); if (role === 'vendor' && !pm.forms.length && !confirm('沒有勾選任何保養單，這家廠商登入後將無法填寫。仍要核准？')) return; op({ op: 'approve', email: em, perms: pm, role: role }, '✅ 已核准，對方現在就可以登入'); }
             else if (f === 'reject') { if (confirm('拒絕 ' + em + ' 的申請？')) op({ op: 'reject', email: em }, '已拒絕'); }
             else if (f === 'toggle') op({ op: 'toggle', email: em }, '已更新');
+            else if (f === 'views') { var xx = last.list.filter(function (y) { return y.email === em; })[0]; if (xx) viewsModal(xx.name + ' 可查看的表單', xx.views, true, function (v) { op({ op: 'views', email: em, views: v }, v === null ? '✅ 已改回跟隨職級預設' : '✅ 可查看的表單已更新'); }); }
             else if (f === 'remove') { if (confirm('確定移除 ' + em + '？')) op({ op: 'remove', email: em }, '已移除'); }
             else if (f === 'reset') { var p = prompt('請輸入「' + em + '」的新密碼（至少 8 碼）：'); if (p === null) return; if (p.length < 8) { alert('密碼至少 8 碼。'); return; } op({ op: 'reset', email: em, hash: window.alpAcctHash(em, p) }, '✅ 密碼已重設，請告知對方'); }
           };
