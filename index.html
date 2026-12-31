@@ -762,13 +762,13 @@
                 <h1>園區服務平台 <span class=en>Park Service Platform</span> <span style="font-size:15px; color:var(--ios-blue); font-weight:700;">· 瑞芳園區 <span class=en>Ruifang Park</span></span></h1>
             </div>
             <div class="role-badge" id="roleBadge">
-                👥 租戶／訪客服務 <span class=en>Public Services</span>
+                👥 客戶／訪客服務 <span class=en>Public Services</span>
             </div>
         </div>
 
         <div class="auth-bar">
             <div class="auth-info">
-                <span class="user-name" id="userName">訪客 / 租戶模式 <span class=en>Visitor / Tenant Mode</span></span>
+                <span class="user-name" id="userName">訪客 / 客戶模式 <span class=en>Visitor / Customer Mode</span></span>
                 <span class="user-perm" id="userPerm">輸入 Email 登入後即可使用：園區報修、車輛通行申請、園區聯絡人登記、園區咖啡廳線上點餐 <span class="en en-b">Sign in with your email to use: repairs, vehicle access, contact registration, café ordering</span></span>
             </div>
             <div class="auth-btns"><button type="button" class="auth-btn vendor" id="vendorBtn">廠商登入 <span class=en>Vendor Login</span></button><button type="button" class="auth-btn" id="authBtn">內部人員登入 <span class=en>Staff Login</span></button></div>
@@ -859,7 +859,7 @@
                 <div class="menu-item" data-form="contact">
                     <div class="icon" style="background:#dcfce7; color:#15803d;">📇</div>
                     <div class="title">園區聯絡人登記 <span class=en>Contact Registration</span></div>
-                    <div class="desc">租戶聯絡人資料與通知職務維護 <span class=en>Tenant contacts and notification roles</span></div>
+                    <div class="desc">客戶聯絡人資料與通知職務維護 <span class=en>Customer contacts and notification roles</span></div>
                 </div>
                 <div class="menu-item" data-form="cafe">
                     <div class="icon" style="background:#fef3c7; color:#d97706;">☕</div>
@@ -948,7 +948,7 @@
                 <button type="button" class="back-btn btn-back">⬅ 返回選單 <span class=en>Back to Menu</span></button>
                 <div class="form-title">
                     <span>🔧 園區報修 <span class=en>Repair Request</span></span>
-                    <span style="font-size:12px; color:var(--ios-blue);">[訪客／租戶 Email 登入後使用] <span class=en>[Visitors / tenants after email sign-in]</span></span>
+                    <span style="font-size:12px; color:var(--ios-blue);">[訪客／客戶 Email 登入後使用] <span class=en>[Visitors / customers after email sign-in]</span></span>
                 </div>
                 <div id="qrLoc" class="qr-loc" style="display:none;"></div>
                 <div id="qrDone" class="qr-done" style="display:none;">
@@ -1116,11 +1116,15 @@
 
             <div id="contact" class="ios-card-form">
                 <button type="button" class="back-btn btn-back">⬅ 返回選單 <span class=en>Back to Menu</span></button>
-                <div class="form-title" style="color:#15803d;">📇 園區聯絡人登記（租戶聯絡人資料登記） <span class=en>Contact Registration (tenant contacts)</span></div>
+                <div class="form-title" style="color:#15803d;">📇 園區聯絡人登記（客戶聯絡人資料登記） <span class=en>Contact Registration (customer contacts)</span></div>
                 <form id="formContact">
                     <div class="ios-group">
-                        <label>公司 <span class=en>Company</span> <span class="req">*</span></label>
-                        <input type="text" id="c_main_company" class="ios-input" placeholder="請輸入貴公司完整名稱（例：永聯物流開發股份有限公司） / Full company name" required>
+                        <label>公司中文名稱 <span class=en>Company Name (Chinese)</span> <span class="req">*</span></label>
+                        <input type="text" id="c_main_company" class="ios-input" placeholder="請輸入貴公司完整中文名稱（例：永聯物流開發股份有限公司）" required>
+                    </div>
+                    <div class="grid-2col">
+                        <div class="ios-group"><label>公司英文名稱 <span class=en>Company Name (English)</span> <span class="req">*</span></label><input type="text" id="c_company_en" class="ios-input" placeholder="例：Ally Logistic Property Co., Ltd." autocapitalize="words" required></div>
+                        <div class="ios-group"><label>英文縮寫 <span class=en>Abbreviation</span> <span class="req">*</span></label><input type="text" id="c_company_abbr" class="ios-input" placeholder="例：ALP" maxlength="20" style="text-transform:uppercase" required></div>
                     </div>
 
                     <div class="field-hint" style="margin-bottom:10px;">每位聯絡人一張卡片：請填寫姓名、職稱、電話、Email，並選擇這個人是負責哪方面的窗口（例如行政、消防）。 <span class="en en-b">One card per person: fill in name, title, phone and email, and choose what this person is the contact for (e.g. admin, fire safety).</span></div>
@@ -1135,7 +1139,7 @@
                 <button type="button" class="back-btn btn-back">⬅ 返回選單 <span class=en>Back to Menu</span></button>
                 <div class="form-title" style="color:#d97706;">
                     <span>☕ 園區咖啡廳線上點餐 <span class=en>Park Café Online Ordering</span></span>
-                    <span style="font-size:12px; color:#d97706;">[訪客／租戶 Email 登入後使用] <span class=en>[Visitors / tenants after email sign-in]</span></span>
+                    <span style="font-size:12px; color:#d97706;">[訪客／客戶 Email 登入後使用] <span class=en>[Visitors / customers after email sign-in]</span></span>
                 </div>
 
                 <!-- ===== 咖啡廳營業與訂餐時間說明 ===== -->
@@ -1169,7 +1173,7 @@
 
                 <form id="formCafe">
                     <div class="grid-2col">
-                        <div class="ios-group"><label>公司名稱 / 租戶名稱 <span class=en>Company / Tenant</span> <span class="req">*</span></label><input type="text" id="f_company" class="ios-input" placeholder="例：永聯物流開發股份有限公司 / e.g. company name" required></div>
+                        <div class="ios-group"><label>公司名稱 / 客戶名稱 <span class=en>Company / Customer</span> <span class="req">*</span></label><input type="text" id="f_company" class="ios-input" placeholder="例：永聯物流開發股份有限公司 / e.g. company name" required></div>
                         <div class="ios-group"><label>取餐人姓名 <span class=en>Pickup Name</span> <span class="req">*</span></label><input type="text" id="f_name" class="ios-input" placeholder="請輸入取餐人姓名 / Pickup name" required></div>
                     </div>
                     <div class="ios-group"><label>聯絡電話 <span class=en>Phone</span> <span class="req">*</span></label><input type="tel" id="f_phone" class="ios-input" placeholder="0912-345-678" required></div>
@@ -2013,12 +2017,12 @@
     load();
   }
   window.alpOpenChangeLog = openChangeLog;
-  /* ---- 5d. 租戶登入名單與黑名單 ---- */
+  /* ---- 5d. 客戶登入名單與黑名單 ---- */
   function openGuests() {
     if (!tok()) { alert('尚未連上雲端，請登出後重新登入。'); return; }
     var ov = document.createElement('div'); ov.className = 'alp-ov';
     ov.innerHTML = '<div class="alp-box alp-dv"><button class="alp-close" id="guX">✕ 關閉</button><h3>📧 登入名單與黑名單</h3>' +
-      '<div class="alp-sub">租戶／訪客要先輸入 Email 登入才能填表。這裡可以看到有哪些 Email 登入過、送出過幾次，並封鎖亂填的人（封鎖後該 Email 或電話就無法再送出）。名單也存在 Google 試算表「租戶登入名單」分頁。</div>' +
+      '<div class="alp-sub">客戶／訪客要先輸入 Email 登入才能填表。這裡可以看到有哪些 Email 登入過、送出過幾次，並封鎖亂填的人（封鎖後該 Email 或電話就無法再送出）。名單也存在 Google 試算表「客戶登入名單」分頁。</div>' +
       '<div class="tools"><input id="guQ" placeholder="🔍 搜尋 Email…"><button id="guR" style="background:#e5e7eb;">↻ 重新整理</button></div>' +
       '<div class="bar" id="guT"></div><div id="guL"><div class="alp-empty">讀取中…</div></div></div>';
     document.body.appendChild(ov);
@@ -2186,8 +2190,8 @@
 
             const MSG_DEF = {
                 pageTitle: '永聯物流開發股份有限公司 園區服務平台 · 瑞芳園區 | ALP Ruifang Park Service Platform',
-                guestBadge: '👥 租戶／訪客服務 Public Services',
-                guestName: '訪客 / 租戶模式 Visitor / Tenant',
+                guestBadge: '👥 客戶／訪客服務 Public Services',
+                guestName: '訪客 / 客戶模式 Visitor / Customer',
                 guestPerm: '輸入 Email 登入後即可使用：園區報修、車輛通行申請、園區聯絡人登記、園區咖啡廳線上點餐\nSign in with your email to use: repairs, vehicle access, contacts, café ordering',
                 help: '園區管理中心 Park Management Office\n電話 Tel：02-8751-9639\n分機 Ext：2306、2307、2308、2309、1206\n服務時間：週一至週五 08:00–17:30（休息時間 12:00–13:30）\nHours: Mon–Fri 08:00–17:30 (break 12:00–13:30)',
                 forgot: '忘記密碼：\n請洽園區管理中心（02-8751-9639 轉分機）或您的系統管理員，由管理員協助重設密碼後，系統將寄送重設通知至您的公司信箱。',
@@ -3096,7 +3100,7 @@
             }
             function edOpenQr() {
                 if (editing) setEditMode(false, true);
-                const m = edModal('📱 報修 QR Code 產生器', '每一行輸入一個張貼位置（棟別,樓層），例如「B3,2F」。租戶用手機掃描後會直接打開報修表單，並自動帶入園區、棟別、樓層。網址請填「正式上線」的網址，不要用本機檔案路徑。');
+                const m = edModal('📱 報修 QR Code 產生器', '每一行輸入一個張貼位置（棟別,樓層），例如「B3,2F」。客戶用手機掃描後會直接打開報修表單，並自動帶入園區、棟別、樓層。網址請填「正式上線」的網址，不要用本機檔案路徑。');
                 const uI = edField(m.box, '正式上線的網頁網址', qrBase());
                 const pI = edField(m.box, '園區（會自動帶入表單）', '瑞芳園區');
                 const lI = edField(m.box, '張貼位置清單（棟別,樓層；一行一個）', 'A1,1F\nA2,1F\nB3,1F\nB5,1F\nB6,1F\nB7,1F\nB9,1F\nB10,1F', true);
@@ -3271,7 +3275,7 @@
                 const logs = getDB('logs');
                 logs.push({
                     "時間": new Date().toLocaleString(),
-                    "操作人員": loggedInUserEmail || "未登入（訪客／租戶）",
+                    "操作人員": loggedInUserEmail || "未登入（訪客／客戶）",
                     "角色": currentRole ? ROLE_LABEL[currentRole] : "—",
                     "操作內容": action
                 });
@@ -3401,7 +3405,7 @@
                 if (isAdmin) {
                     logAction('登出帳號：' + loggedInUserEmail);
                     applyGuestMode();
-                    alert('已登出內部人員身分，切換回訪客／租戶模式。');
+                    alert('已登出內部人員身分，切換回訪客／客戶模式。');
                 } else {
                     toggleLoginModal(true);
                 }
@@ -4050,6 +4054,8 @@
             document.getElementById('formContact').addEventListener('submit', function(e) {
                 e.preventDefault();
                 const companyName = document.getElementById('c_main_company').value.trim();
+                const companyEn = document.getElementById('c_company_en').value.trim();
+                const companyAbbr = document.getElementById('c_company_abbr').value.trim().toUpperCase();
                 const cards = document.querySelectorAll('.contact-entry-card');
                 const serialNo = generateSerialId('ALP-CON');
 
@@ -4063,6 +4069,8 @@
                         "聯絡人資料編號": serialNo,
                         "建立時間": new Date().toLocaleString(),
                         "公司": companyName,
+                        "公司英文名稱": companyEn,
+                        "英文縮寫": companyAbbr,
                         "姓名": card.querySelector('.ct-name').value,
                         "職稱": card.querySelector('.ct-title').value,
                         "部門": card.querySelector('.ct-dept').value || "未填",
@@ -5172,7 +5180,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
 </script>
 
 <script>
-/* ===== 租戶／訪客 Email 登入（不寄驗證碼，只記錄信箱）：登入後才能填寫報修、車輛、聯絡人、點餐 ===== */
+/* ===== 客戶／訪客 Email 登入（不寄驗證碼，只記錄信箱）：登入後才能填寫報修、車輛、聯絡人、點餐 ===== */
 (function () {
   var GAS = 'https://script.google.com/macros/s/AKfycbzcHrHSEVzuMCh8Q-t85OyrtVKgED3k-4XgTn7IKplrl-xhciBHXqd7MilLGb4HKsRw/exec';
   var GK = 'alp_guest';
