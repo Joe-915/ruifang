@@ -1362,6 +1362,13 @@
     .dv-bulk button { border: none; border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 800; background: #dc2626; color: #fff; cursor: pointer; }
     .dv-nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px; padding: 8px 10px; margin: 0 0 10px; }
     .dv-nav .dv-who { font-size: 13px; font-weight: 800; color: #374151; margin-right: 2px; }
+    .dv-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    .dv-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; border: 1px solid #e5e7eb; background: #fff; border-radius: 14px; padding: 12px 14px; cursor: pointer; font-family: inherit; }
+    .dv-tile:hover { border-color: #2563eb; box-shadow: 0 4px 14px rgba(37,99,235,.14); }
+    .dv-tile .ic { font-size: 26px; line-height: 1; } .dv-tile b { font-size: 15.5px; color: #111827; } .dv-tile .ct { font-size: 13px; color: #374151; font-weight: 700; }
+    .dv-tile .pd { font-size: 12px; font-weight: 800; color: #b91c1c; background: #fee2e2; border-radius: 999px; padding: 2px 9px; } .dv-tile .ok { font-size: 12px; color: #15803d; font-weight: 700; }
+    .dv-tile small { font-size: 11.5px; color: #6b7280; } .dv-tile.zero { opacity: .55; } .dv-tile.all { background: #f8fafc; border-style: dashed; }
+    .dv-ptitle { font-weight: 800; font-size: 14.5px; color: #374151; margin: 2px 0 4px; } .dv-cur { font-weight: 900; font-size: 17px; color: #111827; margin-left: 8px; }
     .dv-nav button { border: none; border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 800; color: #fff; cursor: pointer; }
     #alpCloud .ac-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     #alpCloud .ac-head b { font-size: 17px; }
@@ -1758,7 +1765,7 @@
       '<div class="tools"><input id="dvQ" placeholder="🔍 搜尋公司、姓名、車牌、編號…"><button id="dvR" style="background:#e5e7eb;">↻ 重新整理</button><button id="dvX2" style="background:#16a34a;color:#fff;">⬇ 下載 Excel</button><a id="dvS" target="_blank" style="background:#1f2937;color:#fff;">開啟試算表</a></div>' +
       '<div class="dv-nav" id="dvNav"></div><div class="bar" id="dvT"></div><div class="bar" id="dvF"></div><div id="dvL"><div class="alp-empty">讀取中…</div></div></div>';
     document.body.appendChild(ov);
-    var cur = { key: key || 'all', st: 'all', q: '' }, ro = isSub() && !subEdit();
+    var cur = { key: key && key !== 'all' ? key : 'pick', st: 'all', q: '' }, ro = isSub() && !subEdit();
     if (isSub()) {
       ov.querySelector('.alp-sub').textContent = ro ? '客戶送出的全部資料（唯讀檢視）。處理狀態由最高管理員更新。' : '客戶送出的全部資料。您可以更新「處理狀態／負責同事／處理備註」。';
       ov.querySelector('#dvS').style.display = 'none';
@@ -1801,10 +1808,24 @@
       if (!data) { $('dvL').innerHTML = '<div class="alp-empty">無法讀取資料</div>'; return; }
       if (data.url) ov.querySelector('#dvS').href = data.url;
       var all = []; data.sheets.forEach(function (s) { all = all.concat(rowsOf(s)); });
-      var tabs = [['all', '全部', all.length]].concat(data.sheets.map(function (s) { return [s.key, s.name, s.rows.length]; }));
-      $('dvT').innerHTML = tabs.map(function (t) { return '<button class="chip' + (cur.key === t[0] ? ' on' : '') + '" data-k="' + esc(t[0]) + '">' + esc(t[1]) + ' (' + t[2] + ')</button>'; }).join('');
-      $('dvT').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cur.key = b.getAttribute('data-k'); draw(); }; });
-      $('dvF').innerHTML = [['all', '全部狀態']].concat(STATUS.map(function (s) { return [s, s]; })).map(function (t) { return '<button class="chip' + (cur.st === t[0] ? ' on' : '') + '" data-s="' + esc(t[0]) + '">' + esc(t[1]) + '</button>'; }).join('');
+      var DVI = { repair: '🔧', plate: '🚗', contact: '📇', cafe: '☕', maint: '🧰', vendor: '🛠️', v_entry: '📋', v_gen: '⚡', v_ac: '❄️', v_lift: '🛗', v_sew: '💧', v_fix: '🛠️' };
+      var pick = cur.key === 'pick';
+      $('dvF').style.display = pick ? 'none' : ''; $('dvQ').style.display = pick ? 'none' : '';
+      if (pick) {
+        $('dvT').innerHTML = '<div class="dv-ptitle">👇 請先點選要查看的表單</div>';
+        $('dvL').innerHTML = '<div class="dv-pick">' + data.sheets.map(function (s) {
+          var rs = rowsOf(s), op = rs.filter(function (o) { return (o['處理狀態'] || '待處理') === '待處理'; }).length, lt = rs.map(function (o) { return String(o['收到時間'] || ''); }).sort().pop() || '—';
+          return '<button class="dv-tile' + (rs.length ? '' : ' zero') + '" data-k="' + esc(s.key) + '"><span class="ic">' + (DVI[s.key] || '📄') + '</span><b>' + esc(s.name) + '</b><span class="ct">共 ' + rs.length + ' 筆</span>' + (op ? '<span class="pd">待處理 ' + op + ' 筆</span>' : '<span class="ok">✔ 沒有待處理</span>') + '<small>最近送單：' + esc(lt) + '</small></button>';
+        }).join('') + '<button class="dv-tile all" data-k="all"><span class="ic">🔎</span><b>全部表單一起搜尋</b><small>跨表單找公司、姓名、車牌、編號</small></button></div>';
+        $('dvL').querySelectorAll('.dv-tile').forEach(function (b) { b.onclick = function () { cur.key = b.getAttribute('data-k'); cur.st = 'all'; draw(); }; });
+        return;
+      }
+      var cs = data.sheets.filter(function (s) { return s.key === cur.key; })[0];
+      $('dvT').innerHTML = '<button class="chip" id="dvBack" style="background:#eef2ff;border-color:#c7d2fe;color:#3730a3">← 選擇其他表單</button><span class="dv-cur">' + (cur.key === 'all' ? '🔎 全部表單' : (DVI[cur.key] || '📄') + ' ' + esc(cs ? cs.name : cur.key)) + '</span>';
+      $('dvBack').onclick = function () { cur.key = 'pick'; cur.q = ''; $('dvQ').value = ''; draw(); };
+      var base = all.filter(function (o) { return cur.key === 'all' || o._key === cur.key; }), sc = {};
+      base.forEach(function (o) { var st = o['處理狀態'] || '待處理'; sc[st] = (sc[st] || 0) + 1; });
+      $('dvF').innerHTML = [['all', '全部狀態', base.length]].concat(STATUS.map(function (s) { return [s, s, sc[s] || 0]; })).map(function (t) { return '<button class="chip' + (cur.st === t[0] ? ' on' : '') + '" data-s="' + esc(t[0]) + '">' + esc(t[1]) + ' (' + t[2] + ')</button>'; }).join('');
       $('dvF').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cur.st = b.getAttribute('data-s'); draw(); }; });
       var list = all.filter(function (o) {
         if (cur.key !== 'all' && o._key !== cur.key) return false;
@@ -1816,12 +1837,12 @@
       var boss = document.body.classList.contains('alp-admin');
       $('dvL').innerHTML = (boss ? '<div class="dv-bulk"><span>🗑 最高管理員：可刪除測試資料</span><button id="dvDelAll">刪除目前篩選出的全部 ' + list.length + ' 筆</button></div>' : '') + list.slice(0, 300).map(function (o, i) {
         var st = o['處理狀態'] || '待處理', si = STATUS.indexOf(st);
-        var fields = o._h.filter(function (h) { return LEAD.indexOf(h) < 0 && h !== '_A4' && String(o[h] || '').trim(); }).map(function (h) {
+        var fields = o._h.filter(function (h) { return LEAD.indexOf(h) < 0 && h !== '_A4' && !/^(申請時間|登記時間|建立時間|訂購時間|記錄時間|簽收時間)$/.test(h) && String(o[h] || '').trim(); }).map(function (h) {
           var v = String(o[h]);
           var cell = h === '照片連結' ? v.split(/\n/).map(function (u, j) { return /^https?:/.test(u) ? '<a href="' + esc(u) + '" target="_blank">📷 照片 ' + (j + 1) + '</a>' : esc(u); }).join('　') : esc(v);
           return '<dt>' + esc(h) + '</dt><dd>' + cell + '</dd>';
         }).join('');
-        return '<div class="alp-card s' + (si < 0 ? 0 : si) + '" data-i="' + i + '"><div class="top"><span><span class="tag">' + esc(o._sheet) + '</span>　<span class="time">' + esc(o['收到時間']) + '</span></span>' +
+        return '<div class="alp-card s' + (si < 0 ? 0 : si) + '" data-i="' + i + '"><div class="top"><span><span class="tag">' + esc(o._sheet) + '</span>　<span class="time">🕒 送單時間 ' + esc(o['收到時間']) + '</span></span>' +
           '<select class="st">' + STATUS.map(function (s) { return '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
           '<div class="mg"><input class="ow" placeholder="負責同事" value="' + esc(o['負責同事']) + '"><input class="nt" placeholder="處理備註" value="' + esc(o['處理備註']) + '"></div>' +
           ((canBlock() && (o['登入Email'] || phonesOf(o).length) && VK.indexOf(o._key) < 0) || boss ? '<div style="text-align:right;margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">' +
@@ -5365,6 +5386,11 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
 .wd-card h5 { margin: 0 0 8px; font-size: 15px; color: #f1f5f9; } .wd-card h5 small { font-size: 12px; color: #64748b; font-weight: 600; margin-left: 6px; }
 .wd-t { width: 100%; border-collapse: collapse; font-size: 13.5px; } .wd-t th { color: #64748b; font-weight: 700; text-align: left; padding: 4px 6px; border-bottom: 1px solid #1e293b; font-size: 12px; }
 .wd-t td { padding: 5px 6px; border-bottom: 1px solid #16213a; color: #e2e8f0; } .wd-t td.n { color: #475569; width: 22px; } .wd-t td.v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wd-h { margin: 26px 0 8px; font-size: 18px; font-weight: 900; color: #f8fafc; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; border-bottom: 1px solid #1e293b; padding-bottom: 6px; } .wd-h small { color: #64748b; font-size: 12.5px; font-weight: 600; }
+.wd-mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 6px 0 12px; } .wd-mini div { background: #111a2e; border: 1px solid #1e293b; border-left: 5px solid #38bdf8; border-radius: 12px; padding: 8px 12px; } .wd-mini span { display: block; font-size: 12.5px; color: #94a3b8; } .wd-mini b { font-size: 24px; color: #f8fafc; } .wd-mini .warn { border-left-color: #f59e0b; } .wd-mini .bad { border-left-color: #ef4444; } .wd-mini .bad b { color: #fca5a5; }
+.wd-prog { display: flex; height: 22px; border-radius: 11px; overflow: hidden; background: #1e293b; margin: 6px 0 10px; } .wd-prog i { display: block; height: 100%; }
+.wd-leg { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: #cbd5e1; } .wd-leg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; } .wd-leg b { color: #f8fafc; }
+.wd-rate { margin-top: 10px; font-size: 14px; color: #94a3b8; } .wd-rate b { font-size: 22px; color: #4ade80; margin: 0 4px; }
 .wd-pie { display: flex; justify-content: center; margin: 2px 0 8px; } .wd-t td.n i.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .wd-t td.bar { width: 28%; } .wd-t td.bar i { display: block; height: 8px; border-radius: 4px; background: #38bdf8; }
 .wd-m th, .wd-m td, .wd-m td.v { text-align: center; } .wd-m td:first-child { text-align: left; white-space: nowrap; } .wd-m th.we { color: #f87171; } .wd-m td.z { color: #334155; } .wd-m td.tot { color: #facc15; font-weight: 800; } .wd-m tr.sum td { border-top: 2px solid #334155; font-weight: 800; color: #38bdf8; }
@@ -5601,6 +5627,47 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
       svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8) + '" fill="#94a3b8" font-size="10.5" text-anchor="middle">' + esc(b.l) + '</text>'; });
     return '<div class="wd-card wd-wide"><h5>' + esc(title) + '</h5><div style="overflow:auto">' + svg + '</svg></div></div>';
   }
+  function miniHTML(a) { return '<div class="wd-mini">' + a.map(function (x) { return '<div class="' + (x[2] === 2 ? 'bad' : x[2] ? 'warn' : '') + '"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div>'; }
+  function listHTML(title, map, unit) {
+    var ks = Object.keys(map).sort(function (a, b) { return map[b] - map[a] || a.localeCompare(b); }); if (!ks.length) return '';
+    var top = map[ks[0]] || 1, tot = ks.reduce(function (s, k) { return s + map[k]; }, 0);
+    return '<div class="wd-card"><h5>' + esc(title) + ' <small>共 ' + tot + ' ' + unit + '</small></h5><table class="wd-t">' + ks.map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="v"><b>' + map[k] + '</b> ' + unit + '</td><td class="bar"><i style="width:' + Math.round(map[k] * 100 / top) + '%"></i></td></tr>'; }).join('') + '</table></div>';
+  }
+  function itemHTML(o, now) {
+    var a = now - o._t, cls = a > 864e5 ? ' late' : a > 144e5 ? ' warn' : '';
+    return '<div class="wr-item' + cls + '"><span class="tg" style="background:' + catOf(o._key)[2] + '">' + esc(o._sheet) + '</span><span class="tx">' + esc(who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + esc(o['處理狀態'] || '待處理') + '・' + ago(a) + '</span></div>';
+  }
+  /* ① 目前狀況：不受期間影響，永遠顯示「現在」 */
+  function secNow(cat, all) {
+    var now = new Date(), t0 = dayStart(now), isOpen = function (o) { return DONE.indexOf(o['處理狀態'] || '待處理') < 0; };
+    var h = '<div class="wd-h">① 目前狀況 <small>現在的即時情況（不受上方期間影響）</small></div>';
+    if (cat === 'cafe') {
+      var td = all.filter(function (o) { return +o._d === +t0; }), meal = {}, dr = {}, n = 0, op = td.filter(isOpen).length;
+      td.forEach(function (o) { var it = cafeItems(o); it.meals.forEach(function (m) { tally(meal, m.name, m.qty); n += m.qty; }); it.drinks.forEach(function (d) { tally(dr, d.name, d.qty); }); });
+      h += miniHTML([['今天取餐的訂單', td.length + ' 筆'], ['今天要出的餐', n + ' 份'], ['還沒處理完的訂單', op + ' 筆', op ? 1 : 0]]);
+      return h + (td.length ? '<div class="wd-grid">' + listHTML('🍱 今日出餐清單（主餐）', meal, '份') + listHTML('🥤 今日單點飲料', dr, '杯') + '</div>' : '<div class="wr-empty">今天沒有要取餐的訂單</div>');
+    }
+    if (cat === 'vendor') {
+      var tv = all.filter(function (o) { return o._t >= t0; }).sort(function (a, b) { return b._t - a._t; }), co = {};
+      tv.forEach(function (o) { co[o['填寫廠商'] || who(o) || '—'] = 1; });
+      h += miniHTML([['今天送出的廠商表單', tv.length + ' 份'], ['今天進場的廠商', Object.keys(co).length + ' 家']]);
+      return h + '<div class="wr-card"><div class="wr-list">' + (tv.length ? tv.map(function (o) { return '<div class="wr-item"><span class="tg" style="background:#facc15">' + esc(o._sheet) + '</span><span class="tx">' + esc(o['填寫廠商'] || who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + pad(o._t.getHours()) + ':' + pad(o._t.getMinutes()) + '</span></div>'; }).join('') : '<div class="wr-empty">今天還沒有廠商送出表單</div>') + '</div></div>';
+    }
+    var open = all.filter(isOpen).sort(function (a, b) { return a._t - b._t; });
+    var np = open.filter(function (o) { return (o['處理狀態'] || '待處理') === '待處理'; }).length, late = open.filter(function (o) { return now - o._t > 864e5; }).length;
+    h += miniHTML([['還沒處理完', open.length + ' 件', open.length ? 1 : 0], ['待處理（還沒有人接）', np + ' 件', np ? 1 : 0], ['處理中', (open.length - np) + ' 件'], ['超過 24 小時未完成', late + ' 件', late ? 2 : 0]]);
+    return h + '<div class="wr-card"><h4>📋 未完成清單 <small>最久的排最上面　🟡 超過 4 小時　🔴 超過 24 小時</small></h4><div class="wr-list">' + (open.length ? open.slice(0, 30).map(function (o) { return itemHTML(o, now); }).join('') : '<div class="wr-empty">✅ 目前沒有未完成的案件</div>') + '</div></div>';
+  }
+  /* ② 處理進度 */
+  function progHTML(rows) {
+    if (!rows.length) return '<div class="wr-empty">這段期間沒有資料</div>';
+    var SL = [['待處理', '#f59e0b'], ['處理中', '#38bdf8'], ['已完成', '#22c55e'], ['取消', '#64748b'], ['無效', '#ef4444']], cnt = {}, tot = rows.length;
+    rows.forEach(function (o) { var st = o['處理狀態'] || '待處理'; cnt[st] = (cnt[st] || 0) + 1; });
+    var fin = cnt['已完成'] || 0, valid = tot - (cnt['取消'] || 0) - (cnt['無效'] || 0), p = valid ? Math.round(fin * 100 / valid) : 0;
+    return '<div class="wd-card"><div class="wd-prog">' + SL.map(function (x) { return cnt[x[0]] ? '<i style="width:' + (cnt[x[0]] * 100 / tot) + '%;background:' + x[1] + '" title="' + x[0] + ' ' + cnt[x[0]] + ' 筆"></i>' : ''; }).join('') + '</div>' +
+      '<div class="wd-leg">' + SL.map(function (x) { var v = cnt[x[0]] || 0; return '<span><i style="background:' + x[1] + '"></i>' + x[0] + ' <b>' + v + '</b> 筆（' + Math.round(v * 100 / tot) + '%）</span>'; }).join('') + '</div>' +
+      '<div class="wd-rate">完成率<b>' + (valid ? p + '%' : '—') + '</b>已完成 ' + fin + ' 筆／有效 ' + valid + ' 筆（共 ' + tot + ' 筆，取消與無效不列入）</div></div>';
+  }
   function drawDetail() {
     var c = CAT.filter(function (x) { return x[0] === detail.cat; })[0]; if (!c) { detail = null; return draw(); }
     var all = []; (last.sheets || []).forEach(function (s) { if (c[3].indexOf(s.key) >= 0) all = all.concat(rowsOf(s)); });
@@ -5642,23 +5709,27 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
       var done = rows.filter(function (o) { return DONE.indexOf(o['處理狀態'] || '待處理') >= 0; }).length;
       var pend2 = rows.filter(function (o) { return DONE.indexOf(o['處理狀態'] || '待處理') < 0; }).length;
       kp = [['總筆數', rows.length, prev.length, '筆']];
-      if (detail.cat !== 'vendor' && detail.cat !== 'other') kp.push(['已完成／取消／無效', done, null, '筆'], ['未完成', pend2, null, '筆'], ['完成率', rows.length ? Math.round(done * 100 / rows.length) + '%' : '—', null, '']);
-      var order = Object.keys(cols).sort(function (a, b) { return (a === mcol ? -1 : b === mcol ? 1 : 0) || (/處理狀態/.test(a) ? 1 : /處理狀態/.test(b) ? -1 : 0); });
+      var order = Object.keys(cols).filter(function (k) { return !/處理狀態/.test(k); }).sort(function (a, b) { return a === mcol ? -1 : b === mcol ? 1 : 0; });
       dims = order.map(function (h) { return tableHTML(h, cols[h], '筆', /公司|廠商/.test(h) ? 20 : 30); });
       detail._mcol = mcol;
     }
     var gb = GRAN.map(function (g) { return '<button data-g="' + g[0] + '"' + (detail.gran === g[0] ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('');
     var h = '<div class="wd-top"><button id="wdBack">← 返回總覽</button><div class="wd-title" style="--c:' + c[2] + '">' + c[1] + ' 詳細分析</div>' +
       '<div class="wd-seg">' + gb + '</div><div class="wd-nav"><button id="wdPrev">‹ 上一' + GRAN.filter(function (g) { return g[0] === detail.gran; })[0][1] + '</button><b>' + r.label + '</b><button id="wdNext">下一' + GRAN.filter(function (g) { return g[0] === detail.gran; })[0][1] + ' ›</button><button id="wdNow">回到本' + GRAN.filter(function (g) { return g[0] === detail.gran; })[0][1] + '</button></div></div>';
-    h += '<div class="wr-kpis">' + kp.map(function (k) {
+    var kpH = '<div class="wr-kpis">' + kp.map(function (k) {
       var diff = k[2] === null || k[2] === undefined || typeof k[1] !== 'number' ? '&nbsp;' : (k[2] === 0 ? (k[1] ? '上一期 0' : '與上一期相同') : ((k[1] - k[2] >= 0 ? '▲ ' : '▼ ') + Math.abs(Math.round((k[1] - k[2]) * 100 / k[2])) + '%（上一期 ' + k[2] + '）'));
       return '<div class="wr-kpi" style="--c:' + c[2] + '"><div class="l">' + k[0] + '</div><div class="n">' + k[1] + '</div><div class="s">' + diff + '</div></div>';
     }).join('') + '</div>';
-    if (!rows.length) h += '<div class="wr-msg">這段期間（' + r.label + '）沒有資料。可以按上方「‹ 上一' + GRAN.filter(function (g) { return g[0] === detail.gran; })[0][1] + '」往前看。</div>';
+    var GN = GRAN.filter(function (g) { return g[0] === detail.gran; })[0][1];
+    h += secNow(detail.cat, all);
+    h += '<div class="wd-h">② 處理進度 <small>' + r.label + '・這段期間送出的單子處理到哪裡</small></div>' + progHTML(rows);
+    h += '<div class="wd-h">③ 內容分析 <small>' + r.label + '・每一項的數量與占比</small></div>' + kpH;
+    if (!rows.length) h += '<div class="wr-msg">這段期間（' + r.label + '）沒有資料。可以按上方「‹ 上一' + GN + '」往前看。</div>';
     else {
-      h += '<div class="wd-grid">' + barsHTML((detail.gran === 'day' ? '每小時' : detail.gran === 'week' || detail.gran === 'month' ? '每天' : '每月') + (detail.cat === 'cafe' ? '餐點份數' : '筆數') + (detail.cat === 'cafe' ? '（依取餐日期）' : ''), B, V, unit);
+      h += '<div class="wd-grid">' + dims.join('') + '</div>';
+      h += '<div class="wd-h">④ 時間分布 <small>' + r.label + '・' + (detail.gran === 'day' ? '每小時' : detail.gran === 'week' || detail.gran === 'month' ? '每天' : '每月') + '的數量</small></div><div class="wd-grid">' + barsHTML((detail.gran === 'day' ? '每小時' : detail.gran === 'week' || detail.gran === 'month' ? '每天' : '每月') + (detail.cat === 'cafe' ? '餐點份數（依取餐日期）' : '筆數'), B, V, unit);
       if (detail.gran !== 'day') h += matrixHTML((detail.cat === 'cafe' ? '主餐與單點飲料' : (detail._mcol || '項目')) + ' × 星期', mat, detail.cat === 'cafe' ? '份／杯' : '筆');
-      h += dims.join('') + '</div>';
+      h += '</div>';
     }
     ov.querySelector('#wrBody').innerHTML = h;
     var q = function (s) { return ov.querySelector(s); };
