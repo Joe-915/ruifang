@@ -1408,7 +1408,14 @@
     .alp-dv .tools input { flex: 1; min-width: 160px; border: 1px solid #d1d5db; border-radius: 10px; padding: 8px 10px; font-size: 14px; }
     .alp-dv .tools button, .alp-dv .tools a { border: none; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 800; cursor: pointer; text-decoration: none; }
     .alp-card { border: 1px solid #e5e7eb; border-left: 6px solid #9ca3af; border-radius: 12px; padding: 10px 12px; margin-top: 10px; background: #fff; }
-    .alp-card.s0 { border-left-color: #dc2626; } .alp-card.s1 { border-left-color: #d97706; } .alp-card.s2 { border-left-color: #16a34a; } .alp-card.s3 { border-left-color: #9ca3af; }
+    .alp-card.nost { border-left-color: #a78bfa !important; } .alp-card.nost .st, .alp-card.nost .mg { display: none !important; }
+    .alp-card.s0 { border-left-color: #dc2626; } .alp-card.s1 { border-left-color: #2563eb; } .alp-card.s2 { border-left-color: #16a34a; } .alp-card.s3 { border-left-color: #9ca3af; } .alp-card.s4 { border-left-color: #4b5563; }
+    .alp-card .st { font-weight: 800; border-width: 1.5px; } .alp-card.s0 .st { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; } .alp-card.s1 .st { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; } .alp-card.s2 .st { background: #f0fdf4; color: #15803d; border-color: #86efac; } .alp-card.s3 .st, .alp-card.s4 .st { background: #f3f4f6; color: #4b5563; }
+    .alp-dv .chip i.sd { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+    .dv-nav button { background: #fff !important; color: #374151 !important; border: 1px solid #d1d5db !important; font-weight: 700 !important; }
+    .dv-nav button:hover { border-color: #2563eb !important; color: #1d4ed8 !important; }
+    .dv-grp { grid-column: 1 / -1; font-size: 13px; font-weight: 800; color: #6b7280; margin: 8px 0 -2px; padding-bottom: 4px; border-bottom: 1px solid #e5e7eb; }
+    .dv-sort { margin-left: auto; font-size: 12.5px; color: #6b7280; display: inline-flex; gap: 4px; align-items: center; }
     .alp-card .top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
     .alp-card .tag { background: #eef2ff; color: #3730a3; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 800; }
     .alp-card .time { font-size: 12.5px; color: #6b7280; }
@@ -1520,6 +1527,7 @@
   var SX = 'alp_sub_export', SE = 'alp_sub_edit';
   function subEdit() { try { return sessionStorage.getItem(SE) === '1'; } catch (e) { return false; } }
   function isSub() { return document.body.classList.contains('alp-sub'); }
+  window.alpCanEditStatus = function () { return !(isSub() && !subEdit()); };
   function subExp() { try { return sessionStorage.getItem(SX) === '1'; } catch (e) { return false; } }
   window.alpSubExport = subExp;
   window.alpCloudApply = function (email, name, hash, role) { return post({ action: 'apply', email: email, name: name, hash: hash, role: role === 'editor' ? 'editor' : 'sub' }); };
@@ -1788,7 +1796,7 @@
         ['vi', '👁️ 項目顯示設定', '#0369a1', adm],
         ['hm', '🏠 回到首頁', '#475569', true]].filter(function (x) { return x[3]; });
       var nv = ov.querySelector('#dvNav');
-      nv.innerHTML = '<span class="dv-who">' + who + '　可前往：</span>' + items.map(function (x) { return '<button data-n="' + x[0] + '" style="background:' + x[2] + '">' + x[1] + '</button>'; }).join('');
+      nv.innerHTML = '<span class="dv-who">' + who + '　其他功能：</span>' + items.map(function (x) { return '<button data-n="' + x[0] + '" style="background:' + x[2] + '">' + x[1] + '</button>'; }).join('');
       nv.querySelectorAll('[data-n]').forEach(function (b) {
         b.onclick = function () {
           var k = b.getAttribute('data-n');
@@ -1813,10 +1821,15 @@
       $('dvF').style.display = pick ? 'none' : ''; $('dvQ').style.display = pick ? 'none' : '';
       if (pick) {
         $('dvT').innerHTML = '<div class="dv-ptitle">👇 請先點選要查看的表單</div>';
-        $('dvL').innerHTML = '<div class="dv-pick">' + data.sheets.map(function (s) {
+        var GRP = [['🏢 客戶送出的表單', ['repair', 'plate', 'contact', 'cafe']], ['🧰 內部紀錄', ['maint']], ['🛠️ 廠商表單', ['v_entry', 'v_gen', 'v_ac', 'v_lift', 'v_sew', 'v_fix', 'vendor']]];
+        var used = {}, ordered = [];
+        GRP.forEach(function (g) { var ss = g[1].map(function (k) { return data.sheets.filter(function (s) { return s.key === k; })[0]; }).filter(Boolean); if (ss.length) { ordered.push({ grp: g[0] }); ss.forEach(function (s) { used[s.key] = 1; ordered.push(s); }); } });
+        var rest = data.sheets.filter(function (s) { return !used[s.key]; }); if (rest.length) { ordered.push({ grp: '📄 其他' }); ordered = ordered.concat(rest); }
+        $('dvL').innerHTML = '<div class="dv-pick">' + ordered.map(function (s) {
+          if (s.grp) return '<div class="dv-grp">' + s.grp + '</div>';
           var rs = rowsOf(s), op = rs.filter(function (o) { return (o['處理狀態'] || '待處理') === '待處理'; }).length, lt = rs.map(function (o) { return String(o['收到時間'] || ''); }).sort().pop() || '—';
-          return '<button class="dv-tile' + (rs.length ? '' : ' zero') + '" data-k="' + esc(s.key) + '"><span class="ic">' + (DVI[s.key] || '📄') + '</span><b>' + esc(s.name) + '</b><span class="ct">共 ' + rs.length + ' 筆</span>' + (op ? '<span class="pd">待處理 ' + op + ' 筆</span>' : '<span class="ok">✔ 沒有待處理</span>') + '<small>最近送單：' + esc(lt) + '</small></button>';
-        }).join('') + '<button class="dv-tile all" data-k="all"><span class="ic">🔎</span><b>全部表單一起搜尋</b><small>跨表單找公司、姓名、車牌、編號</small></button></div>';
+          return '<button class="dv-tile' + (rs.length ? '' : ' zero') + '" data-k="' + esc(s.key) + '"><span class="ic">' + (DVI[s.key] || '📄') + '</span><b>' + esc(s.name) + '</b><span class="ct">共 ' + rs.length + ' 筆</span>' + (s.key === 'cafe' ? '' : op ? '<span class="pd">待處理 ' + op + ' 筆</span>' : '<span class="ok">✔ 沒有待處理</span>') + '<small>最近送單：' + esc(lt) + '</small></button>';
+        }).join('') + '<div class="dv-grp">🔎 找不到在哪張表？</div><button class="dv-tile all" data-k="all"><span class="ic">🔎</span><b>全部表單一起搜尋</b><small>跨表單找公司、姓名、車牌、編號</small></button></div>';
         $('dvL').querySelectorAll('.dv-tile').forEach(function (b) { b.onclick = function () { cur.key = b.getAttribute('data-k'); cur.st = 'all'; draw(); }; });
         return;
       }
@@ -1825,14 +1838,22 @@
       $('dvBack').onclick = function () { cur.key = 'pick'; cur.q = ''; $('dvQ').value = ''; draw(); };
       var base = all.filter(function (o) { return cur.key === 'all' || o._key === cur.key; }), sc = {};
       base.forEach(function (o) { var st = o['處理狀態'] || '待處理'; sc[st] = (sc[st] || 0) + 1; });
-      $('dvF').innerHTML = [['all', '全部狀態', base.length]].concat(STATUS.map(function (s) { return [s, s, sc[s] || 0]; })).map(function (t) { return '<button class="chip' + (cur.st === t[0] ? ' on' : '') + '" data-s="' + esc(t[0]) + '">' + esc(t[1]) + ' (' + t[2] + ')</button>'; }).join('');
-      $('dvF').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cur.st = b.getAttribute('data-s'); draw(); }; });
+      $('dvF').style.display = cur.key === 'cafe' ? 'none' : ''; if (cur.key === 'cafe') { cur.st = 'all'; cur.sort = 'new'; }
+      var SCOL = { '待處理': '#dc2626', '處理中': '#2563eb', '已完成': '#16a34a', '取消': '#9ca3af', '無效': '#4b5563' };
+      if (!cur.sort) cur.sort = 'todo';
+      $('dvF').innerHTML = [['all', '全部狀態', base.length]].concat(STATUS.map(function (s) { return [s, s, sc[s] || 0]; })).map(function (t) { return '<button class="chip' + (cur.st === t[0] ? ' on' : '') + '" data-s="' + esc(t[0]) + '">' + (SCOL[t[0]] ? '<i class="sd" style="background:' + SCOL[t[0]] + '"></i>' : '') + esc(t[1]) + ' (' + t[2] + ')</button>'; }).join('') +
+        '<span class="dv-sort">排序：<button class="chip' + (cur.sort === 'todo' ? ' on' : '') + '" data-o="todo">未完成的在前</button><button class="chip' + (cur.sort === 'new' ? ' on' : '') + '" data-o="new">最新的在前</button></span>';
+      $('dvF').querySelectorAll('.chip[data-s]').forEach(function (b) { b.onclick = function () { cur.st = b.getAttribute('data-s'); draw(); }; });
+      $('dvF').querySelectorAll('.chip[data-o]').forEach(function (b) { b.onclick = function () { cur.sort = b.getAttribute('data-o'); draw(); }; });
       var list = all.filter(function (o) {
         if (cur.key !== 'all' && o._key !== cur.key) return false;
         if (cur.st !== 'all' && (o['處理狀態'] || '待處理') !== cur.st) return false;
         if (cur.q) { var txt = o._h.map(function (h) { return o[h]; }).join(' ').toLowerCase(); if (txt.indexOf(cur.q) < 0) return false; }
         return true;
-      }).sort(function (a, b) { return String(b['收到時間']).localeCompare(String(a['收到時間'])); });
+      }).sort(function (a, b) {
+        if (cur.sort === 'todo') { var sa = STATUS.indexOf(a['處理狀態'] || '待處理'), sb = STATUS.indexOf(b['處理狀態'] || '待處理'); sa = sa < 2 ? sa : 2; sb = sb < 2 ? sb : 2; if (sa !== sb) return sa - sb; }
+        return String(b['收到時間']).localeCompare(String(a['收到時間']));
+      });
       if (!list.length) { $('dvL').innerHTML = '<div class="alp-empty">沒有符合的資料</div>'; return; }
       var boss = document.body.classList.contains('alp-admin');
       $('dvL').innerHTML = (boss ? '<div class="dv-bulk"><span>🗑 最高管理員：可刪除測試資料</span><button id="dvDelAll">刪除目前篩選出的全部 ' + list.length + ' 筆</button></div>' : '') + list.slice(0, 300).map(function (o, i) {
@@ -1842,7 +1863,7 @@
           var cell = h === '照片連結' ? v.split(/\n/).map(function (u, j) { return /^https?:/.test(u) ? '<a href="' + esc(u) + '" target="_blank">📷 照片 ' + (j + 1) + '</a>' : esc(u); }).join('　') : esc(v);
           return '<dt>' + esc(h) + '</dt><dd>' + cell + '</dd>';
         }).join('');
-        return '<div class="alp-card s' + (si < 0 ? 0 : si) + '" data-i="' + i + '"><div class="top"><span><span class="tag">' + esc(o._sheet) + '</span>　<span class="time">🕒 送單時間 ' + esc(o['收到時間']) + '</span></span>' +
+        return '<div class="alp-card s' + (si < 0 ? 0 : si) + (o._key === 'cafe' ? ' nost' : '') + '" data-i="' + i + '"><div class="top"><span>' + (cur.key === 'all' ? '<span class="tag">' + esc(o._sheet) + '</span>　' : '') + '<span class="time">🕒 送單時間 ' + esc(o['收到時間']) + '</span></span>' +
           '<select class="st">' + STATUS.map(function (s) { return '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
           '<div class="mg"><input class="ow" placeholder="負責同事" value="' + esc(o['負責同事']) + '"><input class="nt" placeholder="處理備註" value="' + esc(o['處理備註']) + '"></div>' +
           ((canBlock() && (o['登入Email'] || phonesOf(o).length) && VK.indexOf(o._key) < 0) || boss ? '<div style="text-align:right;margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">' +
@@ -5329,6 +5350,19 @@ body.wm-hide::before { content: '🔒 內部資料已隱藏，點回此視窗即
 body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Print, body.no-export #acXlsx, body.no-export #dvS { display: none !important; }
 </style>
 <style>
+.wc-ov { position: fixed; inset: 0; z-index: 99990; background: rgba(2,6,23,.72); display: flex; align-items: flex-start; justify-content: center; padding: 28px 14px; overflow: auto; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
+.wc-box { background: #0f172a; border: 1px solid #334155; border-radius: 16px; max-width: 760px; width: 100%; padding: 18px 20px 20px; color: #e2e8f0; position: relative; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+.wc-box h3 { margin: 0 70px 4px 0; font-size: 19px; color: #f8fafc; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .wc-box h3 .tg { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 9px; color: #0b1220; }
+.wc-x { position: absolute; right: 12px; top: 12px; border: 1px solid #334155; background: #111a2e; color: #cbd5e1; border-radius: 10px; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+.wc-sub { color: #94a3b8; font-size: 13px; margin-bottom: 6px; } .wc-sec { font-size: 13px; font-weight: 800; color: #94a3b8; margin: 14px 0 6px; }
+.wc-st { display: flex; gap: 8px; flex-wrap: wrap; } .wc-st button { border: 2px solid var(--c); background: transparent; color: #e2e8f0; border-radius: 999px; padding: 8px 16px; font-weight: 800; cursor: pointer; font-size: 14px; } .wc-st button.on { background: var(--c); color: #0b1220; } .wc-st button[disabled] { opacity: .5; cursor: not-allowed; }
+.wc-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; } .wc-grid label { font-size: 12.5px; color: #94a3b8; display: flex; flex-direction: column; gap: 4px; } .wc-grid input, .wc-grid textarea { background: #111a2e; border: 1px solid #334155; border-radius: 10px; color: #f8fafc; padding: 8px 10px; font-size: 14px; font-family: inherit; } .wc-grid textarea { min-height: 40px; resize: vertical; }
+.wc-save { margin-top: 8px; border: none; background: #2563eb; color: #fff; border-radius: 10px; padding: 8px 14px; font-weight: 800; cursor: pointer; } .wc-msg { min-height: 18px; font-size: 13.5px; margin-top: 6px; color: #4ade80; font-weight: 700; } .wc-msg.bad { color: #f87171; }
+.wc-box dl { display: grid; grid-template-columns: max-content 1fr; gap: 7px 14px; margin: 16px 0 0; font-size: 14px; border-top: 1px solid #1e293b; padding-top: 12px; } .wc-box dt { color: #94a3b8; font-weight: 700; } .wc-box dd { margin: 0; white-space: pre-wrap; word-break: break-word; color: #f1f5f9; }
+.wc-list .wr-item { margin-bottom: 6px; } .wc-note { font-size: 12.5px; color: #64748b; margin: 4px 0 10px; }
+.wr-item[data-ri], [data-mk], [data-sl], tr[data-fk] { cursor: pointer; } .wr-item[data-ri]:hover { border-color: #38bdf8; } .wd-mini div[data-mk]:hover { background: #16213a; } .wd-leg span[data-sl]:hover { text-decoration: underline; } tr[data-fk]:hover td { background: #16213a; }
+.wr-tip { font-size: 12px; color: #38bdf8; font-weight: 700; margin-left: 6px; }
+@media (max-width: 600px) { .wc-grid { grid-template-columns: 1fr; } .wc-box dl { grid-template-columns: 1fr; gap: 2px; } .wc-box dd { margin-bottom: 6px; } }
 .wr-ov { position: fixed; inset: 0; z-index: 99980; background: #0b1220; color: #e2e8f0; overflow: auto; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
 .wr-wrap { max-width: 1800px; margin: 0 auto; padding: 18px 22px 28px; }
 .wr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #1e293b; padding-bottom: 12px; }
@@ -5429,7 +5463,7 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     if (!out.length) o._h.some(function (h) { if (META.indexOf(h) < 0 && !/編號|Email|電話|手機/.test(h) && String(o[h] || '').trim() && o[h] !== who(o)) out.push(String(o[h]).replace(/\s+/g, ' ').slice(0, 40)); return out.length >= 2; });
     return out.join('｜');
   }
-  function rowsOf(s) { return s.rows.map(function (r) { var o = { _key: s.key, _sheet: s.name, _h: s.header }; s.header.forEach(function (h, i) { o[h] = r.v[i]; }); o._t = parseT(o['收到時間']); return o; }).filter(function (o) { return o._t; }); }
+  function rowsOf(s) { return s.rows.map(function (r) { var o = { _key: s.key, _sheet: s.name, _h: s.header, _row: r.row }; s.header.forEach(function (h, i) { o[h] = r.v[i]; }); o._t = parseT(o['收到時間']); return o; }).filter(function (o) { return o._t; }); }
 
   var ov = null, timer = null, tick = null, left = REFRESH, range = 7, last = null;
   function post(p) { return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) }).then(function (r) { return r.json(); }); }
@@ -5462,7 +5496,7 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     var now = new Date(), today = dkey(now);
     var td = all.filter(function (o) { return dkey(o._t) === today; });
     var cnt = function (arr, keys) { return arr.filter(function (o) { return keys.indexOf(o._key) >= 0; }).length; };
-    var pend = all.filter(function (o) { return DONE.indexOf(o['處理狀態'] || '待處理') < 0 && VEND.indexOf(o._key) < 0 && o._key !== 'contact'; })
+    var pend = all.filter(function (o) { return DONE.indexOf(o['處理狀態'] || '待處理') < 0 && VEND.indexOf(o._key) < 0 && o._key !== 'contact' && o._key !== 'cafe'; })
       .sort(function (a, b) { return a._t - b._t; });
     var late = pend.filter(function (o) { return now - o._t > 864e5; }).length;
     var vtd = td.filter(function (o) { return VEND.indexOf(o._key) >= 0; }).sort(function (a, b) { return b._t - a._t; });
@@ -5485,12 +5519,12 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     h += '<div class="wr-grid"' + (showPend && showVend ? '' : ' style="grid-template-columns:1fr"') + '>' + (showPend ? '<div class="wr-card"><h4>📋 待處理案件 <small>最久的排最上面　🟡 超過 4 小時　🔴 超過 24 小時</small></h4><div class="wr-list">' +
       (pend.length ? pend.slice(0, 80).map(function (o) {
         var a = now - o._t, c = catOf(o._key), cls = a > 864e5 ? ' late' : a > 144e5 ? ' warn' : '';
-        return '<div class="wr-item' + cls + '"><span class="tg" style="background:' + c[2] + '">' + esc(o._sheet) + '</span><span class="tx">' + esc(who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + esc(o['處理狀態'] || '待處理') + '・' + ago(a) + '</span></div>';
+        return '<div data-ri="' + reg(o) + '" class="wr-item' + cls + '"><span class="tg" style="background:' + c[2] + '">' + esc(o._sheet) + '</span><span class="tx">' + esc(who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + esc(o['處理狀態'] || '待處理') + '・' + ago(a) + '</span></div>';
       }).join('') : '<div class="wr-empty">✅ 目前沒有待處理案件</div>') + '</div></div>' : '');
 
     if (showVend) h += '<div class="wr-card"><h4>🛠️ 廠商今日進場 <small>' + Object.keys(vcos).length + ' 家廠商・' + vtd.length + ' 份表單</small></h4><div class="wr-list">' +
       (vtd.length ? vtd.map(function (o) {
-        return '<div class="wr-item"><span class="tg" style="background:#facc15">' + esc(o._sheet) + '</span><span class="tx">' + esc(o['填寫廠商'] || who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + pad(o._t.getHours()) + ':' + pad(o._t.getMinutes()) + '</span></div>';
+        return '<div data-ri="' + reg(o) + '" class="wr-item"><span class="tg" style="background:#facc15">' + esc(o._sheet) + '</span><span class="tx">' + esc(o['填寫廠商'] || who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + pad(o._t.getHours()) + ':' + pad(o._t.getMinutes()) + '</span></div>';
       }).join('') : '<div class="wr-empty">今天還沒有廠商進場紀錄</div>') + '</div></div>';
     h += '</div>';
 
@@ -5524,7 +5558,7 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     });
     svg += '</svg>';
     var leg = '<div class="wr-legend">' + CC.map(function (c) { return '<span data-cat="' + c[0] + '" style="cursor:pointer"><i style="background:' + c[2] + '"></i>' + c[1] + '</span>'; }).join('') + '</div>';
-    var rates = '<div class="wr-rates">' + CC.filter(function (c) { return c[0] !== 'other'; }).map(function (c) {
+    var rates = '<div class="wr-rates">' + CC.filter(function (c) { return c[0] !== 'other' && c[0] !== 'cafe'; }).map(function (c) {
       var t = tot[c[0]] || 0, dn = done[c[0]] || 0, p = t ? Math.round(dn * 100 / t) : 0;
       if (c[0] === 'vendor') return '<div class="wr-rate">廠商表單（' + range + ' 天）<b>' + t + ' 份</b>保養、修繕、進場申請<div class="bar"><i style="width:100%;background:#facc15"></i></div></div>';
       return '<div class="wr-rate">' + c[1] + '完成率（' + range + ' 天）<b>' + (t ? p + '%' : '—') + '</b>' + dn + ' / ' + t + ' 筆<div class="bar"><i style="width:' + p + '%"></i></div></div>';
@@ -5602,12 +5636,12 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     });
     return '<svg viewBox="0 0 140 140" width="140" height="140">' + out + '<text x="70" y="68" fill="#94a3b8" font-size="10" text-anchor="middle">合計</text><text x="70" y="84" fill="#f8fafc" font-size="15" font-weight="800" text-anchor="middle">' + tot + '</text></svg>';
   }
-  function tableHTML(title, map, unit, max) {
+  function tableHTML(title, map, unit, max, fk) {
     var ks = Object.keys(map).sort(function (a, b) { return map[b] - map[a] || a.localeCompare(b); });
     if (!ks.length) return '';
     var tot = ks.reduce(function (s, k) { return s + map[k]; }, 0), top = map[ks[0]] || 1;
-    var rows = ks.slice(0, max || 30).map(function (k, i) { var v = map[k], col = i < 10 ? PAL[i % PAL.length] : POTHER; return '<tr><td class="n"><i class="dot" style="background:' + col + '"></i></td><td>' + esc(k) + '</td><td class="v">' + v + '</td><td class="v">' + (tot ? (v * 100 / tot).toFixed(1) : '0') + '%</td><td class="bar"><i style="width:' + Math.round(v * 100 / top) + '%;background:' + col + '"></i></td></tr>'; }).join('');
-    return '<div class="wd-card"><h5>' + esc(title) + ' <small>共 ' + tot + ' ' + unit + (ks.length > (max || 30) ? '・顯示前 ' + (max || 30) + ' 項' : '') + '</small></h5><div class="wd-pie">' + pieSVG(ks, map, tot) + '</div><table class="wd-t"><tr><th></th><th>項目</th><th>' + unit + '</th><th>占比</th><th></th></tr>' + rows + '</table></div>';
+    var rows = ks.slice(0, max || 30).map(function (k, i) { var v = map[k], col = i < 10 ? PAL[i % PAL.length] : POTHER; return '<tr' + (fk ? ' data-fk="' + esc(fk) + '" data-fv="' + esc(k) + '"' : '') + '><td class="n"><i class="dot" style="background:' + col + '"></i></td><td>' + esc(k) + '</td><td class="v">' + v + '</td><td class="v">' + (tot ? (v * 100 / tot).toFixed(1) : '0') + '%</td><td class="bar"><i style="width:' + Math.round(v * 100 / top) + '%;background:' + col + '"></i></td></tr>'; }).join('');
+    return '<div class="wd-card"><h5>' + esc(title) + ' <small>共 ' + tot + ' ' + unit + (ks.length > (max || 30) ? '・顯示前 ' + (max || 30) + ' 項' : '') + '</small>' + (fk ? '<span class="wr-tip">👆 點項目看案件</span>' : '') + '</h5><div class="wd-pie">' + pieSVG(ks, map, tot) + '</div><table class="wd-t"><tr><th></th><th>項目</th><th>' + unit + '</th><th>占比</th><th></th></tr>' + rows + '</table></div>';
   }
   function matrixHTML(title, M, unit) {
     var ks = Object.keys(M).sort(function (a, b) { return M[b]._t - M[a]._t; });
@@ -5627,7 +5661,59 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
       svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8) + '" fill="#94a3b8" font-size="10.5" text-anchor="middle">' + esc(b.l) + '</text>'; });
     return '<div class="wd-card wd-wide"><h5>' + esc(title) + '</h5><div style="overflow:auto">' + svg + '</svg></div></div>';
   }
-  function miniHTML(a) { return '<div class="wd-mini">' + a.map(function (x) { return '<div class="' + (x[2] === 2 ? 'bad' : x[2] ? 'warn' : '') + '"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div>'; }
+  /* ===== 點案件：看內容、直接改處理狀態 ===== */
+  var REG = {}, LISTS = {};
+  function reg(o) { var k = o._key + ':' + o._row; REG[k] = o; return k; }
+  function wmodal(html) {
+    var m = document.createElement('div'); m.className = 'wc-ov'; m.setAttribute('data-noedit', '1');
+    m.innerHTML = '<div class="wc-box"><button class="wc-x" type="button">✕ 關閉</button>' + html + '</div>';
+    (ov || document.body).appendChild(m);
+    m.querySelector('.wc-x').onclick = function () { m.remove(); };
+    m.onclick = function (e) { if (e.target === m) m.remove(); };
+    return m;
+  }
+  function showCases(title, arr) {
+    var now = new Date(), list = arr.slice().sort(function (a, b) { return b._t - a._t; });
+    wmodal('<h3>📋 ' + esc(title) + '（' + list.length + ' 件）</h3><div class="wc-note">👆 點任一件可以看完整內容、直接改處理狀態</div><div class="wc-list">' + (list.length ? list.slice(0, 200).map(function (o) { return itemHTML(o, now); }).join('') : '<div class="wr-empty">沒有案件</div>') + '</div>');
+  }
+  var CST = [['待處理', '#ef4444'], ['處理中', '#38bdf8'], ['已完成', '#22c55e'], ['取消', '#94a3b8'], ['無效', '#475569']];
+  function openCase(o) {
+    if (!o) return;
+    var can = !window.alpCanEditStatus || window.alpCanEditStatus(), st = o['處理狀態'] || '待處理', noSt = o._key === 'cafe';
+    var flds = (o._h || []).filter(function (h) { return ['收到時間', '處理狀態', '負責同事', '處理備註', '_A4'].indexOf(h) < 0 && !/^(申請時間|登記時間|建立時間|訂購時間|記錄時間|簽收時間)$/.test(h) && String(o[h] || '').trim(); });
+    var m = wmodal('<h3><span class="tg" style="background:' + catOf(o._key)[2] + '">' + esc(o._sheet) + '</span>' + esc(who(o) || '—') + '</h3>' +
+      '<div class="wc-sub">🕒 送單時間 ' + esc(o['收到時間'] || '') + '　・已過 ' + ago(new Date() - o._t) + '</div>' +
+      (noSt ? '' : '<div class="wc-sec">處理狀態' + (can ? '（點一下就會更新）' : '（您的帳號只能查看）') + '</div><div class="wc-st">' + CST.map(function (x) { return '<button type="button" data-st="' + x[0] + '" style="--c:' + x[1] + '"' + (x[0] === st ? ' class="on"' : '') + (can ? '' : ' disabled') + '>' + x[0] + '</button>'; }).join('') + '</div>' +
+      '<div class="wc-sec">負責同事與處理備註</div><div class="wc-grid"><label>負責同事<input id="wcOw" value="' + esc(o['負責同事'] || '') + '"' + (can ? '' : ' disabled') + '></label><label>處理備註<textarea id="wcNt"' + (can ? '' : ' disabled') + '>' + esc(o['處理備註'] || '') + '</textarea></label></div>' +
+      (can ? '<button class="wc-save" id="wcSave" type="button">💾 儲存負責同事與備註</button>' : '') + '<div class="wc-msg" id="wcMsg"></div>') +
+      '<dl>' + flds.map(function (h) { return '<dt>' + esc(h) + '</dt><dd>' + esc(o[h]) + '</dd>'; }).join('') + '</dl>');
+    var msg = function (t, bad) { var e = m.querySelector('#wcMsg'); e.className = 'wc-msg' + (bad ? ' bad' : ''); e.textContent = t; };
+    var setRaw = function (col, val) { (last && last.sheets || []).forEach(function (sh) { if (sh.key !== o._key) return; var c = sh.header.indexOf(col); if (c < 0) return; sh.rows.forEach(function (r) { if (r.row === o._row) r.v[c] = val; }); }); };
+    var save = function (p, okText, after) {
+      p.action = 'status'; p.token = tok(); p.sheet = o._sheet; p.row = o._row; msg('儲存中…');
+      post(p).then(function (r) {
+        if (r && r.ok) {
+          if (p.status !== undefined) { o['處理狀態'] = p.status; setRaw('處理狀態', p.status); }
+          if (p.owner !== undefined) { o['負責同事'] = p.owner; setRaw('負責同事', p.owner); }
+          if (p.note !== undefined) { o['處理備註'] = p.note; setRaw('處理備註', p.note); }
+          msg('✅ ' + okText + '（已同步到 Google 試算表）'); if (after) after();
+          if (detail) drawDetail(); else draw();
+        } else msg(r && r.error === 'readonly' ? '⚠️ 您的帳號沒有更新這張表單的權限' : r && r.error === 'auth' ? '⚠️ 登入已過期，請重新登入' : '⚠️ 更新失敗，請稍後再試', true);
+      }).catch(function () { msg('⚠️ 網路中斷，請稍後再試', true); });
+    };
+    m.querySelectorAll('.wc-st button').forEach(function (b) {
+      b.onclick = function () { var v = b.getAttribute('data-st'); if (v === (o['處理狀態'] || '待處理')) return; save({ status: v }, '處理狀態已改為「' + v + '」', function () { m.querySelectorAll('.wc-st button').forEach(function (x) { x.classList.toggle('on', x === b); }); }); };
+    });
+    var sv = m.querySelector('#wcSave'); if (sv) sv.onclick = function () { save({ owner: m.querySelector('#wcOw').value.trim(), note: m.querySelector('#wcNt').value.trim() }, '已儲存負責同事與備註'); };
+  }
+  function onWarClick(e) {
+    var t = e.target.closest ? e.target : null; if (!t) return;
+    var it = t.closest('[data-ri]'); if (it) { openCase(REG[it.getAttribute('data-ri')]); return; }
+    var mk = t.closest('[data-mk]'); if (mk && LISTS[mk.getAttribute('data-mk')]) { var L = LISTS[mk.getAttribute('data-mk')]; showCases(L[0], L[1]); return; }
+    var sl = t.closest('[data-sl]'); if (sl && LISTS.rows) { var v = sl.getAttribute('data-sl'); showCases(LISTS.label + '・' + v, LISTS.rows.filter(function (o) { return (o['處理狀態'] || '待處理') === v; })); return; }
+    var fk = t.closest('tr[data-fk]'); if (fk && LISTS.rows) { var k = fk.getAttribute('data-fk'), fv = fk.getAttribute('data-fv'); showCases(LISTS.label + '・' + k + '：' + fv, LISTS.rows.filter(function (o) { return (k === '表單類型' ? o._sheet : (cleanName(o[k]) || '（未填）')) === fv; })); }
+  }
+  function miniHTML(a) { return '<div class="wd-mini">' + a.map(function (x) { return '<div class="' + (x[2] === 2 ? 'bad' : x[2] ? 'warn' : '') + '"' + (x[3] ? ' data-mk="' + x[3] + '" title="點一下看這些案件"' : '') + '><span>' + x[0] + (x[3] ? '　👆' : '') + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div>'; }
   function listHTML(title, map, unit) {
     var ks = Object.keys(map).sort(function (a, b) { return map[b] - map[a] || a.localeCompare(b); }); if (!ks.length) return '';
     var top = map[ks[0]] || 1, tot = ks.reduce(function (s, k) { return s + map[k]; }, 0);
@@ -5635,7 +5721,7 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
   }
   function itemHTML(o, now) {
     var a = now - o._t, cls = a > 864e5 ? ' late' : a > 144e5 ? ' warn' : '';
-    return '<div class="wr-item' + cls + '"><span class="tg" style="background:' + catOf(o._key)[2] + '">' + esc(o._sheet) + '</span><span class="tx">' + esc(who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + esc(o['處理狀態'] || '待處理') + '・' + ago(a) + '</span></div>';
+    return '<div data-ri="' + reg(o) + '" class="wr-item' + cls + '"><span class="tg" style="background:' + catOf(o._key)[2] + '">' + esc(o._sheet) + '</span><span class="tx">' + esc(who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + esc(o['處理狀態'] || '待處理') + '・' + ago(a) + '</span></div>';
   }
   /* ① 目前狀況：不受期間影響，永遠顯示「現在」 */
   function secNow(cat, all) {
@@ -5644,28 +5730,31 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     if (cat === 'cafe') {
       var td = all.filter(function (o) { return +o._d === +t0; }), meal = {}, dr = {}, n = 0, op = td.filter(isOpen).length;
       td.forEach(function (o) { var it = cafeItems(o); it.meals.forEach(function (m) { tally(meal, m.name, m.qty); n += m.qty; }); it.drinks.forEach(function (d) { tally(dr, d.name, d.qty); }); });
-      h += miniHTML([['今天取餐的訂單', td.length + ' 筆'], ['今天要出的餐', n + ' 份'], ['還沒處理完的訂單', op + ' 筆', op ? 1 : 0]]);
+      LISTS.m_td = ['今天取餐的訂單', td];
+      h += miniHTML([['今天取餐的訂單', td.length + ' 筆', 0, 'm_td'], ['今天要出的餐', n + ' 份']]);
       return h + (td.length ? '<div class="wd-grid">' + listHTML('🍱 今日出餐清單（主餐）', meal, '份') + listHTML('🥤 今日單點飲料', dr, '杯') + '</div>' : '<div class="wr-empty">今天沒有要取餐的訂單</div>');
     }
     if (cat === 'vendor') {
       var tv = all.filter(function (o) { return o._t >= t0; }).sort(function (a, b) { return b._t - a._t; }), co = {};
       tv.forEach(function (o) { co[o['填寫廠商'] || who(o) || '—'] = 1; });
-      h += miniHTML([['今天送出的廠商表單', tv.length + ' 份'], ['今天進場的廠商', Object.keys(co).length + ' 家']]);
-      return h + '<div class="wr-card"><div class="wr-list">' + (tv.length ? tv.map(function (o) { return '<div class="wr-item"><span class="tg" style="background:#facc15">' + esc(o._sheet) + '</span><span class="tx">' + esc(o['填寫廠商'] || who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + pad(o._t.getHours()) + ':' + pad(o._t.getMinutes()) + '</span></div>'; }).join('') : '<div class="wr-empty">今天還沒有廠商送出表單</div>') + '</div></div>';
+      LISTS.m_tv = ['今天送出的廠商表單', tv];
+      h += miniHTML([['今天送出的廠商表單', tv.length + ' 份', 0, 'm_tv'], ['今天進場的廠商', Object.keys(co).length + ' 家']]);
+      return h + '<div class="wr-card"><div class="wr-list">' + (tv.length ? tv.map(function (o) { return '<div data-ri="' + reg(o) + '" class="wr-item"><span class="tg" style="background:#facc15">' + esc(o._sheet) + '</span><span class="tx">' + esc(o['填寫廠商'] || who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + pad(o._t.getHours()) + ':' + pad(o._t.getMinutes()) + '</span></div>'; }).join('') : '<div class="wr-empty">今天還沒有廠商送出表單</div>') + '</div></div>';
     }
     var open = all.filter(isOpen).sort(function (a, b) { return a._t - b._t; });
     var np = open.filter(function (o) { return (o['處理狀態'] || '待處理') === '待處理'; }).length, late = open.filter(function (o) { return now - o._t > 864e5; }).length;
-    h += miniHTML([['還沒處理完', open.length + ' 件', open.length ? 1 : 0], ['待處理（還沒有人接）', np + ' 件', np ? 1 : 0], ['處理中', (open.length - np) + ' 件'], ['超過 24 小時未完成', late + ' 件', late ? 2 : 0]]);
-    return h + '<div class="wr-card"><h4>📋 未完成清單 <small>最久的排最上面　🟡 超過 4 小時　🔴 超過 24 小時</small></h4><div class="wr-list">' + (open.length ? open.slice(0, 30).map(function (o) { return itemHTML(o, now); }).join('') : '<div class="wr-empty">✅ 目前沒有未完成的案件</div>') + '</div></div>';
+    LISTS.m_open = ['還沒處理完的案件', open]; LISTS.m_todo = ['待處理（還沒有人接）', open.filter(function (o) { return (o['處理狀態'] || '待處理') === '待處理'; })]; LISTS.m_ing = ['處理中的案件', open.filter(function (o) { return (o['處理狀態'] || '待處理') !== '待處理'; })]; LISTS.m_late = ['超過 24 小時未完成', open.filter(function (o) { return now - o._t > 864e5; })];
+    h += miniHTML([['還沒處理完', open.length + ' 件', open.length ? 1 : 0, 'm_open'], ['待處理（還沒有人接）', np + ' 件', np ? 1 : 0, 'm_todo'], ['處理中', (open.length - np) + ' 件', 0, 'm_ing'], ['超過 24 小時未完成', late + ' 件', late ? 2 : 0, 'm_late']]);
+    return h + '<div class="wr-card"><h4>📋 未完成清單 <small>最久的排最上面　🟡 超過 4 小時　🔴 超過 24 小時</small><span class="wr-tip">👆 點案件可看內容、改狀態</span></h4><div class="wr-list">' + (open.length ? open.slice(0, 30).map(function (o) { return itemHTML(o, now); }).join('') : '<div class="wr-empty">✅ 目前沒有未完成的案件</div>') + '</div></div>';
   }
   /* ② 處理進度 */
   function progHTML(rows) {
     if (!rows.length) return '<div class="wr-empty">這段期間沒有資料</div>';
-    var SL = [['待處理', '#f59e0b'], ['處理中', '#38bdf8'], ['已完成', '#22c55e'], ['取消', '#64748b'], ['無效', '#ef4444']], cnt = {}, tot = rows.length;
+    var SL = [['待處理', '#ef4444'], ['處理中', '#38bdf8'], ['已完成', '#22c55e'], ['取消', '#94a3b8'], ['無效', '#475569']], cnt = {}, tot = rows.length;
     rows.forEach(function (o) { var st = o['處理狀態'] || '待處理'; cnt[st] = (cnt[st] || 0) + 1; });
     var fin = cnt['已完成'] || 0, valid = tot - (cnt['取消'] || 0) - (cnt['無效'] || 0), p = valid ? Math.round(fin * 100 / valid) : 0;
     return '<div class="wd-card"><div class="wd-prog">' + SL.map(function (x) { return cnt[x[0]] ? '<i style="width:' + (cnt[x[0]] * 100 / tot) + '%;background:' + x[1] + '" title="' + x[0] + ' ' + cnt[x[0]] + ' 筆"></i>' : ''; }).join('') + '</div>' +
-      '<div class="wd-leg">' + SL.map(function (x) { var v = cnt[x[0]] || 0; return '<span><i style="background:' + x[1] + '"></i>' + x[0] + ' <b>' + v + '</b> 筆（' + Math.round(v * 100 / tot) + '%）</span>'; }).join('') + '</div>' +
+      '<div class="wd-leg">' + SL.map(function (x) { var v = cnt[x[0]] || 0; return '<span' + (v ? ' data-sl="' + x[0] + '" title="點一下看這些案件"' : '') + '><i style="background:' + x[1] + '"></i>' + x[0] + ' <b>' + v + '</b> 筆（' + Math.round(v * 100 / tot) + '%）</span>'; }).join('') + '<span class="wr-tip">👆 點狀態看案件</span></div>' +
       '<div class="wd-rate">完成率<b>' + (valid ? p + '%' : '—') + '</b>已完成 ' + fin + ' 筆／有效 ' + valid + ' 筆（共 ' + tot + ' 筆，取消與無效不列入）</div></div>';
   }
   function drawDetail() {
@@ -5674,6 +5763,7 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     all.forEach(function (o) { var x = itemDate(o); o._d = x.d; o._hr = x.h; });
     var r = prange(detail.gran, detail.anchor), pr = prange(detail.gran, shift(detail.gran, detail.anchor, -1));
     var rows = all.filter(function (o) { return o._d >= r.s && o._d < r.e; }), prev = all.filter(function (o) { return o._d >= pr.s && o._d < pr.e; });
+    LISTS = { rows: rows, label: r.label };
     var B = buckets(detail.gran, r), V = {}, unit = '筆';
     var dims = [], mat = {}, kp = [];
     var addM = function (k, w, n) { var m = mat[k] = mat[k] || { _t: 0 }; m[w] = (m[w] || 0) + n; m._t += n; };
@@ -5710,7 +5800,7 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
       var pend2 = rows.filter(function (o) { return DONE.indexOf(o['處理狀態'] || '待處理') < 0; }).length;
       kp = [['總筆數', rows.length, prev.length, '筆']];
       var order = Object.keys(cols).filter(function (k) { return !/處理狀態/.test(k); }).sort(function (a, b) { return a === mcol ? -1 : b === mcol ? 1 : 0; });
-      dims = order.map(function (h) { return tableHTML(h, cols[h], '筆', /公司|廠商/.test(h) ? 20 : 30); });
+      dims = order.map(function (h) { return tableHTML(h, cols[h], '筆', /公司|廠商/.test(h) ? 20 : 30, h); });
       detail._mcol = mcol;
     }
     var gb = GRAN.map(function (g) { return '<button data-g="' + g[0] + '"' + (detail.gran === g[0] ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('');
@@ -5722,12 +5812,13 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     }).join('') + '</div>';
     var GN = GRAN.filter(function (g) { return g[0] === detail.gran; })[0][1];
     h += secNow(detail.cat, all);
-    h += '<div class="wd-h">② 處理進度 <small>' + r.label + '・這段期間送出的單子處理到哪裡</small></div>' + progHTML(rows);
-    h += '<div class="wd-h">③ 內容分析 <small>' + r.label + '・每一項的數量與占比</small></div>' + kpH;
+    var noSt = detail.cat === 'cafe', N3 = noSt ? '②' : '③', N4 = noSt ? '③' : '④';
+    if (!noSt) h += '<div class="wd-h">② 處理進度 <small>' + r.label + '・這段期間送出的單子處理到哪裡</small></div>' + progHTML(rows);
+    h += '<div class="wd-h">' + N3 + ' 內容分析 <small>' + r.label + '・每一項的數量與占比</small></div>' + kpH;
     if (!rows.length) h += '<div class="wr-msg">這段期間（' + r.label + '）沒有資料。可以按上方「‹ 上一' + GN + '」往前看。</div>';
     else {
       h += '<div class="wd-grid">' + dims.join('') + '</div>';
-      h += '<div class="wd-h">④ 時間分布 <small>' + r.label + '・' + (detail.gran === 'day' ? '每小時' : detail.gran === 'week' || detail.gran === 'month' ? '每天' : '每月') + '的數量</small></div><div class="wd-grid">' + barsHTML((detail.gran === 'day' ? '每小時' : detail.gran === 'week' || detail.gran === 'month' ? '每天' : '每月') + (detail.cat === 'cafe' ? '餐點份數（依取餐日期）' : '筆數'), B, V, unit);
+      h += '<div class="wd-h">' + N4 + ' 時間分布 <small>' + r.label + '・' + (detail.gran === 'day' ? '每小時' : detail.gran === 'week' || detail.gran === 'month' ? '每天' : '每月') + '的數量</small></div><div class="wd-grid">' + barsHTML((detail.gran === 'day' ? '每小時' : detail.gran === 'week' || detail.gran === 'month' ? '每天' : '每月') + (detail.cat === 'cafe' ? '餐點份數（依取餐日期）' : '筆數'), B, V, unit);
       if (detail.gran !== 'day') h += matrixHTML((detail.cat === 'cafe' ? '主餐與單點飲料' : (detail._mcol || '項目')) + ' × 星期', mat, detail.cat === 'cafe' ? '份／杯' : '筆');
       h += '</div>';
     }
@@ -5763,6 +5854,7 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
       '<div id="wrBody"><div class="wr-msg">讀取中…</div></div></div>';
     document.body.appendChild(ov);
     ov.querySelector('#wrX').onclick = close;
+    ov.addEventListener('click', onWarClick);
     ov.querySelector('#wrRef').onclick = function () { left = REFRESH; load(); };
     ov.querySelector('#wrFs').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} };
     left = REFRESH; clock(); tick = setInterval(clock, 1000); load();
