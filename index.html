@@ -1491,6 +1491,7 @@
     B.classList.toggle('alp-mgr', mgr);
     B.classList.toggle('alp-senior', role === 'senior');
     B.classList.toggle('is-internal', internal);
+    B.classList.toggle('no-dash', internal && !on && sp.dash === false);
     var card = $('loginEntryCard');
     if (card) {
       if (!card.getAttribute('data-orig')) card.setAttribute('data-orig', card.innerHTML);
@@ -1569,24 +1570,30 @@
         rline + '<div class="pbx">' + permBox(x, x.want) + '</div>' + viewLine(x, pending) + (pending ? '<div style="font-size:12px;color:#9ca3af;margin-top:4px">先勾選要給的權限，再按「核准」。</div>' : '') + '</div>';
     }
     function allF() { return (last && last.allForms) || []; }
-    function effViews(x) { if (x.views) return x.views; var d = last && last.formview && last.formview[x.role]; return d || allF().map(function (f) { return f.key; }); }
+    function deptOf(x) { return x.dept && last && last.depts ? last.depts.filter(function (d) { return d.id === x.dept; })[0] : null; }
+    function effViews(x) { if (x.views) return x.views; var dp = deptOf(x); if (dp) return dp.views || []; var d = last && last.formview && last.formview[x.role]; return d || allF().map(function (f) { return f.key; }); }
+    function deptSel(x) {
+      var D = (last && last.depts) || [];
+      return '<select data-dept="1" style="border:1px solid #d1d5db;border-radius:8px;padding:4px 8px;font-size:12.5px;font-weight:700;color:#0f766e"><option value="">（不屬於部門）</option>' + D.map(function (d) { return '<option value="' + esc(d.id) + '"' + (x.dept === d.id ? ' selected' : '') + '>' + esc(d.name) + '</option>'; }).join('') + '</select>';
+    }
     function viewLine(x, pending) {
       if (x.role === 'vendor' || pending || !last || !last.allForms) return '';
-      var v = effViews(x), n = allF().length, mode = x.views ? '個別設定' : '跟隨「' + RN[x.role] + '」預設';
-      var names = v.length === n ? '全部表單' : v.length ? v.map(function (k) { var f = allF().filter(function (y) { return y.key === k; })[0]; return f ? f.name : k; }).join('、') : '⛔ 全部不可看';
+      var dp = deptOf(x), v = effViews(x), n = allF().length, mode = x.views ? '個別設定' : dp ? '依部門「' + dp.name + '」' : '跟隨「' + RN[x.role] + '」預設';
+      var fv2 = v.filter(function (k) { return k !== 'dash'; }), nF = allF().filter(function (f) { return f.key !== 'dash'; }).length;
+      var names = fv2.length === nF ? '全部表單' : fv2.length ? fv2.map(function (k) { var f = allF().filter(function (y) { return y.key === k; })[0]; return f ? f.name : k; }).join('、') : '⛔ 全部不可看';
       return '<div style="margin-top:8px;font-size:12.5px;color:#374151;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:6px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
-        '<span>📋 <b>可查看的表單</b>（' + mode + '，' + v.length + ' / ' + n + '）：' + esc(names) + '</span>' +
-        (boss() ? '<button data-f="views" style="border:none;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#0f766e">設定</button>' : '') + '</div>';
+        '<span>📋 <b>可查看的表單</b>（' + mode + '）：' + esc(names) + '　｜　📈 <b>數據分析</b>：' + (v.indexOf('dash') >= 0 ? '✅ 可以打開' : '⛔ 不能打開') + '</span>' +
+        (boss() ? '<span style="display:inline-flex;gap:6px;align-items:center">🏷️ 部門 ' + deptSel(x) + '<button data-f="views" style="border:none;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#0f766e">個別設定</button></span>' : (dp ? '<span>🏷️ 部門：' + esc(dp.name) + '</span>' : '')) + '</div>';
     }
     function viewsModal(title, cur, inheritable, onSave) {
       var ov2 = document.createElement('div'); ov2.className = 'alp-ov'; ov2.setAttribute('data-noedit', '1');
       var F = allF(), on = cur ? cur.slice() : F.map(function (f) { return f.key; }), inh = inheritable && !cur;
-      var G = [['🏢 園區服務平台', ['repair', 'plate', 'contact', 'cafe']], ['🛠️ 廠商維護保養修繕', ['v_entry', 'v_gen', 'v_ac', 'v_lift', 'v_sew', 'v_fix', 'vendor']], ['🔐 內部營運管理', ['maint']]];
+      var G = [['🏢 園區服務平台', ['repair', 'plate', 'contact', 'cafe']], ['🛠️ 廠商維護保養修繕', ['v_entry', 'v_gen', 'v_ac', 'v_lift', 'v_sew', 'v_fix', 'vendor']], ['🔐 內部營運管理', ['maint']], ['📈 功能', ['dash']]];
       var rest = F.map(function (f) { return f.key; }).filter(function (k) { return !G.some(function (g) { return g[1].indexOf(k) >= 0; }); }); if (rest.length) G.push(['其他', rest]);
       function nm(k) { var f = F.filter(function (y) { return y.key === k; })[0]; return f ? f.name : k; }
       ov2.innerHTML = '<div class="alp-box" style="max-width:560px"><button class="alp-close" id="vwX">✕ 關閉</button><h3>📋 ' + esc(title) + '</h3>' +
-        '<div class="alp-sub">勾選的表單，對方在「全部表單資料」、「數據分析」、「設備巡檢與保養紀錄」才看得到；沒勾的表單資料完全不會傳給對方。</div>' +
-        (inheritable ? '<div style="margin:10px 0 4px;display:flex;gap:14px;flex-wrap:wrap;font-size:14px"><label><input type="radio" name="vwM" value="inh"' + (inh ? ' checked' : '') + '> 跟隨職級預設</label><label><input type="radio" name="vwM" value="own"' + (inh ? '' : ' checked') + '> 個別設定</label></div>' : '') +
+        '<div class="alp-sub">勾選的表單，對方在「全部表單資料」、「數據分析」、「設備巡檢與保養紀錄」才看得到；沒勾的表單資料完全不會傳給對方。最下面的「數據分析」決定對方能不能打開數據分析畫面。</div>' +
+        (inheritable ? '<div style="margin:10px 0 4px;display:flex;gap:14px;flex-wrap:wrap;font-size:14px"><label><input type="radio" name="vwM" value="inh"' + (inh ? ' checked' : '') + '> 跟隨部門／職級預設</label><label><input type="radio" name="vwM" value="own"' + (inh ? '' : ' checked') + '> 個別設定</label></div>' : '') +
         '<div id="vwG">' + G.filter(function (g) { return g[1].some(function (k) { return F.some(function (f) { return f.key === k; }); }); }).map(function (g) {
           return '<div style="font-weight:800;font-size:13.5px;margin:12px 0 4px">' + g[0] + '</div>' + g[1].filter(function (k) { return F.some(function (f) { return f.key === k; }); }).map(function (k) { return chk('v:' + k, esc(nm(k)), on.indexOf(k) >= 0); }).join('');
         }).join('') + '</div>' +
@@ -1608,11 +1615,41 @@
       };
       sync();
     }
+    function openDepts() {
+      var D = JSON.parse(JSON.stringify((last && last.depts) || [])), ov4 = document.createElement('div'); ov4.className = 'alp-ov'; ov4.setAttribute('data-noedit', '1');
+      document.body.appendChild(ov4);
+      function nm(k) { var f = allF().filter(function (y) { return y.key === k; })[0]; return f ? f.name : k; }
+      function render() {
+        ov4.innerHTML = '<div class="alp-box" style="max-width:640px"><button class="alp-close" id="dpX">✕ 關閉</button><h3>🏷️ 部門管理</h3>' +
+          '<div class="alp-sub">建立部門（例如「咖啡廳」、「物管」），設定這個部門可以看哪些表單和數據分析。把同事加入部門後，他就只看得到該部門開放的項目。有「個別設定」的人以個別設定為準。</div>' +
+          (D.length ? D.map(function (d, i) {
+            var fv = (d.views || []).filter(function (k) { return k !== 'dash'; });
+            return '<div style="border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-top:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input data-dn="' + i + '" value="' + esc(d.name) + '" style="flex:1 1 160px;border:1px solid #d1d5db;border-radius:8px;padding:7px 9px;font-size:14px;font-weight:700">' +
+              '<button data-de="' + i + '" style="border:none;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;color:#fff;background:#0f766e">設定可查看項目</button><button data-dd="' + i + '" style="border:none;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;color:#fff;background:#dc2626">刪除</button></div>' +
+              '<div style="font-size:12.5px;color:#374151;margin-top:6px">📋 ' + (fv.length ? esc(fv.map(nm).join('、')) : '（尚未勾選任何表單）') + '　｜　📈 數據分析：' + ((d.views || []).indexOf('dash') >= 0 ? '✅ 可以打開' : '⛔ 不能打開') + '</div></div>';
+          }).join('') : '<div class="alp-empty">還沒有部門，按下方「＋ 新增部門」開始。</div>') +
+          '<button id="dpAdd" style="margin-top:10px;border:1px dashed #0f766e;background:#f0fdfa;color:#0f766e;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;width:100%">＋ 新增部門</button>' +
+          '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button id="dpNo" style="border:none;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;background:#e2e8f0">取消</button><button id="dpOk" style="border:none;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;background:#0f766e;color:#fff">儲存部門設定</button></div></div>';
+        var q = function (s2) { return ov4.querySelector(s2); };
+        [].forEach.call(ov4.querySelectorAll('[data-dn]'), function (inp) { inp.oninput = function () { D[+inp.getAttribute('data-dn')].name = inp.value; }; });
+        [].forEach.call(ov4.querySelectorAll('[data-de]'), function (b) { b.onclick = function () { var d = D[+b.getAttribute('data-de')]; viewsModal('部門「' + (d.name || '未命名') + '」可查看的項目', d.views || [], false, function (v) { d.views = v; render(); }); }; });
+        [].forEach.call(ov4.querySelectorAll('[data-dd]'), function (b) { b.onclick = function () { D.splice(+b.getAttribute('data-dd'), 1); render(); }; });
+        q('#dpAdd').onclick = function () { D.push({ id: 'd' + Date.now().toString(36), name: '新部門', views: ['dash'] }); render(); var ins = ov4.querySelectorAll('[data-dn]'); var last2 = ins[ins.length - 1]; if (last2) { last2.focus(); last2.select(); } };
+        q('#dpX').onclick = q('#dpNo').onclick = function () { ov4.remove(); };
+        q('#dpOk').onclick = function () {
+          if (D.some(function (d) { return !String(d.name || '').trim(); })) { alert('請幫每個部門取名字。'); return; }
+          post({ action: 'depts', token: tok(), set: D }).then(function (r) {
+            if (r && r.ok) { last.depts = r.depts; ov4.remove(); draw(); toast('✅ 部門設定已儲存'); } else alert(r && r.error === 'readonly' ? '只有最高管理員可以設定。' : '儲存失敗（' + ((r && r.error) || '未知') + '）');
+          }).catch(function () { alert('無法連線雲端，請檢查網路。'); });
+        };
+      }
+      render();
+    }
     function openDefaults() {
       var fv = (last && last.formview) || {}, ov3 = document.createElement('div'); ov3.className = 'alp-ov'; ov3.setAttribute('data-noedit', '1');
       var F = allF(), R = ['sub', 'editor', 'senior'];
       ov3.innerHTML = '<div class="alp-box" style="max-width:640px"><button class="alp-close" id="fdX">✕ 關閉</button><h3>📋 各職級預設可查看的表單</h3>' +
-        '<div class="alp-sub">設定每個職級預設能看哪些表單的資料。個別設定過的人不受影響。勾選後按「儲存」，對方重新整理資料就會套用。</div>' +
+        '<div class="alp-sub">設定每個職級預設能看哪些表單的資料，以及能不能打開「數據分析」（最下面一列）。個別設定過的人不受影響。對方重新登入後套用。</div>' +
         '<div style="overflow:auto;margin-top:10px"><table style="border-collapse:collapse;width:100%;font-size:13.5px"><tr><th style="text-align:left;padding:6px;border-bottom:2px solid #e5e7eb">表單</th>' + R.map(function (r) { return '<th style="padding:6px;border-bottom:2px solid #e5e7eb;color:' + RC[r] + '">' + RN[r] + '</th>'; }).join('') + '</tr>' +
         F.map(function (f) { return '<tr><td style="padding:6px;border-bottom:1px solid #f1f5f9">' + esc(f.name) + '</td>' + R.map(function (r) { var v = fv[r]; var on = !v || v.indexOf(f.key) >= 0; return '<td style="text-align:center;border-bottom:1px solid #f1f5f9"><input type="checkbox" data-r="' + r + '" data-k="' + f.key + '"' + (on ? ' checked' : '') + ' style="width:18px;height:18px"></td>'; }).join('') + '</tr>'; }).join('') +
         '</table></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button id="fdNo" style="border:none;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;background:#e2e8f0">取消</button><button id="fdOk" style="border:none;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;background:#0f766e;color:#fff">儲存</button></div></div>';
@@ -1636,7 +1673,7 @@
       tabs.querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cur = b.getAttribute('data-t'); draw(); }; });
       var h = '';
       if (cur === 'pending') h = a.pending.length ? a.pending.map(function (x) { return card(x, true); }).join('') : '<div class="alp-empty">目前沒有待審核的申請。</div>';
-      if (cur === 'staff') h = '<div class="alp-sub" style="margin-top:8px;line-height:1.8">🎖️ <b>高階管理員</b>：修改內容、審核帳號、查看修改紀錄（由最高管理員指定，名額 <b style="color:' + (nS >= mx ? '#dc2626' : '#b45309') + '">' + nS + ' / ' + mx + '</b>）<br>🛠️ <b>次要管理員</b>：可修改網站內容與處理狀態，每次修改都會記錄是誰改的<br>👤 <b>內部人員</b>：可查看園區服務平台、廠商維護保養修繕紀錄、內部營運管理（只能看，不能下載）；可另外勾選「更新處理狀態／修改網站內容」</div>' + (boss() && a.allForms ? '<button id="fvDef" style="margin-top:8px;border:none;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer;background:#0f766e;color:#fff">📋 各職級預設可查看的表單</button>' : '') + (staff.length ? staff.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有內部人員帳號。</div>');
+      if (cur === 'staff') h = '<div class="alp-sub" style="margin-top:8px;line-height:1.8">🎖️ <b>高階管理員</b>：修改內容、審核帳號、查看修改紀錄（由最高管理員指定，名額 <b style="color:' + (nS >= mx ? '#dc2626' : '#b45309') + '">' + nS + ' / ' + mx + '</b>）<br>🛠️ <b>次要管理員</b>：可修改網站內容與處理狀態，每次修改都會記錄是誰改的<br>👤 <b>內部人員</b>：可查看園區服務平台、廠商維護保養修繕紀錄、內部營運管理（只能看，不能下載）；可另外勾選「更新處理狀態／修改網站內容」</div>' + (boss() && a.allForms ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="dpMgr" style="border:none;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer;background:#7c2d12;color:#fff">🏷️ 部門管理（咖啡廳、物管…）</button><button id="fvDef" style="border:none;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer;background:#0f766e;color:#fff">📋 各職級預設可查看的表單</button></div>' : '') + (staff.length ? staff.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有內部人員帳號。</div>');
       if (cur === 'vendor') h = '<div class="alp-sub" style="margin-top:8px">廠商從首頁上方「廠商登入」進入，只能填寫勾選的保養單，看不到其他資料。</div>' + (vend.length ? vend.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有廠商帳號。</div>');
       if (cur === 'add') h = '<div class="alp-sub" style="margin-top:8px">不經申請直接建立帳號，建立後把 Email 與臨時密碼告訴對方即可登入。</div>' +
         '<select id="adR" style="' + IN + '"><option value="sub">👤 內部人員</option><option value="editor">🛠️ 次要管理員</option>' + (boss() ? '<option value="senior">🎖️ 高階管理員（名額 ' + nS + ' / ' + mx + '）</option>' : '') + '<option value="vendor">廠商</option></select>' +
@@ -1657,8 +1694,11 @@
         return;
       }
       var fvb = body.querySelector('#fvDef'); if (fvb) fvb.onclick = openDefaults;
+      var dpb = body.querySelector('#dpMgr'); if (dpb) dpb.onclick = openDepts;
       body.querySelectorAll('.acc').forEach(function (c) {
         var em = c.getAttribute('data-em'), role = c.getAttribute('data-role'), pending = cur === 'pending';
+        var dsel = c.querySelector('[data-dept]');
+        if (dsel) dsel.onchange = function () { var nm2 = dsel.selectedOptions[0].textContent; op({ op: 'dept', email: em, dept: dsel.value }, dsel.value ? '✅ 已加入部門「' + nm2 + '」' : '✅ 已移出部門'); };
         var rs = c.querySelector('[data-rs]');
         if (rs) rs.onchange = function () {
           var v = rs.value;
@@ -1742,7 +1782,7 @@
     (function nav() {
       var B = document.body, adm = B.classList.contains('alp-admin'), sen = B.classList.contains('alp-senior'), mgr = B.classList.contains('alp-mgr');
       var who = adm ? '👑 最高管理員' : sen ? '🎖️ 高階管理員' : mgr ? '🛠️ 次要管理員' : '👤 內部人員';
-      var items = [['wr', '📈 數據分析', '#0f172a', true], ['ar', '🗂️ 設備巡檢與保養紀錄', '#6d28d9', true],
+      var items = [['wr', '📈 數據分析', '#0f172a', !B.classList.contains('no-dash')], ['ar', '🗂️ 設備巡檢與保養紀錄', '#6d28d9', true],
         ['vz', '🛠️ 廠商維護保養修繕紀錄', '#ea580c', adm || B.classList.contains('alp-vz')],
         ['ed', '✏️ 修改網站內容', '#7c3aed', adm || mgr],
         ['us', '👥 人員與權限管理', '#0f766e', adm || sen],
@@ -5311,6 +5351,23 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
 .wr-rate .bar { height: 5px; background: #1e293b; border-radius: 3px; margin-top: 5px; overflow: hidden; } .wr-rate .bar i { display: block; height: 100%; background: #22c55e; }
 .wr-msg { margin-top: 30px; text-align: center; color: #94a3b8; font-size: 16px; }
 .wr-ov svg text { font-family: inherit; }
+.wr-kpi.click { cursor: pointer; transition: transform .1s, border-color .1s; } .wr-kpi.click:hover { transform: translateY(-2px); border-color: var(--c); }
+.wd-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; font-size: 14px; color: #cbd5e1; }
+.wd-pick button { border: 1px solid var(--c); background: transparent; color: #f8fafc; border-radius: 999px; padding: 6px 14px; font-weight: 800; cursor: pointer; }
+.wd-pick button:hover { background: var(--c); color: #0b1220; } .wd-pick span { font-size: 12.5px; color: #64748b; }
+.wd-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.wd-top button { border: 1px solid #334155; background: #111a2e; color: #cbd5e1; border-radius: 10px; padding: 7px 12px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+.wd-title { font-size: 22px; font-weight: 900; color: #f8fafc; border-left: 6px solid var(--c); padding-left: 10px; }
+.wd-seg { display: inline-flex; } .wd-seg button { border-radius: 0; margin-left: -1px; } .wd-seg button:first-child { border-radius: 10px 0 0 10px; } .wd-seg button:last-child { border-radius: 0 10px 10px 0; }
+.wd-seg button.on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+.wd-nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .wd-nav b { font-size: 16px; color: #38bdf8; min-width: 180px; text-align: center; }
+.wd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; margin-top: 14px; }
+.wd-card { background: #111a2e; border: 1px solid #1e293b; border-radius: 16px; padding: 12px 14px; min-width: 0; } .wd-wide { grid-column: 1 / -1; }
+.wd-card h5 { margin: 0 0 8px; font-size: 15px; color: #f1f5f9; } .wd-card h5 small { font-size: 12px; color: #64748b; font-weight: 600; margin-left: 6px; }
+.wd-t { width: 100%; border-collapse: collapse; font-size: 13.5px; } .wd-t th { color: #64748b; font-weight: 700; text-align: left; padding: 4px 6px; border-bottom: 1px solid #1e293b; font-size: 12px; }
+.wd-t td { padding: 5px 6px; border-bottom: 1px solid #16213a; color: #e2e8f0; } .wd-t td.n { color: #475569; width: 22px; } .wd-t td.v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wd-t td.bar { width: 28%; } .wd-t td.bar i { display: block; height: 8px; border-radius: 4px; background: #38bdf8; }
+.wd-m th, .wd-m td, .wd-m td.v { text-align: center; } .wd-m td:first-child { text-align: left; white-space: nowrap; } .wd-m th.we { color: #f87171; } .wd-m td.z { color: #334155; } .wd-m td.tot { color: #facc15; font-weight: 800; } .wd-m tr.sum td { border-top: 2px solid #334155; font-weight: 800; color: #38bdf8; }
 </style>
 <script>
 /* ===== 數據分析：內部人員專用的即時總覽（全螢幕、每分鐘自動更新） ===== */
@@ -5360,13 +5417,21 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     post({ action: 'list', token: t }).then(function (r) {
       if (!ov) return;
       if (!r || !r.ok) { ov.querySelector('#wrUpd').textContent = r && r.error === 'auth' ? '⚠️ 登入已過期，請重新登入' : '⚠️ 讀取失敗，稍後自動重試'; return; }
+      if (r.views && r.views.indexOf('dash') < 0) { document.body.classList.add('no-dash'); close(); (window.alpAsk ? window.alpAsk({ title: '📈 無法開啟數據分析', text: '您的帳號沒有「數據分析」的查看權限，如有需要請洽最高管理員。', ok: '知道了' }) : alert('您的帳號沒有「數據分析」的查看權限。')); return; }
       last = r; draw(); var n = new Date(); ov.querySelector('#wrUpd').textContent = '最後更新 ' + pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds());
     }).catch(function () { if (ov) ov.querySelector('#wrUpd').textContent = '⚠️ 網路中斷，稍後自動重試'; });
   }
 
+  var CC = CAT;
   function draw() {
     if (!ov || !last) return;
+    if (detail) return drawDetail();
     var all = []; (last.sheets || []).forEach(function (s) { all = all.concat(rowsOf(s)); });
+    var has = {}; (last.sheets || []).forEach(function (s) { has[s.key] = 1; });
+    var hasAny = function (keys) { return keys.some(function (k) { return has[k]; }); };
+    CC = CAT.filter(function (c) { return hasAny(c[3]); });
+    var showPend = hasAny(['repair', 'cafe', 'plate', 'maint', 'vendor']), showVend = hasAny(VEND);
+    var scope = ov.querySelector('#wrScope'); if (scope) scope.textContent = document.body.classList.contains('alp-admin') ? '' : '・顯示範圍：' + (CC.map(function (c) { return c[1]; }).join('、') || '無');
     var now = new Date(), today = dkey(now);
     var td = all.filter(function (o) { return dkey(o._t) === today; });
     var cnt = function (arr, keys) { return arr.filter(function (o) { return keys.indexOf(o._key) >= 0; }).length; };
@@ -5375,7 +5440,7 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     var late = pend.filter(function (o) { return now - o._t > 864e5; }).length;
     var vtd = td.filter(function (o) { return VEND.indexOf(o._key) >= 0; }).sort(function (a, b) { return b._t - a._t; });
     var vcos = {}; vtd.forEach(function (o) { var w = o['填寫廠商'] || who(o); if (w) vcos[w] = 1; });
-    var K = [
+    var K0 = [
       ['今日報修', cnt(td, ['repair']), '#f97316', '待處理 ' + pend.filter(function (o) { return o._key === 'repair'; }).length + ' 件'],
       ['今日訂餐', cnt(td, ['cafe']), '#a78bfa', ''],
       ['今日車輛申請', cnt(td, ['plate']), '#38bdf8', ''],
@@ -5383,22 +5448,29 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
       ['全部待處理', pend.length, '#22c55e', '報修、訂餐、車輛等'],
       ['逾時未處理', late, '#ef4444', '超過 24 小時', late > 0]
     ];
-    var h = '<div class="wr-kpis">' + K.map(function (k) { return '<div class="wr-kpi' + (k[4] ? ' alert' : '') + '" style="--c:' + k[2] + '"><div class="l">' + k[0] + '</div><div class="n">' + k[1] + '</div><div class="s">' + (k[3] || '&nbsp;') + '</div></div>'; }).join('') + '</div>';
+    var KK = [['repair'], ['cafe'], ['plate'], VEND, null, null];
+    var K = K0.filter(function (k, i) { return KK[i] ? hasAny(KK[i]) : showPend; });
+    if (!K.length) { ov.querySelector('#wrBody').innerHTML = '<div class="wr-msg">您目前沒有可以查看的表單資料，如有需要請洽最高管理員。</div>'; return; }
+    var KC = { '今日報修': 'repair', '今日訂餐': 'cafe', '今日車輛申請': 'plate', '今日廠商進場': 'vendor' };
+    var h = '<div class="wr-kpis">' + K.map(function (k) { return '<div class="wr-kpi' + (k[4] ? ' alert' : '') + (KC[k[0]] ? ' click" data-cat="' + KC[k[0]] : '') + '" style="--c:' + k[2] + '"><div class="l">' + k[0] + '</div><div class="n">' + k[1] + '</div><div class="s">' + (k[3] || '&nbsp;') + (KC[k[0]] ? '　🔍 點我看詳細' : '') + '</div></div>'; }).join('') + '</div>' +
+      '<div class="wd-pick"><b>📊 詳細分析：</b>' + CC.map(function (c) { return '<button data-cat="' + c[0] + '" style="--c:' + c[2] + '">' + c[1] + '</button>'; }).join('') + '<span>可依 日／週／月／季／年 查看每一項的精確統計</span></div>';
 
-    h += '<div class="wr-grid"><div class="wr-card"><h4>📋 待處理案件 <small>最久的排最上面　🟡 超過 4 小時　🔴 超過 24 小時</small></h4><div class="wr-list">' +
+    h += '<div class="wr-grid"' + (showPend && showVend ? '' : ' style="grid-template-columns:1fr"') + '>' + (showPend ? '<div class="wr-card"><h4>📋 待處理案件 <small>最久的排最上面　🟡 超過 4 小時　🔴 超過 24 小時</small></h4><div class="wr-list">' +
       (pend.length ? pend.slice(0, 80).map(function (o) {
         var a = now - o._t, c = catOf(o._key), cls = a > 864e5 ? ' late' : a > 144e5 ? ' warn' : '';
         return '<div class="wr-item' + cls + '"><span class="tg" style="background:' + c[2] + '">' + esc(o._sheet) + '</span><span class="tx">' + esc(who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + esc(o['處理狀態'] || '待處理') + '・' + ago(a) + '</span></div>';
-      }).join('') : '<div class="wr-empty">✅ 目前沒有待處理案件</div>') + '</div></div>';
+      }).join('') : '<div class="wr-empty">✅ 目前沒有待處理案件</div>') + '</div></div>' : '');
 
-    h += '<div class="wr-card"><h4>🛠️ 廠商今日進場 <small>' + Object.keys(vcos).length + ' 家廠商・' + vtd.length + ' 份表單</small></h4><div class="wr-list">' +
+    if (showVend) h += '<div class="wr-card"><h4>🛠️ 廠商今日進場 <small>' + Object.keys(vcos).length + ' 家廠商・' + vtd.length + ' 份表單</small></h4><div class="wr-list">' +
       (vtd.length ? vtd.map(function (o) {
         return '<div class="wr-item"><span class="tg" style="background:#facc15">' + esc(o._sheet) + '</span><span class="tx">' + esc(o['填寫廠商'] || who(o) || '—') + '<small>' + esc(summary(o)) + '</small></span><span class="ag">' + pad(o._t.getHours()) + ':' + pad(o._t.getMinutes()) + '</span></div>';
-      }).join('') : '<div class="wr-empty">今天還沒有廠商進場紀錄</div>') + '</div></div></div>';
+      }).join('') : '<div class="wr-empty">今天還沒有廠商進場紀錄</div>') + '</div></div>';
+    h += '</div>';
 
     h += '<div class="wr-card" style="margin-top:14px"><h4>📈 近 ' + range + ' 天表單趨勢 <span class="wr-seg"><button data-r="7"' + (range === 7 ? ' class="on"' : '') + '>7 天</button><button data-r="30"' + (range === 30 ? ' class="on"' : '') + '>30 天</button></span></h4>' + chart(all, now) + '</div>';
     ov.querySelector('#wrBody').innerHTML = h;
     ov.querySelectorAll('.wr-seg button').forEach(function (b) { b.onclick = function () { range = +b.getAttribute('data-r'); draw(); }; });
+    ov.querySelectorAll('#wrBody [data-cat]').forEach(function (b) { b.onclick = function () { openDetail(b.getAttribute('data-cat')); }; });
   }
 
   function chart(all, now) {
@@ -5412,20 +5484,20 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
       M[d][c] = (M[d][c] || 0) + 1; tot[c] = (tot[c] || 0) + 1;
       if (DONE.indexOf(o['處理狀態'] || '待處理') >= 0) done[c] = (done[c] || 0) + 1;
     });
-    var mx = 1; days.forEach(function (d) { var s = 0; CAT.forEach(function (c) { s += M[d][c[0]] || 0; }); if (s > mx) mx = s; });
+    var mx = 1; days.forEach(function (d) { var s = 0; CC.forEach(function (c) { s += M[d][c[0]] || 0; }); if (s > mx) mx = s; });
     var step = Math.max(1, Math.ceil(mx / 4)); mx = step * 4;
     var W = 1000, H = 240, L = 34, B = 26, T = 8, pw = W - L - 8, ph = H - B - T, bw = pw / days.length;
     var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;max-height:300px" preserveAspectRatio="none">';
     for (var g = 0; g <= 4; g++) { var y = T + ph - ph * g / 4; svg += '<line x1="' + L + '" x2="' + (W - 8) + '" y1="' + y + '" y2="' + y + '" stroke="#1e293b"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" fill="#64748b" font-size="11" text-anchor="end">' + step * g + '</text>'; }
     days.forEach(function (d, i) {
       var x = L + i * bw + bw * 0.18, w = bw * 0.64, y = T + ph, s = 0;
-      CAT.forEach(function (c) { var v = M[d][c[0]] || 0; if (!v) return; var hh = ph * v / mx; y -= hh; s += v; svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(hh - 1, 1).toFixed(1) + '" fill="' + c[2] + '" rx="2"><title>' + d + ' ' + c[1] + ' ' + v + ' 筆</title></rect>'; });
+      CC.forEach(function (c) { var v = M[d][c[0]] || 0; if (!v) return; var hh = ph * v / mx; y -= hh; s += v; svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(hh - 1, 1).toFixed(1) + '" fill="' + c[2] + '" rx="2"><title>' + d + ' ' + c[1] + ' ' + v + ' 筆</title></rect>'; });
       if (s && bw > 22) svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" fill="#cbd5e1" font-size="11" text-anchor="middle">' + s + '</text>';
       if (range <= 7 || i % 3 === (days.length - 1) % 3) svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8) + '" fill="#64748b" font-size="11" text-anchor="middle">' + d.slice(5).replace('-', '/') + '</text>';
     });
     svg += '</svg>';
-    var leg = '<div class="wr-legend">' + CAT.map(function (c) { return '<span><i style="background:' + c[2] + '"></i>' + c[1] + '</span>'; }).join('') + '</div>';
-    var rates = '<div class="wr-rates">' + CAT.filter(function (c) { return c[0] !== 'other'; }).map(function (c) {
+    var leg = '<div class="wr-legend">' + CC.map(function (c) { return '<span data-cat="' + c[0] + '" style="cursor:pointer"><i style="background:' + c[2] + '"></i>' + c[1] + '</span>'; }).join('') + '</div>';
+    var rates = '<div class="wr-rates">' + CC.filter(function (c) { return c[0] !== 'other'; }).map(function (c) {
       var t = tot[c[0]] || 0, dn = done[c[0]] || 0, p = t ? Math.round(dn * 100 / t) : 0;
       if (c[0] === 'vendor') return '<div class="wr-rate">廠商表單（' + range + ' 天）<b>' + t + ' 份</b>保養、修繕、進場申請<div class="bar"><i style="width:100%;background:#facc15"></i></div></div>';
       return '<div class="wr-rate">' + c[1] + '完成率（' + range + ' 天）<b>' + (t ? p + '%' : '—') + '</b>' + dn + ' / ' + t + ' 筆<div class="bar"><i style="width:' + p + '%"></i></div></div>';
@@ -5433,6 +5505,155 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
     return svg + leg + rates;
   }
 
+  /* ===== 詳細分析：每個類別可單獨點進去，依 日／週／月／季／年 精確分類 ===== */
+  var detail = null; /* { cat, gran, anchor } */
+  var WK = ['日', '一', '二', '三', '四', '五', '六'], WKO = [1, 2, 3, 4, 5, 6, 0];
+  var GRAN = [['day', '日'], ['week', '週'], ['month', '月'], ['quarter', '季'], ['year', '年']];
+  function cleanName(v) { return String(v == null ? '' : v).replace(/【.*?】/g, '').replace(/\s*\$\s*\d+.*$/, '').replace(/\s+[A-Za-z][A-Za-z0-9 &\/,.'()\-]*$/, '').trim(); }
+  function priceOf(v) { var m = String(v || '').match(/\$\s*(\d+)/); return m ? +m[1] : 0; }
+  function num(v) { var m = String(v || '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : 0; }
+  function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function prange(gran, a) {
+    var s, e, label;
+    if (gran === 'day') { s = dayStart(a); e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 1); label = s.getFullYear() + '/' + pad(s.getMonth() + 1) + '/' + pad(s.getDate()) + '（' + WK[s.getDay()] + '）'; }
+    else if (gran === 'week') { var b = dayStart(a), k = (b.getDay() + 6) % 7; s = new Date(b.getFullYear(), b.getMonth(), b.getDate() - k); e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 7); var z = new Date(e - 864e5); label = s.getFullYear() + '/' + pad(s.getMonth() + 1) + '/' + pad(s.getDate()) + '（一）～ ' + pad(z.getMonth() + 1) + '/' + pad(z.getDate()) + '（日）'; }
+    else if (gran === 'month') { s = new Date(a.getFullYear(), a.getMonth(), 1); e = new Date(a.getFullYear(), a.getMonth() + 1, 1); label = s.getFullYear() + ' 年 ' + (s.getMonth() + 1) + ' 月'; }
+    else if (gran === 'quarter') { var q = Math.floor(a.getMonth() / 3); s = new Date(a.getFullYear(), q * 3, 1); e = new Date(a.getFullYear(), q * 3 + 3, 1); label = s.getFullYear() + ' 年 第 ' + (q + 1) + ' 季（' + (q * 3 + 1) + '～' + (q * 3 + 3) + ' 月）'; }
+    else { s = new Date(a.getFullYear(), 0, 1); e = new Date(a.getFullYear() + 1, 0, 1); label = s.getFullYear() + ' 年'; }
+    return { s: s, e: e, label: label };
+  }
+  function shift(gran, a, n) {
+    if (gran === 'day') return new Date(a.getFullYear(), a.getMonth(), a.getDate() + n);
+    if (gran === 'week') return new Date(a.getFullYear(), a.getMonth(), a.getDate() + 7 * n);
+    if (gran === 'month') return new Date(a.getFullYear(), a.getMonth() + n, 1);
+    if (gran === 'quarter') return new Date(a.getFullYear(), a.getMonth() + 3 * n, 1);
+    return new Date(a.getFullYear() + n, 0, 1);
+  }
+  function buckets(gran, r) {
+    var B = [];
+    if (gran === 'day') for (var h = 0; h < 24; h++) B.push({ k: h, l: pad(h) + '時' });
+    else if (gran === 'week') for (var i = 0; i < 7; i++) { var d = new Date(r.s.getFullYear(), r.s.getMonth(), r.s.getDate() + i); B.push({ k: dkey(d), l: '週' + WK[d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate() }); }
+    else if (gran === 'month') for (var d2 = new Date(r.s); d2 < r.e; d2 = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate() + 1)) B.push({ k: dkey(d2), l: d2.getDate() + '' });
+    else { for (var m = new Date(r.s); m < r.e; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) B.push({ k: m.getFullYear() + '-' + pad(m.getMonth() + 1), l: (m.getMonth() + 1) + '月' }); }
+    return B;
+  }
+  function bkey(gran, o) { if (gran === 'day') return o._hr; if (gran === 'week' || gran === 'month') return dkey(o._d); return o._d.getFullYear() + '-' + pad(o._d.getMonth() + 1); }
+  function itemDate(o) {
+    if (o._key === 'cafe' && o['取餐日期']) { var p = parseT(String(o['取餐日期']).replace(/-/g, '/')); if (p) { var m = String(o['預計取餐時間'] || '').match(/(\d{1,2}):(\d{2})/); return { d: p, h: m ? +m[1] : o._t.getHours() }; } }
+    return { d: dayStart(o._t), h: o._t.getHours() };
+  }
+  /* 訂餐：把「主餐餐點內容」「單點飲料加購」拆成一份一份 */
+  function cafeItems(o) {
+    var meals = [], drinks = [];
+    String(o['主餐餐點內容'] || '').split(/\n+/).forEach(function (ln) {
+      ln = ln.replace(/^\s*\d+\.\s*/, ''); if (!ln.trim()) return;
+      var f = {}; ln.split('／').forEach(function (kv) { var i = kv.indexOf('：'); if (i > 0) f[kv.slice(0, i).trim()] = kv.slice(i + 1).trim(); });
+      if (!f['主餐']) return;
+      var side = String(f['附餐飲品'] || ''), ice = (side.match(/\[([^\]]+)\]\s*$/) || [])[1] || '';
+      meals.push({ name: cleanName(f['主餐']), price: priceOf(f['主餐']), qty: Math.max(1, num(f['數量']) || 1), base: f['飯或麵'] && f['飯或麵'] !== '不適用' ? f['飯或麵'] : '', size: f['飯麵量'] || '', opts: (f['客製化選項'] && f['客製化選項'] !== '無') ? f['客製化選項'].split('/').map(function (x) { return cleanName(x); }).filter(Boolean) : [], side: cleanName(side.replace(/\s*\[[^\]]*\]\s*$/, '').replace(/\s*\(.*\)\s*$/, '')), sideIce: ice });
+    });
+    String(o['單點飲料加購'] || '').split(/[；;]/).forEach(function (x) {
+      var m = x.match(/^\s*(.+?)\s+x\s*(\d+)\s*(?:\(([^)]*)\))?\s*$/); if (!m) return;
+      drinks.push({ name: cleanName(m[1]), price: priceOf(m[1]), qty: +m[2] || 1, ice: m[3] || '' });
+    });
+    return { meals: meals, drinks: drinks };
+  }
+  var SKIPCOL = /編號|電話|手機|Email|email|時間|日期|備註|描述|說明|地址|姓名|聯絡人|取餐人|申請人|照片|連結|Token|token|金額|杯數|內容|加購|序號|客戶名稱|帳號/;
+  var MAINDIM = { repair: '報修類別', plate: '申請類別', cafe: '主餐品項', vendor: '表單類型', other: '公司' };
+  function tally(map, k, n) { k = (k === undefined || k === null || String(k).trim() === '') ? '（未填）' : String(k).trim(); map[k] = (map[k] || 0) + (n || 1); }
+  function tableHTML(title, map, unit, max) {
+    var ks = Object.keys(map).sort(function (a, b) { return map[b] - map[a] || a.localeCompare(b); });
+    if (!ks.length) return '';
+    var tot = ks.reduce(function (s, k) { return s + map[k]; }, 0), top = map[ks[0]] || 1;
+    var rows = ks.slice(0, max || 30).map(function (k, i) { var v = map[k]; return '<tr><td class="n">' + (i + 1) + '</td><td>' + esc(k) + '</td><td class="v">' + v + '</td><td class="v">' + (tot ? (v * 100 / tot).toFixed(1) : '0') + '%</td><td class="bar"><i style="width:' + Math.round(v * 100 / top) + '%"></i></td></tr>'; }).join('');
+    return '<div class="wd-card"><h5>' + esc(title) + ' <small>共 ' + tot + ' ' + unit + (ks.length > (max || 30) ? '・顯示前 ' + (max || 30) + ' 項' : '') + '</small></h5><table class="wd-t"><tr><th>#</th><th>項目</th><th>' + unit + '</th><th>占比</th><th></th></tr>' + rows + '</table></div>';
+  }
+  function matrixHTML(title, M, unit) {
+    var ks = Object.keys(M).sort(function (a, b) { return M[b]._t - M[a]._t; });
+    if (!ks.length) return '';
+    var col = WKO.map(function (w) { return ks.reduce(function (s, k) { return s + (M[k][w] || 0); }, 0); }), all = col.reduce(function (a, b) { return a + b; }, 0);
+    return '<div class="wd-card wd-wide"><h5>' + esc(title) + ' <small>星期一～星期日，每天各幾' + unit + '</small></h5><div style="overflow:auto"><table class="wd-t wd-m"><tr><th>項目</th>' + WKO.map(function (w) { return '<th' + (w === 0 || w === 6 ? ' class="we"' : '') + '>週' + WK[w] + '</th>'; }).join('') + '<th>合計</th></tr>' +
+      ks.slice(0, 40).map(function (k) { return '<tr><td>' + esc(k) + '</td>' + WKO.map(function (w) { var v = M[k][w] || 0; return '<td class="v' + (v ? '' : ' z') + '">' + (v || '—') + '</td>'; }).join('') + '<td class="v tot">' + M[k]._t + '</td></tr>'; }).join('') +
+      '<tr class="sum"><td>每日合計</td>' + col.map(function (v) { return '<td class="v">' + v + '</td>'; }).join('') + '<td class="v tot">' + all + '</td></tr></table></div></div>';
+  }
+  function barsHTML(title, B, V, unit) {
+    var mx = Math.max.apply(null, B.map(function (b) { return V[b.k] || 0; }).concat([1]));
+    var W = Math.max(1300, B.length * 40), H = 230, L = 34, T = 18, ph = H - 46, bw = (W - L - 6) / B.length;
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;min-width:760px;max-height:300px">';
+    [0, 0.5, 1].forEach(function (f) { var y = T + ph - ph * f; svg += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#1e293b"/><text x="' + (L - 4) + '" y="' + (y + 4) + '" fill="#64748b" font-size="11" text-anchor="end">' + Math.round(mx * f) + '</text>'; });
+    B.forEach(function (b, i) { var v = V[b.k] || 0, hh = ph * v / mx, x = L + i * bw + bw * 0.15, w = bw * 0.7, y = T + ph - hh;
+      if (v) svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(hh, 1).toFixed(1) + '" rx="3" fill="#38bdf8"><title>' + b.l + '：' + v + ' ' + unit + '</title></rect><text x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 3).toFixed(1) + '" fill="#e2e8f0" font-size="11" text-anchor="middle">' + v + '</text>';
+      svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8) + '" fill="#94a3b8" font-size="10.5" text-anchor="middle">' + esc(b.l) + '</text>'; });
+    return '<div class="wd-card wd-wide"><h5>' + esc(title) + '</h5><div style="overflow:auto">' + svg + '</svg></div></div>';
+  }
+  function drawDetail() {
+    var c = CAT.filter(function (x) { return x[0] === detail.cat; })[0]; if (!c) { detail = null; return draw(); }
+    var all = []; (last.sheets || []).forEach(function (s) { if (c[3].indexOf(s.key) >= 0) all = all.concat(rowsOf(s)); });
+    all.forEach(function (o) { var x = itemDate(o); o._d = x.d; o._hr = x.h; });
+    var r = prange(detail.gran, detail.anchor), pr = prange(detail.gran, shift(detail.gran, detail.anchor, -1));
+    var rows = all.filter(function (o) { return o._d >= r.s && o._d < r.e; }), prev = all.filter(function (o) { return o._d >= pr.s && o._d < pr.e; });
+    var B = buckets(detail.gran, r), V = {}, unit = '筆';
+    var dims = [], mat = {}, kp = [];
+    var addM = function (k, w, n) { var m = mat[k] = mat[k] || { _t: 0 }; m[w] = (m[w] || 0) + n; m._t += n; };
+    if (detail.cat === 'cafe') {
+      var D = { meal: {}, base: {}, size: {}, opt: {}, side: {}, sideIce: {}, drink: {}, dIce: {}, dine: {}, slot: {}, co: {} };
+      var nMeal = 0, nDrink = 0, amt = 0, est = 0;
+      rows.forEach(function (o) {
+        var it = cafeItems(o), w = o._d.getDay(), cnt = 0;
+        it.meals.forEach(function (m) { tally(D.meal, m.name, m.qty); addM(m.name, w, m.qty); nMeal += m.qty; cnt += m.qty; est += m.price * m.qty; if (m.base) tally(D.base, m.base, m.qty); if (m.size) tally(D.size, m.size, m.qty); m.opts.forEach(function (x) { tally(D.opt, x, m.qty); }); if (m.side) { tally(D.side, m.side, m.qty); nDrink += m.qty; } if (m.sideIce) tally(D.sideIce, m.sideIce, m.qty); });
+        it.drinks.forEach(function (d) { tally(D.drink, d.name, d.qty); nDrink += d.qty; est += d.price * d.qty; if (d.ice) tally(D.dIce, d.ice, d.qty); addM('🥤 ' + d.name, w, d.qty); });
+        tally(D.dine, o['用餐方式']); tally(D.slot, o['預計取餐時間']); tally(D.co, o['公司名稱']);
+        amt += num(o['訂單金額']); V[bkey(detail.gran, o)] = (V[bkey(detail.gran, o)] || 0) + cnt;
+      });
+      var pMeal = 0; prev.forEach(function (o) { cafeItems(o).meals.forEach(function (m) { pMeal += m.qty; }); });
+      kp = [['訂單數', rows.length, prev.length, '筆'], ['餐點份數', nMeal, pMeal, '份'], ['飲料杯數', nDrink, null, '杯'], ['訂單金額合計', amt ? '$' + amt.toLocaleString() : '—', null, ''], ['依菜單價格估算', est ? '$' + est.toLocaleString() : '—', null, '']];
+      unit = '份';
+      dims = [tableHTML('🍱 主餐品項（份數）', D.meal, '份'), tableHTML('🥤 單點飲料（杯數）', D.drink, '杯'), tableHTML('☕ 附餐飲品／湯品', D.side, '份'), tableHTML('🍚 飯或麵', D.base, '份'), tableHTML('⚖️ 飯麵量', D.size, '份'), tableHTML('🧂 客製化選項', D.opt, '次'), tableHTML('🧊 附餐溫冰', D.sideIce, '份'), tableHTML('🧊 單點飲料溫冰', D.dIce, '杯'), tableHTML('🍽️ 用餐方式', D.dine, '筆'), tableHTML('⏰ 取餐時段', D.slot, '筆'), tableHTML('🏢 訂購公司（訂單數）', D.co, '筆', 20)];
+    } else {
+      var cols = {}, hdr = {};
+      rows.forEach(function (o) { Object.keys(o).forEach(function (k) { if (k.charAt(0) !== '_') hdr[k] = 1; }); });
+      Object.keys(hdr).forEach(function (h) {
+        if (SKIPCOL.test(h) && !/公司|處理狀態/.test(h)) return;
+        var m = {}, lenSum = 0, n = 0;
+        rows.forEach(function (o) { var v = cleanName(o[h]); if (v) { lenSum += v.length; n++; } tally(m, v || undefined); });
+        var distinct = Object.keys(m).length;
+        if (!n || (lenSum / n > 40) || (distinct > 60 && !/公司|廠商/.test(h))) return;
+        cols[h] = m;
+      });
+      if (detail.cat === 'vendor') { cols['表單類型'] = {}; rows.forEach(function (o) { tally(cols['表單類型'], o._sheet); }); }
+      if (detail.cat === 'other') { cols['表單類型'] = {}; rows.forEach(function (o) { tally(cols['表單類型'], o._sheet); }); }
+      var mk = MAINDIM[detail.cat], mcol = cols[mk] ? mk : (cols['表單類型'] ? '表單類型' : Object.keys(cols).filter(function (k) { return /公司|廠商/.test(k); })[0]);
+      rows.forEach(function (o) { V[bkey(detail.gran, o)] = (V[bkey(detail.gran, o)] || 0) + 1; if (mcol) addM(mcol === '表單類型' ? o._sheet : (cleanName(o[mcol]) || '（未填）'), o._d.getDay(), 1); });
+      var done = rows.filter(function (o) { return DONE.indexOf(o['處理狀態'] || '待處理') >= 0; }).length;
+      var pend2 = rows.filter(function (o) { return DONE.indexOf(o['處理狀態'] || '待處理') < 0; }).length;
+      kp = [['總筆數', rows.length, prev.length, '筆']];
+      if (detail.cat !== 'vendor' && detail.cat !== 'other') kp.push(['已完成／取消／無效', done, null, '筆'], ['未完成', pend2, null, '筆'], ['完成率', rows.length ? Math.round(done * 100 / rows.length) + '%' : '—', null, '']);
+      var order = Object.keys(cols).sort(function (a, b) { return (a === mcol ? -1 : b === mcol ? 1 : 0) || (/處理狀態/.test(a) ? 1 : /處理狀態/.test(b) ? -1 : 0); });
+      dims = order.map(function (h) { return tableHTML(h, cols[h], '筆', /公司|廠商/.test(h) ? 20 : 30); });
+      detail._mcol = mcol;
+    }
+    var gb = GRAN.map(function (g) { return '<button data-g="' + g[0] + '"' + (detail.gran === g[0] ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('');
+    var h = '<div class="wd-top"><button id="wdBack">← 返回總覽</button><div class="wd-title" style="--c:' + c[2] + '">' + c[1] + ' 詳細分析</div>' +
+      '<div class="wd-seg">' + gb + '</div><div class="wd-nav"><button id="wdPrev">‹ 上一' + GRAN.filter(function (g) { return g[0] === detail.gran; })[0][1] + '</button><b>' + r.label + '</b><button id="wdNext">下一' + GRAN.filter(function (g) { return g[0] === detail.gran; })[0][1] + ' ›</button><button id="wdNow">回到本' + GRAN.filter(function (g) { return g[0] === detail.gran; })[0][1] + '</button></div></div>';
+    h += '<div class="wr-kpis">' + kp.map(function (k) {
+      var diff = k[2] === null || k[2] === undefined || typeof k[1] !== 'number' ? '&nbsp;' : (k[2] === 0 ? (k[1] ? '上一期 0' : '與上一期相同') : ((k[1] - k[2] >= 0 ? '▲ ' : '▼ ') + Math.abs(Math.round((k[1] - k[2]) * 100 / k[2])) + '%（上一期 ' + k[2] + '）'));
+      return '<div class="wr-kpi" style="--c:' + c[2] + '"><div class="l">' + k[0] + '</div><div class="n">' + k[1] + '</div><div class="s">' + diff + '</div></div>';
+    }).join('') + '</div>';
+    if (!rows.length) h += '<div class="wr-msg">這段期間（' + r.label + '）沒有資料。可以按上方「‹ 上一' + GRAN.filter(function (g) { return g[0] === detail.gran; })[0][1] + '」往前看。</div>';
+    else {
+      h += '<div class="wd-grid">' + barsHTML((detail.gran === 'day' ? '每小時' : detail.gran === 'week' || detail.gran === 'month' ? '每天' : '每月') + (detail.cat === 'cafe' ? '餐點份數' : '筆數') + (detail.cat === 'cafe' ? '（依取餐日期）' : ''), B, V, unit);
+      if (detail.gran !== 'day') h += matrixHTML((detail.cat === 'cafe' ? '主餐與單點飲料' : (detail._mcol || '項目')) + ' × 星期', mat, detail.cat === 'cafe' ? '份／杯' : '筆');
+      h += dims.join('') + '</div>';
+    }
+    ov.querySelector('#wrBody').innerHTML = h;
+    var q = function (s) { return ov.querySelector(s); };
+    q('#wdBack').onclick = function () { detail = null; draw(); };
+    ov.querySelectorAll('.wd-seg button').forEach(function (b) { b.onclick = function () { detail.gran = b.getAttribute('data-g'); drawDetail(); }; });
+    q('#wdPrev').onclick = function () { detail.anchor = shift(detail.gran, detail.anchor, -1); drawDetail(); };
+    q('#wdNext').onclick = function () { detail.anchor = shift(detail.gran, detail.anchor, 1); drawDetail(); };
+    q('#wdNow').onclick = function () { detail.anchor = new Date(); drawDetail(); };
+  }
+  function openDetail(cat) { detail = { cat: cat, gran: 'week', anchor: new Date() }; drawDetail(); var b = ov && ov.querySelector('.wr-wrap'); if (b) ov.scrollTop = 0; }
   function clock() {
     if (!ov) return;
     var n = new Date(), W = '日一二三四五六';
@@ -5443,14 +5664,15 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
   function close() {
     clearInterval(tick); tick = null;
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
-    if (ov) ov.remove(); ov = null; last = null;
+    if (ov) ov.remove(); ov = null; last = null; detail = null;
   }
   window.alpOpenWar = function () {
     if (!document.body.classList.contains('is-internal')) { alert('數據分析僅限內部人員登入後使用。'); return; }
+    if (document.body.classList.contains('no-dash')) { (window.alpAsk ? window.alpAsk({ title: '📈 無法開啟數據分析', text: '您的帳號沒有「數據分析」的查看權限，如有需要請洽最高管理員。', ok: '知道了' }) : alert('您的帳號沒有「數據分析」的查看權限。')); return; }
     document.querySelectorAll('.alp-ov').forEach(function (x) { x.remove(); });
     if (ov) close();
     ov = document.createElement('div'); ov.className = 'wr-ov'; ov.setAttribute('data-noedit', '1');
-    ov.innerHTML = '<div class="wr-wrap"><div class="wr-top"><div class="wr-title">📈 瑞芳園區 數據分析<small>永聯物流開發 園區服務平台・即時總覽（每 ' + REFRESH + ' 秒自動更新）・<span id="wrUpd">讀取中…</span></small></div>' +
+    ov.innerHTML = '<div class="wr-wrap"><div class="wr-top"><div class="wr-title">📈 瑞芳園區 數據分析<small>永聯物流開發 園區服務平台・即時總覽（每 ' + REFRESH + ' 秒自動更新）<span id="wrScope"></span>・<span id="wrUpd">讀取中…</span></small></div>' +
       '<div class="wr-btns"><button id="wrRef">🔄 立即更新</button><button id="wrFs">⛶ 全螢幕</button><button id="wrX">✕ 關閉</button></div><div class="wr-clock" id="wrClk"></div></div>' +
       '<div id="wrBody"><div class="wr-msg">讀取中…</div></div></div>';
     document.body.appendChild(ov);
@@ -5466,6 +5688,7 @@ body.no-export [data-form="dataViewer"][data-key="cafe"], body.no-export #a4Prin
 </script>
 
 <style>
+body.no-dash #warTile, body.no-dash #acWar { display: none !important; }
 .alp-vis-hide { display: none !important; }
 .alp-vis-mark { position: relative; outline: 2px dashed #94a3b8; outline-offset: -2px; opacity: .55; }
 .alp-vis-mark::after { content: attr(data-vis-badge); position: absolute; top: 6px; right: 6px; z-index: 3; background: #111827; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; pointer-events: none; }
