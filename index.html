@@ -1708,7 +1708,7 @@
             else if (f === 'toggle') op({ op: 'toggle', email: em }, '已更新');
             else if (f === 'views') { var xx = last.list.filter(function (y) { return y.email === em; })[0]; if (xx) viewsModal(xx.name + ' 可以看什麼', xx.views, true, function (v) { op({ op: 'views', email: em, views: v }, v === null ? '✅ 已改回跟隨職級預設' : '✅ 可查看的表單已更新'); }); }
             else if (f === 'remove') { if (confirm('確定移除 ' + em + '？')) op({ op: 'remove', email: em }, '已移除'); }
-            else if (f === 'reset') { var p = prompt('請輸入「' + em + '」的新密碼（至少 8 碼）：'); if (p === null) return; if (p.length < 8) { alert('密碼至少 8 碼。'); return; } op({ op: 'reset', email: em, hash: window.alpAcctHash(em, p) }, '✅ 密碼已重設，請告知對方'); }
+            else if (f === 'reset') { window.alpPwdForm({ title: '🔑 幫對方重設密碼', sub: '帳號：' + em + '\n設定後請告知對方，並請對方登入後按右上角「🔑 修改密碼」改成自己的密碼。\n（對方也可以在登入畫面按「忘記密碼？」用 Email 驗證碼自行重設。）', fields: [{ id: 'n1', label: '新密碼（至少 8 碼）', type: 'password', ac: 'new-password' }, { id: 'n2', label: '再輸入一次', type: 'password', ac: 'new-password' }], ok: '重設密碼' }, function (pf) { var p = pf.val('n1'); if (p.length < 8) { pf.err('密碼至少 8 碼。'); return; } if (p !== pf.val('n2')) { pf.err('兩次輸入不一致。'); return; } pf.close(); op({ op: 'reset', email: em, hash: window.alpAcctHash(em, p) }, '✅ 密碼已重設，請告知對方'); }); }
           };
         });
       });
@@ -2516,17 +2516,19 @@
                 return ok;
             }
             function changeAdminPwd() {
-                const oldP = prompt('請輸入目前的管理員密碼：'); if (oldP === null) return;
-                if (sha256(ADMIN_SALT + oldP) !== currentAdminHash()) { alert('目前密碼不正確。'); return; }
-                const n1 = prompt('請輸入新密碼（至少 8 碼）：'); if (n1 === null) return;
-                if (n1.length < 8) { alert('新密碼至少需要 8 碼。'); return; }
-                const n2 = prompt('請再輸入一次新密碼：'); if (n2 !== n1) { alert('兩次輸入不一致，未變更。'); return; }
-                const nh = sha256(ADMIN_SALT + n1);
-                localStorage.setItem('alp_admin_hash_v2', nh);
-                const cc = loadCfg(); cc.adminHash = nh; saveCfg(cc); cfg = cc;
-                try { if (window.alpCloudPwd) window.alpCloudPwd(oldP, n1); } catch (e) {}
-                alert('最高管理員密碼已變更，下次請用新密碼登入。');
+                window.alpPwdForm({ title: '🔑 修改最高管理員密碼', sub: '修改後，下次登入請使用新密碼。', fields: [{ id: 'o', label: '目前的密碼', type: 'password', ac: 'current-password' }, { id: 'n1', label: '新密碼（至少 8 碼）', type: 'password', ac: 'new-password' }, { id: 'n2', label: '再輸入一次新密碼', type: 'password', ac: 'new-password' }], ok: '確認修改' }, function (f) {
+                    const oldP = f.val('o'), n1 = f.val('n1');
+                    if (sha256(ADMIN_SALT + oldP) !== currentAdminHash()) { f.err('目前密碼不正確。'); return; }
+                    if (n1.length < 8) { f.err('新密碼至少需要 8 碼。'); return; }
+                    if (f.val('n2') !== n1) { f.err('兩次輸入的新密碼不一致。'); return; }
+                    const nh = sha256(ADMIN_SALT + n1);
+                    localStorage.setItem('alp_admin_hash_v2', nh);
+                    const cc = loadCfg(); cc.adminHash = nh; saveCfg(cc); cfg = cc;
+                    try { if (window.alpCloudPwd) window.alpCloudPwd(oldP, n1); } catch (e) {}
+                    f.done('✅ 最高管理員密碼已變更，下次請用新密碼登入。');
+                });
             }
+            window.alpChangeAdminPwd = changeAdminPwd;
 
             /* ===== 次要管理員帳號（由最高管理員審核） ===== */
             function acctHash(email, pwd) { return sha256('alp-acct|' + email.trim().toLowerCase() + '|' + pwd); }
@@ -3415,6 +3417,7 @@
             });
 
             document.getElementById('btnForgotPwd').addEventListener('click', function() {
+                if (window.alpForgotPwd) { const em0 = document.getElementById('loginEmail').value.trim(); toggleLoginModal(false); window.alpForgotPwd(em0); return; }
                 alert(MSG.forgot);
             });
 
@@ -4882,9 +4885,11 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
     var ov = overlay('<h2>🛠️ 廠商登入</h2><div class="vf-sub">請用核准的廠商帳號登入後填寫維護保養單。還沒有帳號？請先「申請廠商帳號」，園區管理中心審核通過後即可登入。</div>' +
       '<div class="vf-sec"><div class="vf-f"><label>Email（登入帳號）</label><input type="email" id="vlE" autocomplete="username"></div><div class="vf-f" style="margin-top:8px"><label>密碼</label><input type="password" id="vlP" autocomplete="current-password"></div>' +
       '<div class="vf-err" id="vlErr"></div><button class="vf-btn vf-submit" id="vlGo" type="button">登入</button>' +
+      '<div style="text-align:right"><button class="pw-link" id="vlForgot" type="button">忘記密碼？ Forgot password?</button></div>' +
       '<button class="vf-btn" id="vlApply" type="button" style="width:100%;margin-top:8px;background:#fff7ed;color:#c2410c;">📝 申請廠商帳號</button></div>');
     var err = ov.querySelector('#vlErr');
     ov.querySelector('#vlApply').onclick = function () { ov._close(); openApply(); };
+    ov.querySelector('#vlForgot').onclick = function () { var e0 = ov.querySelector('#vlE').value.trim(); ov._close(); if (window.alpForgotPwd) window.alpForgotPwd(e0); };
     ov.querySelector('#vlGo').onclick = function () {
       var em = ov.querySelector('#vlE').value.trim().toLowerCase(), pw = ov.querySelector('#vlP').value;
       if (!em || !pw) { err.textContent = '請輸入 Email 與密碼。'; return; }
@@ -4919,7 +4924,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
       post({ action: 'apply', role: 'vendor', email: em, name: n, company: c, phone: t, forms: forms, hash: hash(em, p1) }).then(function (r) {
         var box = ov.querySelector('.vf-sec');
         if (r && r.ok) box.innerHTML = '<div class="vf-done"><b>✅ 申請已送出</b>園區管理中心審核通過後，您就可以用 ' + esc(em) + ' 與剛設定的密碼登入。</div>';
-        else if (r && r.error === 'exists') err.textContent = '這個 Email 已經申請過（審核中或已核准）。忘記密碼請洽園區管理中心。';
+        else if (r && r.error === 'exists') err.textContent = '這個 Email 已經申請過（審核中或已核准）。忘記密碼可在「廠商登入」按「忘記密碼？」用 Email 驗證碼重設。';
         else err.textContent = '送出失敗（' + ((r && r.error) || '未知') + '），請稍後再試。';
       }).catch(function () { err.textContent = '無法連線，請檢查網路後再試。'; });
     };
@@ -5838,6 +5843,142 @@ window.alpAsk = function (o, onOk) {
   ov.onclick = function (e) { if (e.target === ov) close(); };
   if (inp) inp.onkeydown = function (e) { if (e.key === 'Enter') yes(); if (e.key === 'Escape') close(); };
 };
+</script>
+
+<style>
+.pw-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px}
+.pw-box{background:#fff;border-radius:14px;max-width:400px;width:100%;padding:20px 20px 16px;box-shadow:0 20px 50px rgba(0,0,0,.25);max-height:92vh;overflow:auto}
+.pw-box h3{margin:0 0 6px;font-size:18px;color:#0f172a}
+.pw-sub{font-size:13px;color:#64748b;margin-bottom:6px;line-height:1.55;white-space:pre-line}
+.pw-box label{display:block;font-size:13px;color:#334155;margin:10px 0 4px;font-weight:700}
+.pw-box input{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;font-size:15px;background:#fff;color:#0f172a}
+.pw-box input:focus{outline:2px solid #93c5fd;border-color:#3b82f6}
+.pw-err{color:#dc2626;font-size:13px;min-height:18px;margin-top:8px;line-height:1.5}
+.pw-err.good{color:#047857;font-weight:700}
+.pw-act{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.pw-act button{border:0;border-radius:9px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.pw-act .pw-no{background:#e2e8f0;color:#0f172a}
+.pw-act .pw-yes{background:#2563eb;color:#fff}
+.pw-act .pw-yes[disabled]{opacity:.6;cursor:wait}
+.pw-link{background:none;border:0;color:#2563eb;font-size:13px;cursor:pointer;padding:0;margin-top:10px;text-decoration:underline}
+#myPwdBtn{display:none}
+body.pw-in #myPwdBtn{display:inline-flex}
+</style>
+<script>
+/* ===== 自助密碼：🔑 修改我的密碼、忘記密碼（Email 驗證碼） ===== */
+(function () {
+  var GAS = 'https://script.google.com/macros/s/AKfycbzcHrHSEVzuMCh8Q-t85OyrtVKgED3k-4XgTn7IKplrl-xhciBHXqd7MilLGb4HKsRw/exec';
+  function post(p) { return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) }).then(function (r) { return r.json(); }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function H(em, p) { return window.alpAcctHash ? window.alpAcctHash(String(em).trim().toLowerCase(), p) : ''; }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function js(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+
+  /* 共用小視窗：o = { title, sub, fields:[{id,label,type,ac,ph,val}], ok }，onGo(f) 按確定時呼叫 */
+  function form(o, onGo) {
+    var ov = document.createElement('div'); ov.className = 'pw-ov'; ov.setAttribute('data-noedit', '1');
+    ov.innerHTML = '<div class="pw-box"><h3>' + esc(o.title) + '</h3>' + (o.sub ? '<div class="pw-sub">' + esc(o.sub) + '</div>' : '') +
+      (o.fields || []).map(function (x) { return '<label for="pw_' + x.id + '">' + esc(x.label) + '</label><input id="pw_' + x.id + '" type="' + (x.type || 'text') + '"' + (x.ac ? ' autocomplete="' + x.ac + '"' : '') + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') + (x.val ? ' value="' + esc(x.val) + '"' : '') + (x.type === 'tel' ? ' inputmode="numeric" maxlength="6"' : '') + '>'; }).join('') +
+      '<div class="pw-err" id="pwErr"></div>' + (o.extra || '') +
+      '<div class="pw-act"><button class="pw-no" id="pwNo" type="button">取消</button><button class="pw-yes" id="pwYes" type="button">' + esc(o.ok || '確定') + '</button></div></div>';
+    document.body.appendChild(ov);
+    var q = function (s) { return ov.querySelector(s); }, errBox = q('#pwErr'), yes = q('#pwYes'), finished = false;
+    var f = {
+      ov: ov,
+      val: function (id) { var el = q('#pw_' + id); return el ? (el.type === 'password' ? el.value : el.value.trim()) : ''; },
+      err: function (m) { errBox.className = 'pw-err'; errBox.textContent = m || ''; yes.disabled = false; yes.textContent = o.ok || '確定'; },
+      busy: function (m) { errBox.className = 'pw-err'; errBox.textContent = m || '處理中，請稍候…'; yes.disabled = true; },
+      done: function (m) { finished = true; errBox.className = 'pw-err good'; errBox.textContent = m; ov.querySelectorAll('input,label').forEach(function (e) { e.style.display = 'none'; }); var s = q('.pw-sub'); if (s) s.style.display = 'none'; q('#pwNo').style.display = 'none'; yes.disabled = false; yes.textContent = '完成'; },
+      close: function () { ov.remove(); }
+    };
+    var go = function () { if (finished) { f.close(); return; } if (yes.disabled) return; onGo(f); };
+    q('#pwNo').onclick = f.close; yes.onclick = go;
+    ov.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); if (e.key === 'Escape') f.close(); });
+    var first = ov.querySelector('input:not([value])') || ov.querySelector('input'); if (first) setTimeout(function () { first.focus(); }, 30);
+    return f;
+  }
+  window.alpPwdForm = form;
+
+  function pwChk(f, a, b) {
+    if (a.length < 8) { f.err('新密碼至少需要 8 碼。'); return false; }
+    if (a !== b) { f.err('兩次輸入的新密碼不一致。'); return false; }
+    return true;
+  }
+  var NEW = [{ id: 'n1', label: '新密碼（至少 8 碼）', type: 'password', ac: 'new-password' }, { id: 'n2', label: '再輸入一次新密碼', type: 'password', ac: 'new-password' }];
+
+  /* 目前登入的是誰（內部人員優先，其次廠商） */
+  function who() {
+    var s = js(ssGet('alp_sess')), tk = ssGet('alp_admin_token');
+    if (s && s.email && s.role) return { kind: s.role, email: String(s.email).toLowerCase(), token: tk };
+    var vt = ssGet('alp_vtok'), vi = js(ssGet('alp_vinfo'));
+    if (vt && vi && vi.email) return { kind: 'vendor', email: String(vi.email).toLowerCase(), token: vt };
+    return null;
+  }
+
+  /* 🔑 修改我的密碼 */
+  window.alpMyPwd = function () {
+    var w = who();
+    if (!w) { (window.alpAsk || function (o) { alert(o.text); })({ title: '🔑 修改密碼', text: '請先登入，再修改自己的密碼。', ok: '知道了' }); return; }
+    if (w.kind === 'admin') { if (window.alpChangeAdminPwd) window.alpChangeAdminPwd(); return; }
+    if (!w.token) { form({ title: '🔑 修改我的密碼', sub: '登入狀態已過期，請登出後重新登入，再修改密碼。', ok: '知道了' }, function (f) { f.close(); }); return; }
+    form({ title: '🔑 修改我的密碼', sub: '帳號：' + w.email, fields: [{ id: 'o', label: '目前的密碼', type: 'password', ac: 'current-password' }].concat(NEW), ok: '確認修改' }, function (f) {
+      var o = f.val('o'), n1 = f.val('n1');
+      if (!o) { f.err('請輸入目前的密碼。'); return; }
+      if (!pwChk(f, n1, f.val('n2'))) return;
+      if (o === n1) { f.err('新密碼不能和目前密碼相同。'); return; }
+      f.busy();
+      post({ action: 'myPwd', token: w.token, oldHash: H(w.email, o), newHash: H(w.email, n1) }).then(function (r) {
+        if (r && r.ok) f.done('✅ 密碼已修改完成。下次登入請使用新密碼。');
+        else f.err({ pwd: '目前的密碼不正確。', locked: '密碼輸入錯誤太多次，請 15 分鐘後再試。', auth: '登入狀態已過期，請登出後重新登入，再修改密碼。', input: '資料格式不正確，請再試一次。' }[r && r.error] || '修改失敗，請稍後再試。');
+      }).catch(function () { f.err('無法連線，請檢查網路後再試。'); });
+    });
+  };
+
+  /* 忘記密碼：寄驗證碼 → 輸入驗證碼與新密碼 */
+  window.alpForgotPwd = function (preset) {
+    form({ title: '🔐 忘記密碼', sub: '請輸入您申請帳號時使用的 Email，系統會寄一組 6 位數驗證碼給您（10 分鐘內有效）。\n適用：內部人員、次要／高階管理員、廠商帳號。最高管理員密碼請洽系統維護人員。', fields: [{ id: 'e', label: 'Email（登入帳號）', type: 'email', ac: 'username', val: preset || '' }], ok: '寄送驗證碼' }, function (f) {
+      var em = f.val('e').toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { f.err('請輸入正確的 Email。'); return; }
+      f.busy('寄送中，請稍候…');
+      post({ action: 'pwForgot', email: em }).then(function (r) {
+        if (!(r && r.ok)) { f.err({ wait: '剛剛已寄出，請等 1 分鐘後再重新寄送。', many: '今天寄送次數太多，請稍後再試或洽最高管理員。', quota: '系統今天的寄信額度不足，請洽最高管理員協助重設。', input: '請輸入正確的 Email。' }[r && r.error] || '寄送失敗，請稍後再試。'); return; }
+        f.close(); step2(em);
+      }).catch(function () { f.err('無法連線，請檢查網路後再試。'); });
+    });
+  };
+  function step2(em) {
+    var f2 = form({ title: '🔐 輸入驗證碼並設定新密碼', sub: '如果「' + em + '」是已核准的帳號，驗證碼已寄到這個信箱（主旨：重設密碼驗證碼）。\n沒收到請檢查垃圾郵件匣，或 1 分鐘後按下方「重新寄送」。', fields: [{ id: 'c', label: '6 位數驗證碼', type: 'tel', ac: 'one-time-code', ph: '例：123456' }].concat(NEW), ok: '重設密碼', extra: '<button class="pw-link" id="pwResend" type="button">重新寄送驗證碼</button>' }, function (f) {
+      var c = f.val('c'), n1 = f.val('n1');
+      if (!/^\d{6}$/.test(c)) { f.err('請輸入 6 位數驗證碼。'); return; }
+      if (!pwChk(f, n1, f.val('n2'))) return;
+      f.busy();
+      post({ action: 'pwReset', email: em, code: c, hash: H(em, n1) }).then(function (r) {
+        if (r && r.ok) f.done('✅ 密碼已重設完成！請用新密碼' + (r.role === 'vendor' ? '在「廠商登入」' : '在「內部人員登入」') + '登入。');
+        else f.err({ code: '驗證碼不正確，請再確認一次。', expired: '驗證碼已過期或輸入錯誤太多次，請按「重新寄送驗證碼」。', input: '資料格式不正確，請再試一次。' }[r && r.error] || '重設失敗，請稍後再試。');
+      }).catch(function () { f.err('無法連線，請檢查網路後再試。'); });
+    });
+    f2.ov.querySelector('#pwResend').onclick = function () {
+      f2.busy('重新寄送中…');
+      post({ action: 'pwForgot', email: em }).then(function (r) {
+        f2.err(r && r.ok ? '已重新寄送，請查收最新一封信。' : ({ wait: '請等 1 分鐘後再重新寄送。', many: '今天寄送次數太多，請稍後再試。', quota: '系統今天的寄信額度不足，請洽最高管理員。' }[r && r.error] || '寄送失敗，請稍後再試。'));
+      }).catch(function () { f2.err('無法連線，請檢查網路後再試。'); });
+    };
+  }
+
+  /* 右上角「🔑 修改密碼」按鈕：登入後才出現 */
+  function setup() {
+    var box = document.querySelector('.auth-btns');
+    if (box && !document.getElementById('myPwdBtn')) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'auth-btn'; b.id = 'myPwdBtn'; b.setAttribute('data-noedit', '1');
+      b.innerHTML = '🔑 修改密碼 <span class=en>Password</span>'; b.onclick = window.alpMyPwd;
+      box.insertBefore(b, box.firstChild);
+    }
+    var on = !!who();
+    if (document.body.classList.contains('pw-in') !== on) document.body.classList.toggle('pw-in', on);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
+  setInterval(setup, 1500);
+})();
 </script>
 
 </body>
