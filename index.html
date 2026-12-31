@@ -4669,6 +4669,14 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
 .a4.tight select.a4s { height: 18px; padding: 0; }
 .a4.tight label.a4r input { width: 14px; height: 14px; }
 .a4.tight .a4ln { margin: 3px 0; }
+.a4.alp10 { padding: 30px 34px; font-size: 13.5px; }
+.a4.alp10 table.a4t { border: 1px solid #555; } .a4.alp10 table.a4t th, .a4.alp10 table.a4t td { border: 1px solid #777; height: 30px; padding: 3px 6px; }
+.a4.alp10 table.t10 { margin-top: -1px; } .a4.alp10 table.t10 th { background: #e8f1fa; text-align: left; font-weight: 700; } .a4.alp10 table.t10 tr.sec th { background: #d4e5f5; }
+.a4.alp10 .alpH td.hT { font-size: 15px; line-height: 1.75; padding: 6px 8px; } .a4.alp10 .alpH td.hT b { font-size: 17px; } .a4.alp10 .alpH td.hL { text-align: center; background: #f3f4f6; } .a4.alp10 .alpH .alp { justify-content: center; font-size: 26px; color: #6b7280; }
+.a4.alp10 .h10n { font-size: 12.5px; margin: 6px 0 6px; } .a4.alp10 td.it10 { line-height: 1.6; } .a4.alp10 td.cb10 label.a4rl { margin-right: 6px; } .a4.alp10 td.cb10 { line-height: 1.7; }
+.eg { background: #fff; border: 1px solid #fed7aa; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+.eg-t { font-weight: 900; color: #9a3412; margin-bottom: 6px; } .eg-tb { width: 100%; border-collapse: collapse; font-size: 13.5px; } .eg-tb th, .eg-tb td { border: 1px solid #fde2c4; padding: 6px 8px; text-align: left; vertical-align: middle; } .eg-tb th { background: #fff7ed; color: #9a3412; }
+.eg-add { border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 800; font-size: 12.5px; padding: 5px 10px; margin: 2px 4px 2px 0; cursor: pointer; } .eg-n { font-size: 12.5px; color: #6b7280; margin-top: 6px; }
 .a4 input:disabled, .a4 select:disabled, .a4 textarea[readonly], .a4 input[readonly] { opacity: 1; color: #1e3a8a; -webkit-text-fill-color: #1e3a8a; }
 @media print {
   @page { size: A4; margin: 0; }
@@ -4895,9 +4903,130 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
       '<tr><th>施工人員</th><td>' + T('施工人員', '', 1) + '</td><th>園區驗收</th><td class="na" style="height:60px"></td></tr></table>';
   }
 
-  var COMMON = { permit: { name: '工作許可申請單', html: sheetPermit }, roster: { name: '承攬商施工人員名冊', html: sheetRoster } };
+  /* ===================== ALP-01～10 承攬商入廠施工表單（依永聯 A4 原始表單） ===================== */
+  function H10(code, title, note) {
+    return '<table class="a4t alpH"><colgroup><col><col style="width:200px"></colgroup><tr><td class="hT"><b>' + code + ' ' + title + '</b><br>永聯物流開發股份有限公司</td><td class="hL"><div class="alp">ALP<small>Ally Logistic Property<br>永聯物流開發</small></div></td></tr></table>' +
+      (note ? '<div class="h10n">' + note + '</div>' : '<div style="height:6px"></div>');
+  }
+  function NAc(h) { return '<td class="na" style="height:' + (h || 72) + 'px;text-align:center">（園區填寫）</td>'; }
+  /* 簽名列：c = [標題, 'v' 廠商填 | 'd' 日期 | 'n' 園區填, 必填] */
+  function SG(cs, h) {
+    return '<table class="a4t t10"><tr class="sec">' + cs.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr><tr>' +
+      cs.map(function (c) { return c[1] === 'v' ? '<td style="height:' + (h || 72) + 'px">' + T(c[0], '', c[2], '請輸入姓名') + '</td>' : c[1] === 'd' ? '<td style="text-align:center">' + D(c[0], c[2]) + '</td>' : c[1] === 't' ? '<td>' + T(c[0]) + '</td>' : NAc(h); }).join('') + '</tr></table>';
+  }
+  /* 基本資料表：rows = [[標題, 欄位html, 標題, 欄位html], ...] */
+  function INF(rows, w) {
+    return '<table class="a4t t10"><colgroup><col style="width:' + (w || 130) + 'px"><col><col style="width:' + (w || 130) + 'px"><col></colgroup>' +
+      rows.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td><th>' + r[2] + '</th><td>' + r[3] + '</td></tr>'; }).join('') + '</table>';
+  }
+  function OPT(k, vals) { return vals.map(function (v) { return RL(k, v); }).join(''); }
+  /* 確認清單：items = 文字陣列；kind = 'agree'（□同意，必勾） 或 選項陣列（單選） */
+  function CHK(head, items, kind, cw, pre) {
+    return '<table class="a4t t10"><colgroup><col><col style="width:' + (cw || 190) + 'px"></colgroup><tr class="sec"><th>' + head + '</th><th>' + (kind === 'agree' ? '承攬商確認' : '確認') + '</th></tr>' +
+      items.map(function (t) { var k = (pre || '') + t; return '<tr><td class="it10">' + esc(t) + '</td>' + (kind === 'agree' ? '<td data-reqgroup="' + esc(k) + '">' + CB(k, '同意') + '</td>' : '<td>' + OPT(k, kind) + '</td>') + '</tr>'; }).join('') + '</table>';
+  }
+  var YNA = ['是', '否', '不適用'];
+
+  function sheetA01() {
+    return H10('ALP-01', '承攬商職業安全衛生承諾暨危害告知確認書', '用途：入廠前承攬關係、危害告知、保險責任及事故通報之最低必要紀錄。') +
+      INF([['承攬商名稱', T('承攬商名稱', '', 1), '統一編號', T('統一編號')], ['工程/作業名稱', T('工程/作業名稱', '', 1), '施工地點', T('施工地點', '', 1)], ['施工期間', T('施工期間', '', 1, '例：1/5～1/9'), '負責人/電話', T('負責人/電話', '', 1)]]) +
+      CHK('確認項目', ['已知悉本場所相關危害、作業限制、緊急應變及本公司管理規範。', '承攬商對所屬人員之安全衛生、教育訓練、保險、薪資及職災責任自行負責。', '未經核准不得轉包、變更人員、變更作業內容或使用未申報機具。', '發生事故、未遂事件、火災、受傷或財損，應立即通報並配合調查。', '承攬商應自行確認勞保/職災保險/雇主責任或第三人責任保險有效。'], 'agree', 110) +
+      SG([['承攬商簽章', 'v', 1], ['永聯經辦/園區服務中心', 'n'], ['日期', 'd', 1]]) + '<div class="a4ft">ALP-01</div>';
+  }
+  function sheetA02() {
+    return H10('ALP-02', '每日施工前安全確認暨危害預知表') +
+      INF([['承攬商名稱', T('承攬商名稱', '', 1), '日期', D('日期', 1)], ['施工地點', T('施工地點', '', 1), '預定人數', T('預定人數', '', 1)], ['作業內容', A('作業內容', 46, 1), '現場負責人/電話', T('現場負責人/電話', '', 1)]], 110) +
+      '<table class="a4t t10"><colgroup><col style="width:210px"><col></colgroup><tr class="sec"><th>當日作業危害預知</th><th>確認/措施</th></tr>' +
+      '<tr><td>主要作業/使用機具：' + T('主要作業/使用機具') + '</td><td>可能危害：' + ['墜落', '感電', '火災', '夾捲', '物體飛落', '缺氧/中毒', '其他'].map(function (v) { return CB('可能危害', v); }).join('') + T('可能危害－其他說明', '160px', 0, '其他請說明') + '</td></tr>' +
+      '<tr><td>防範措施：' + T('防範措施補充') + '</td><td>' + ['PPE', '警示/圍籬', '漏電保護', '防墜', '現場監督'].map(function (v) { return CB('防範措施', v); }).join('') + '</td></tr>' +
+      rep(2, function (i) { return '<tr><td>作業/機具：' + T('作業/機具' + (i + 1)) + '</td><td>可能危害及措施：' + T('可能危害及措施' + (i + 1), '70%') + '</td></tr>'; }) + '</table>' +
+      CHK('施工前必檢項目', ['人員已完成入廠告知/當日危害提醒', 'PPE 已配戴，安全帽/安全鞋/安全帶等符合需要', '電線、插座、漏電斷路器及臨時用電無異常', '作業區已設警示、圍籬或管制線', '機具設備外觀正常，危險機具/證照已確認', '發現缺失已停止作業並完成改善'], ['是', '否'], 150) +
+      SG([['承攬商監工簽名', 'v', 1], ['永聯巡查/確認', 'n'], ['備註', 't']]) + '<div class="a4ft">ALP-02</div>';
+  }
+  function sheetA03() {
+    return H10('ALP-03', '動火作業許可申請單暨完工巡查紀錄') +
+      INF([['申請日期', D('申請日期', 1), '工作許可單號', T('工作許可單號')], ['施工地點', T('施工地點', '', 1), '動火期間', T('動火期間', '', 1, '例：1/5 09:00～12:00')], ['動火項目', T('動火項目', '', 1, '例：氣焊、電焊、砂輪切割'), '動火監視人/電話', T('動火監視人/電話', '', 1)]], 110) +
+      CHK('動火前/後檢點項目', ['10 公尺內可燃/易燃物已清除、覆蓋或隔離', '現場備妥滅火器至少 2 具，且位置可立即取得', '火花飛散方向已遮蔽，鄰近設備/貨物已保護', '臨時用電、電焊機接地、漏電斷路器確認正常', '氣瓶直立固定，氧乙炔軟管、調整器無漏氣', '通風良好；有疑慮時已完成氣體偵測', '作業區已設警示、圍籬，非相關人員不得進入', '消防系統隔離/復歸已完成申請及通知（無則勾不適用）', '動火監視人全程在場，未兼任離場工作', '完工後至少 30 分鐘巡查，確認無悶燒、煙霧或異味'], YNA, 210) +
+      SG([['申請人/承攬商', 'v', 1], ['轄區/受影響單位', 'n'], ['園區服務中心', 'n'], ['完工巡查人/時間', 'n']]) + '<div class="a4ft">ALP-03</div>';
+  }
+  function sheetA04() {
+    var cat = function (vs, extra) { return '<tr><td class="it10">' + vs.map(function (v) { return CB('作業類別', v); }).join('') + (extra || '') + '</td><td class="na" style="text-align:center">□准予施工 □補件 □退回（園區填寫）</td></tr>'; };
+    return H10('ALP-04', '承攬商施工工作許可申請單') +
+      INF([['申請日期/編號', D('申請日期', 1), '承攬商名稱', T('承攬商名稱', '', 1)], ['負責人/電話', T('負責人/電話', '', 1), '監工/電話', T('監工/電話')], ['施工期間', T('施工期間', '', 1, '例：1/5 08:00～17:00'), '施工地點', T('施工地點', '', 1)]], 120) +
+      '<table class="a4t t10"><colgroup><col><col style="width:250px"></colgroup><tr class="sec"><th>作業類別（可複選）</th><th>審核</th></tr><tbody data-reqgroup="作業類別">' +
+      cat(['一般維修/保養', '電氣工程', '機械設備安裝維護']) + cat(['動火作業（須附 ALP-03）', '高架作業', '吊掛/搬運']) + cat(['管線拆裝/檢修', '土木拆除/穿牆打孔/開挖']) + cat(['接觸危害物質/粉塵', '狹小空間/密閉場所']) +
+      cat(['假日/夜間施工'], '：日期 ' + T('假日夜間－日期', '90px') + ' 時間 ' + T('假日夜間－時間', '80px') + ' 人數 ' + T('假日夜間－人數', '50px')) +
+      cat(['危險機具'], '：機具 ' + T('危險機具－機具', '90px') + ' 操作員 ' + T('危險機具－操作員', '80px') + ' 證號 ' + T('危險機具－證號', '80px')) +
+      cat(['其他'], '：' + T('作業類別－其他說明', '300px')) + '</tbody></table>' +
+      '<table class="a4t t10"><colgroup><col><col></colgroup><tr class="sec"><th>工作內容簡述</th><th>必要附件/備註</th></tr><tr><td>' + A('工作內容簡述', 110, 1) + '</td><td>' + A('必要附件/備註', 110) + '</td></tr></table>' +
+      SG([['承攬商申請人', 'v', 1], ['會簽/轄區單位', 'n'], ['園區服務中心', 'n']]) + '<div class="a4ft">ALP-04</div>';
+  }
+  function sheetA05() {
+    return H10('ALP-05', '承攬商現場負責人／安全衛生聯絡人指定單', '最低要求：現場可聯繫、可指揮、可停工；高風險或法定資格另附證照。') +
+      INF([['承攬商名稱', T('承攬商名稱', '', 1), '工程名稱', T('工程名稱', '', 1)], ['施工地點', T('施工地點', '', 1), '施工期間', T('施工期間', '', 1)], ['現場負責人', T('現場負責人', '', 1), '行動電話', T('現場負責人－行動電話', '', 1)], ['安全衛生聯絡人', T('安全衛生聯絡人', '', 1), '行動電話', T('安全衛生聯絡人－行動電話', '', 1)]]) +
+      CHK('指定人員最低職責', ['施工期間在場或可立即到場處理異常', '每日施工前完成危害告知及人員點名', '確認所屬人員 PPE、證照、機具及作業方法', '遇有立即危險、違規或永聯要求時，立即停工改善', '負責事故/未遂事件通報、協助調查及改善回覆', '人員異動、分包、夜間/假日施工須重新通知或申請'], 'agree', 110) +
+      SG([['承攬商負責人簽章', 'v', 1], ['指定人員簽名', 'v', 1], ['永聯確認', 'n']]) + '<div class="a4ft">ALP-05</div>';
+  }
+  function sheetA06() {
+    return H10('ALP-06', '承攬商施工人員工作證申請暨資料繳交表', '每位施工人員一張；多位人員請按下方「＋ 再填一張」。') +
+      INF([['公司名稱', T('公司名稱', '', 1), '姓名', T('姓名', '', 1)], ['身分證/居留證後四碼', T('身分證/居留證後四碼', '', 1), '聯絡電話', T('聯絡電話', '', 1)], ['施工證編號（永聯填）', '<span class="a4na" style="display:block;text-align:center">（園區填寫）</span>', '申請日期', D('申請日期', 1)]], 120) +
+      CHK('繳交/確認文件', ['一吋照片或電子照片', '身分證/居留證/工作證影本（依法需要者）', '勞保或職災保險投保證明/名冊', '特殊作業證照影本（依法或作業需要者）', '已完成入廠危害告知/教育訓練', '同意個資作為入廠識別、緊急聯絡、法令/保險查核用途', '資料不完整或證照/保險失效者，不予發證或取消入廠'], ['有', '無', '不適用'], 190) +
+      SG([['申請人簽名', 'v', 1], ['承攬商確認', 'v'], ['園區服務中心', 'n']]) + '<div class="a4ft">ALP-06</div>';
+  }
+  function sheetA07() {
+    return H10('ALP-07', '承攬商施工人員名冊暨資格確認表') +
+      INF([['承攬商名稱', T('承攬商名稱', '', 1), '工程名稱', T('工程名稱', '', 1)], ['施工區域', T('施工區域', '', 1), '進場日期', D('進場日期', 1)], ['現場負責人', T('現場負責人', '', 1), '聯絡電話', T('現場負責人－聯絡電話', '', 1)]], 110) +
+      '<table class="a4t t10"><colgroup><col style="width:96px"><col style="width:100px"><col><col style="width:150px"><col style="width:150px"></colgroup><tr class="sec"><th>姓名</th><th>電話</th><th>作業內容</th><th>證照/保險確認</th><th>緊急聯絡人/電話</th></tr>' +
+      rep(10, function (i) { var p = '人員' + (i + 1) + '－'; return '<tr class="crew"><td>' + T(p + '姓名', '', i === 0) + '</td><td>' + T(p + '電話', '', i === 0) + '</td><td>' + T(p + '作業內容') + '</td><td class="cb10">' + CB(p + '證照/保險', '一般') + CB(p + '證照/保險', '特殊證照') + '<br>' + CB(p + '證照/保險', '保險有效') + '</td><td>' + T(p + '緊急聯絡人/電話') + '</td></tr>'; }) + '</table>' +
+      SG([['承攬商確認', 'v', 1], ['永聯確認', 'n']]) + '<div class="a4ft">ALP-07</div>';
+  }
+  function sheetA08() {
+    return H10('ALP-08', '入廠前文件檢核、共同作業與保險確認表', '未完成必要文件者，原則不得進場；緊急搶修須由園區主管核准並於事後補齊。') +
+      CHK('入廠前必要文件/事項', ['工作許可申請單（ALP-04）', '承攬商承諾暨危害告知（ALP-01）', '施工人員名冊及工作證資料（ALP-06/07）', '每日施工前安全確認（ALP-02；每日施工時填寫）', '動火/高風險作業附表（涉及時檢附）', '勞保/職災保險投保證明或切結', '雇主責任/第三人責任保險（依契約或作業風險）', '特殊作業人員證照、危險機具合格證明', '已完成共同作業連繫：交叉作業/通道/用電/消防/停水電', '已建立事故通報窗口及緊急聯絡方式'], ['完成', '免附', '補件'], 200) +
+      SG([['承攬商', 'v', 1], ['永聯經辦', 'n'], ['園區主管/服務中心', 'n']]) + '<div class="a4ft">ALP-08</div>';
+  }
+  function sheetA09() {
+    var rows = [['高架作業', '2 公尺以上防墜、安全帶/安全母索/作業平台、下方管制'], ['吊掛/搬運', '吊具外觀、合格操作/指揮、吊掛路線與下方淨空'], ['狹小空間', '通風、氣體偵測、監視人、救援聯絡方式'], ['電氣/停送電', '斷電、上鎖掛牌、驗電、漏電保護、合格人員'], ['化學品/粉塵', 'SDS、防護具、通風、洩漏應變、廢棄物處理']];
+    return H10('ALP-09', '高風險作業簡易附加確認表', '適用於高架、吊掛、狹小空間、停送電、化學品等作業；未涉及者免填。') +
+      INF([['作業名稱', T('作業名稱', '', 1), '施工地點', T('施工地點', '', 1)], ['日期/時間', T('日期/時間', '', 1, '例：1/5 09:00～15:00'), '現場負責人', T('現場負責人', '', 1)]], 110) +
+      '<table class="a4t t10"><colgroup><col style="width:110px"><col><col style="width:190px"></colgroup><tr class="sec"><th>高風險類型</th><th>最低確認事項</th><th>確認</th></tr>' +
+      rows.map(function (r) { return '<tr><td class="it10">' + r[0] + '</td><td class="it10">' + r[1] + '</td><td>' + OPT(r[0], YNA) + '</td></tr>'; }).join('') +
+      '<tr><td class="it10">其他高風險</td><td class="it10">補充說明：' + T('其他高風險－補充說明', '70%') + '</td><td>' + OPT('其他高風險', YNA) + '</td></tr></table>' +
+      SG([['承攬商確認', 'v', 1], ['永聯確認', 'n']]) + '<div class="a4ft">ALP-09</div>';
+  }
+  function sheetA10() {
+    return H10('ALP-10', '事故、未遂事件、違規停工與改善紀錄表') +
+      INF([['日期/時間', D('事件日期', 1) + ' ' + TM('事件時間'), '地點', T('地點', '', 1)], ['承攬商名稱', T('承攬商名稱', '', 1), '通報人/電話', T('通報人/電話', '', 1)], ['事件類型', OPT('事件類型', ['事故', '未遂事件', '違規']), '是否停工', OPT('是否停工', ['是', '否'])]], 110) +
+      '<table class="a4t t10"><colgroup><col><col></colgroup><tr class="sec"><th>事件/違規簡述</th><th>立即處置/責任/期限</th></tr><tr><td>' + A('事件/違規簡述', 200, 1) + '</td><td>' + A('立即處置/責任/期限', 200, 1) + '</td></tr></table>' +
+      CHK('改善確認項目', ['現場危害已排除，無立即危險', '受傷人員已送醫/通報，必要時保存現場', '承攬商已提出改善措施並完成教育宣導', '必要照片、證明、保險/醫療文件已留存', '經永聯確認後方可復工'], ['完成', '未完成', '不適用'], 250) +
+      SG([['承攬商負責人', 'v', 1], ['永聯經辦/職安', 'n'], ['園區主管', 'n'], ['復工核准時間', 'n']]) + '<div class="a4ft">ALP-10</div>';
+  }
+  var ALP10 = {
+    a01: { name: 'ALP-01 承攬商職業安全衛生承諾暨危害告知確認書', html: sheetA01, cls: 'alp10' },
+    a02: { name: 'ALP-02 每日施工前安全確認暨危害預知表', html: sheetA02, cls: 'alp10' },
+    a03: { name: 'ALP-03 動火作業許可申請單暨完工巡查紀錄', html: sheetA03, cls: 'alp10' },
+    a04: { name: 'ALP-04 承攬商施工工作許可申請單', html: sheetA04, cls: 'alp10' },
+    a05: { name: 'ALP-05 承攬商現場負責人／安全衛生聯絡人指定單', html: sheetA05, cls: 'alp10' },
+    a06: { name: 'ALP-06 承攬商施工人員工作證申請暨資料繳交表', html: sheetA06, cls: 'alp10' },
+    a07: { name: 'ALP-07 承攬商施工人員名冊暨資格確認表', html: sheetA07, cls: 'alp10' },
+    a08: { name: 'ALP-08 入廠前文件檢核、共同作業與保險確認表', html: sheetA08, cls: 'alp10' },
+    a09: { name: 'ALP-09 高風險作業簡易附加確認表', html: sheetA09, cls: 'alp10' },
+    a10: { name: 'ALP-10 事故、未遂事件、違規停工與改善紀錄表', html: sheetA10, cls: 'alp10' }
+  };
+  /* 進場申請表單上方的「使用時機」說明與快速加入按鈕 */
+  function entryGuide() {
+    var b = function (t, l) { return '<button type="button" class="eg-add" data-addsheet="' + t + '">＋ ' + l + '</button>'; };
+    return '<div class="eg"><div class="eg-t">📋 ALP 表單使用時機（依永聯承攬商入廠施工規定）</div>' +
+      '<table class="eg-tb"><tr><th>流程</th><th>表單</th><th>重點</th><th></th></tr>' +
+      '<tr><td><b>入廠前</b></td><td>ALP-01、04、05、06、07、08</td><td>危害告知、施工許可、人員與保險</td><td>已放在下方，請逐張填寫' + b('a06', 'ALP-06 再加一位人員') + '</td></tr>' +
+      '<tr><td><b>每日施工前</b></td><td>ALP-02</td><td>危害預知、PPE、機具、警戒</td><td>已放在下方，每天施工前填</td></tr>' +
+      '<tr><td><b>特殊作業</b></td><td>ALP-03、09</td><td>動火、高架、吊掛、停送電等</td><td>' + b('a03', 'ALP-03 動火') + b('a09', 'ALP-09 高風險') + '</td></tr>' +
+      '<tr><td><b>事故違規</b></td><td>ALP-10</td><td>停工、改善、復工核准</td><td>' + b('a10', 'ALP-10 事故／違規') + '</td></tr></table>' +
+      '<div class="eg-n">紅框為必填；「（園區填寫）」的灰色格子由永聯填寫。ALP-04 工作許可申請單與 ALP-07 人員名冊一定要填，其他不需要的表單可以按該張底下的「🗑 刪除這張」。</div></div>';
+  }
+  var COMMON = { permit: { name: '工作許可申請單（舊版）', html: sheetPermit }, roster: { name: '承攬商施工人員名冊（舊版）', html: sheetRoster } };
   var FORMS = {
-    v_entry: { icon: '📋', title: '進場申請表單', sub: '工作許可申請單＋承攬商施工人員名冊（進場施工前填寫）', entry: true, sheets: { permit: COMMON.permit, roster: COMMON.roster }, init: ['permit', 'roster'] },
+    v_entry: { icon: '📋', title: '進場申請表單', sub: 'ALP-01～10 承攬商入廠施工表單（進場施工前填寫）', entry: true, sheets: (function () { var o = {}; Object.keys(ALP10).forEach(function (k) { o[k] = ALP10[k]; }); o.permit = COMMON.permit; o.roster = COMMON.roster; return o; })(), init: ['a01', 'a04', 'a05', 'a06', 'a07', 'a08', 'a02'], pick: ['a01', 'a02', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a09', 'a10'], need: ['a04', 'a07'] },
     v_gen: { icon: '⚡', title: '發電機保養', sub: '用電裝置檢查記錄表＋發電機試運轉記錄表', sheets: { gen1: { name: '用電裝置檢查記錄表', html: sheetGen1 }, gen2: { name: '發電機試運轉記錄表', html: sheetGen2 } }, init: ['gen1', 'gen2'] },
     v_ac: { icon: '❄️', title: '空調保養', sub: '冰水主機定期檢查＋泵浦／空調箱保養運轉紀錄表（客戶名稱自行填寫）', sheets: { chiller: { name: '冰水主機定期檢查紀錄表', html: sheetChiller }, pump: { name: '泵浦保養運轉紀錄表', html: function () { return sheetEq('pump'); } }, ahu: { name: '空調箱保養運轉紀錄表', html: function () { return sheetEq('ahu'); } } }, init: ['chiller', 'pump', 'ahu'] },
     v_lift: { icon: '🛗', title: '貨梯保養', sub: '建築物昇降設備（客）貨梯維護保養記錄表', sheets: { lift: { name: '貨梯維護保養記錄表', html: sheetLift, cls: 'tight' } }, init: ['lift'] },
@@ -4917,7 +5046,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
     var b = $('vendorBtn'); if (b) { b.classList.toggle('on', on); b.innerHTML = on ? '廠商登出 <span class=en>Vendor Logout</span>' : '廠商登入 <span class=en>Vendor Login</span>'; }
     var who = $('vzWho'); if (who) who.textContent = on ? ('已登入：' + (v.company || v.name) + '（' + v.email + '）') : (isAdm() ? '最高管理員檢視中（可代填）' : isView() ? '內部人員檢視中（只能查看表單，不能送出）' : '');
     document.querySelectorAll('.vz-card').forEach(function (c) { var k = c.getAttribute('data-vf'); c.classList.toggle('off', !isAdm() && !isView() && !(on && (k === 'v_entry' || (v.forms || []).indexOf(k) >= 0))); c.classList.toggle('entry', k === 'v_entry'); });
-    var et = document.querySelector('.vz-card[data-vf=v_entry] .desc'); if (et) et.innerHTML = on && entryToday() ? '✅ 今天已送出進場申請（可再填一份）' : '工作許可申請單＋承攬商施工人員名冊<br><b style="color:#c2410c">進場施工前請先填寫</b>';
+    var et = document.querySelector('.vz-card[data-vf=v_entry] .desc'); if (et) et.innerHTML = on && entryToday() ? '✅ 今天已送出進場申請（可再填一份）' : 'ALP-01～10 承攬商入廠施工表單<br><b style="color:#c2410c">進場施工前請先填寫</b>';
   }
   window.alpVendorRefresh = refreshZone;
 
@@ -5048,15 +5177,15 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
     var F = FORMS[key], v = vinfo(), isEntry = !!F.entry; uid = 0;
     var ov = overlay('<div class="a4top"><div><h2 style="margin:0">' + F.icon + ' ' + esc(F.title) + '</h2><div class="vf-sub" style="margin:2px 0 0">' + (v ? '填寫廠商：' + esc(v.company || v.name) + '　' : '') + '<span id="a4Saved"></span></div></div>' +
       '<div class="a4tools"><button type="button" class="vf-allok" id="a4Zoom"></button><button type="button" class="vf-allok" id="a4Print" style="background:#e0e7ff;color:#3730a3">🖨 列印／存 PDF</button></div></div>' +
-      '<div class="vf-note a4tip">' + (isEntry ? '進場施工前請先填寫「工作許可申請單」與「承攬商施工人員名冊」，紅框為必填。送出後園區管理中心會收到通知。' : '表格裡的空白格子、底線都可以直接點選填寫（點到的格子會變藍），紅框為必填。一次保養有多台設備或多個區域，請在每張底下按「＋ 再填一張」，全部填完再一起送出。') + '</div>' +
-      '<div id="a4Sheets"></div>' +
+      '<div class="vf-note a4tip">' + (isEntry ? '進場施工前請先填寫下方 ALP 表單，紅框為必填，全部填完再按最下面「送出進場申請」。送出後園區管理中心會收到通知。' : '表格裡的空白格子、底線都可以直接點選填寫（點到的格子會變藍），紅框為必填。一次保養有多台設備或多個區域，請在每張底下按「＋ 再填一張」，全部填完再一起送出。') + '</div>' +
+      (isEntry ? entryGuide() : '') + '<div id="a4Sheets"></div>' +
       (isEntry ? '' : '<div class="vf-sec"><h3>現場照片（選填，最多 5 張）</h3><input type="file" id="vfPh" accept="image/*" multiple><div class="vf-note">照片會附在寄給園區管理中心的通知信裡。</div></div>') +
       '<div class="vf-sec"><h3 class="vf-req">' + (isEntry ? '申請人簽名' : '保養人員簽名') + '</h3><canvas class="vf-sig" id="vfSig"></canvas><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="vf-note">請用手指或滑鼠在框內簽名</span><button type="button" class="vf-allok" id="vfSigClr" style="background:#f1f5f9;color:#334155;margin:0">清除重簽</button></div>' +
       '<div class="vf-grid" style="margin-top:8px"><div class="vf-f"><label class="vf-req">' + (isEntry ? '申請人姓名' : '保養人員姓名') + '</label><input type="text" id="vfSigName"></div><div class="vf-f"><label>聯絡電話</label><input type="text" id="vfSigTel"></div></div></div>' +
       '<div class="vf-err" id="vfErr"></div><button type="button" class="vf-btn vf-submit" id="vfGo"></button>');
     ov.classList.add('a4ov');
     var list = ov.querySelector('#a4Sheets');
-    var types = Object.keys(F.sheets);
+    var types = F.pick || Object.keys(F.sheets);
     function renumber() {
       var all = list.querySelectorAll('.a4wrap');
       all.forEach(function (s, i) { s.querySelector('.a4no').textContent = isEntry ? (i + 1) + ' / ' + all.length : '第 ' + (i + 1) + ' 張'; });
@@ -5064,7 +5193,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
     }
     function addSheet(type, after, state) {
       var d = sheetEl(type, F.sheets[type]);
-      if (!isEntry) {
+      if (true) {
         var foot = document.createElement('div'); foot.className = 'a4foot';
         foot.innerHTML = '<button type="button" class="a4add">＋ 再填一張「' + esc(F.sheets[type].name) + '」</button>' +
           (types.length > 1 ? '<select class="a4pick"><option value="">＋ 填寫其他紀錄單…</option>' + types.map(function (t) { return '<option value="' + t + '">' + esc(F.sheets[t].name) + '</option>'; }).join('') + '</select>' : '') +
@@ -5072,10 +5201,11 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
         d.appendChild(foot);
         foot.querySelector('.a4add').onclick = function () { var n = addSheet(type, d); n.scrollIntoView({ behavior: 'smooth', block: 'start' }); save(); };
         var pk = foot.querySelector('.a4pick'); if (pk) pk.onchange = function () { if (!pk.value) return; var n = addSheet(pk.value, d); pk.value = ''; n.scrollIntoView({ behavior: 'smooth', block: 'start' }); save(); };
-        foot.querySelector('.a4del').onclick = function () { if (list.querySelectorAll('.a4wrap').length <= 1) { alert('至少要保留一張保養紀錄單。'); return; } if (confirm('確定刪除這張「' + F.sheets[type].name + '」？填寫的內容會一起刪除。')) { d.remove(); renumber(); save(); } };
+        foot.querySelector('.a4del').onclick = function () { if ((F.need || []).indexOf(type) >= 0) { alert('「' + F.sheets[type].name + '」是必填表單，不能刪除。'); return; } if (list.querySelectorAll('.a4wrap').length <= 1) { alert('至少要保留一張保養紀錄單。'); return; } if (confirm('確定刪除這張「' + F.sheets[type].name + '」？填寫的內容會一起刪除。')) { d.remove(); renumber(); save(); } };
       }
       if (after && after.parentNode === list) list.insertBefore(d, after.nextSibling); else list.appendChild(d);
       if (state) setState(d, state);
+      if (!state && v && isEntry) d.querySelectorAll('[data-k="承攬商名稱"],[data-k="公司名稱"]').forEach(function (x) { if (!x.value) x.value = v.company || ''; });
       else { var tdy = today(); d.querySelectorAll('input[type=date][data-req]').forEach(function (x) { if (!/施工期間/.test(x.getAttribute('data-k'))) x.value = tdy; }); }
       renumber(); applyZoom(ov); return d;
     }
@@ -5094,7 +5224,10 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
     } else {
       try { localStorage.removeItem(draftKey(key)); } catch (e) {}
       F.init.forEach(function (t) { addSheet(t); });
-      if (v && isEntry) { var c = list.querySelector('[data-k="承攬廠商－商號名稱"]'); if (c) c.value = v.company || ''; var r = list.querySelector('[data-k="承攬商名稱"]'); if (r) r.value = v.company || ''; }
+      if (v && isEntry) { var c = list.querySelector('[data-k="承攬廠商－商號名稱"]'); if (c) c.value = v.company || ''; }
+    }
+    ov.querySelectorAll('[data-addsheet]').forEach(function (b) { b.onclick = function () { var n = addSheet(b.getAttribute('data-addsheet')); n.scrollIntoView({ behavior: 'smooth', block: 'start' }); save(); }; });
+    if (false) {
     }
     ov.querySelector('#a4Zoom').onclick = function () { var m = ss(ZK) || 'full'; ss(ZK, m === 'fit' ? 'full' : 'fit'); applyZoom(ov); };
     ov.querySelector('#a4Print').onclick = function () { document.body.classList.add('a4printing'); setTimeout(function () { window.print(); }, 50); };
@@ -5111,16 +5244,18 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
       var sheets = [].slice.call(list.querySelectorAll('.a4wrap')), bad = [];
       sheets.forEach(function (s, i) { var m = missing(s); if (m.length) bad.push((isEntry ? F.sheets[s.getAttribute('data-type')].name : '第 ' + (i + 1) + ' 張') + '：' + m.slice(0, 6).join('、') + (m.length > 6 ? '…' : '')); });
       if (bad.length) { err.textContent = '請完成必填欄位（紅框）— ' + bad.slice(0, 4).join('；'); var f = list.querySelector('.a4miss'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      if (isEntry && F.need) { var lack = F.need.filter(function (t) { return !list.querySelector('.a4wrap[data-type=' + t + ']'); }); if (lack.length) { err.textContent = '請加入必填表單：' + lack.map(function (t) { return F.sheets[t].name; }).join('、'); return; } }
       var name = ov.querySelector('#vfSigName').value.trim();
       if (!name) { err.textContent = '請填寫姓名。'; return; }
       if (!sig.dirty()) { err.textContent = '請在簽名框內簽名。'; return; }
       var d = new Date(), id = (isEntry ? 'EN-' : 'VM-' + key.slice(2).toUpperCase() + '-') + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
       var rec;
       if (isEntry) {
-        var pPermit = list.querySelector('.a4wrap[data-type=permit]'), pRoster = list.querySelector('.a4wrap[data-type=roster]');
-        var crew = []; pRoster.querySelectorAll('tr.crew').forEach(function (tr) { var x = [].map.call(tr.querySelectorAll('input'), function (i) { return i.value.trim(); }); if (x.slice(1).some(Boolean)) crew.push({ 進場日期: x[0], 施工人員姓名: x[1], 施工人員電話: x[2], 緊急連絡人: x[3], 緊急連絡人電話: x[4], 備註: x[5] }); });
-        var g = function (k) { var e = pPermit.querySelector('[data-k="' + k + '"]'); return e ? e.value : ''; };
-        rec = { 紀錄編號: id, 表單: F.title, 施工期間: g('施工期間－開始日期') + ' ' + g('施工期間－開始時間') + ' ～ ' + g('施工期間－結束日期') + ' ' + g('施工期間－結束時間'), 工作地點: [g('工作地點－區') && g('工作地點－區') + '區', g('工作地點－樓') && g('工作地點－樓') + '樓', g('工作地點－區域')].filter(Boolean).join(' '), 工作內容: g('工作內容'), 施工人數: crew.length, 工作許可申請單: readSheet(pPermit), 承攬商施工人員名冊: crew, 申請人: name, 申請人電話: ov.querySelector('#vfSigTel').value.trim(), 送出時間: d.toLocaleString() };
+        var p4 = list.querySelector('.a4wrap[data-type=a04]'), p7 = list.querySelector('.a4wrap[data-type=a07]');
+        var g4 = function (k) { var e = p4 && p4.querySelector('[data-k="' + k + '"]'); return e ? e.value.trim() : ''; };
+        var crew = []; if (p7) p7.querySelectorAll('tr.crew').forEach(function (tr) { var q = function (k) { var e = tr.querySelector('[data-k$="' + k + '"]'); return e ? e.value.trim() : ''; }; var lic = [].filter.call(tr.querySelectorAll('input[type=checkbox]'), function (x) { return x.checked; }).map(function (x) { return x.value; }).join('、'); if (q('－姓名') || q('－電話')) crew.push({ 姓名: q('－姓名'), 電話: q('－電話'), 作業內容: q('－作業內容'), '證照/保險': lic, '緊急聯絡人/電話': q('－緊急聯絡人/電話') }); });
+        var erows = []; sheets.forEach(function (s, i) { var nm = F.sheets[s.getAttribute('data-type')].name; readSheet(s).forEach(function (r) { if (/^人員\d+－/.test(r.項目)) return; erows.push({ 張次: (i + 1) + '/' + sheets.length, 表單: nm.split(' ')[0], 項目: r.項目, 內容: r.內容 }); }); });
+        rec = { 紀錄編號: id, 表單: F.title, 承攬商名稱: g4('承攬商名稱') || (v && v.company) || '', 施工期間: g4('施工期間'), 施工地點: g4('施工地點'), 工作內容: g4('工作內容簡述'), 作業類別: [].filter.call(p4 ? p4.querySelectorAll('input[data-k="作業類別"]') : [], function (x) { return x.checked; }).map(function (x) { return x.value; }).join('、'), 施工人數: crew.length, 填寫表單: sheets.map(function (s, i) { return (i + 1) + '. ' + F.sheets[s.getAttribute('data-type')].name; }).join('\n'), 承攬商施工人員名冊: crew, 表單內容: erows, 申請人: name, 申請人電話: ov.querySelector('#vfSigTel').value.trim(), 送出時間: d.toLocaleString() };
       } else {
         var rows = [];
         sheets.forEach(function (s, i) { readSheet(s).forEach(function (r) { rows.push({ 張次: '第 ' + (i + 1) + ' 張', 紀錄單: F.sheets[s.getAttribute('data-type')].name, 項目: r.項目, 內容: r.內容 }); }); });
@@ -5138,7 +5273,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
       }).then(function (r) {
         if (r && r.ok) {
           try { localStorage.removeItem(draftKey(key)); if (isEntry) localStorage.setItem(entryKey(), today()); } catch (e) {}
-          ov.querySelector('.vf-box').innerHTML = '<div class="vf-done"><b>✅ ' + (isEntry ? '進場申請已送出' : '保養紀錄已送出') + '</b>編號：' + esc(id) + '<br>' + (isEntry ? '工作許可申請單＋承攬商施工人員名冊' : '共 ' + sheets.length + ' 張保養紀錄單') + '<br>園區管理中心已收到通知，謝謝！' + (isEntry ? '<br>現在可以開始填寫保養紀錄單。' : '') + '<br><button class="vf-btn" style="margin-top:16px;background:#e5e7eb" onclick="this.closest(\'.vf-ov\').remove();document.body.style.overflow=\'\'">關閉</button></div>';
+          ov.querySelector('.vf-box').innerHTML = '<div class="vf-done"><b>✅ ' + (isEntry ? '進場申請已送出' : '保養紀錄已送出') + '</b>編號：' + esc(id) + '<br>' + (isEntry ? '共 ' + sheets.length + ' 張 ALP 表單' : '共 ' + sheets.length + ' 張保養紀錄單') + '<br>園區管理中心已收到通知，謝謝！' + (isEntry ? '<br>現在可以開始填寫保養紀錄單。' : '') + '<br><button class="vf-btn" style="margin-top:16px;background:#e5e7eb" onclick="this.closest(\'.vf-ov\').remove();document.body.style.overflow=\'\'">關閉</button></div>';
           refreshZone(); return;
         }
         btn.disabled = false; renumber();
