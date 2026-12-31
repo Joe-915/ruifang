@@ -4676,6 +4676,12 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
 .a4.alp10 .h10n { font-size: 12.5px; margin: 6px 0 6px; } .a4.alp10 td.it10 { line-height: 1.6; } .a4.alp10 td.cb10 label.a4rl { margin-right: 6px; } .a4.alp10 td.cb10 { line-height: 1.7; }
 .eg { background: #fff; border: 1px solid #fed7aa; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
 .eg-t { font-weight: 900; color: #9a3412; margin-bottom: 6px; } .eg-tb { width: 100%; border-collapse: collapse; font-size: 13.5px; } .eg-tb th, .eg-tb td { border: 1px solid #fde2c4; padding: 6px 8px; text-align: left; vertical-align: middle; } .eg-tb th { background: #fff7ed; color: #9a3412; }
+.eg-g { font-size: 13px; font-weight: 900; color: #9a3412; margin: 10px 0 4px; }
+.eg-it { display: flex; width: 100%; align-items: center; gap: 10px; text-align: left; border: 1px solid #e5e7eb; background: #fff; border-radius: 10px; padding: 9px 12px; margin: 0 0 6px; cursor: pointer; font-family: inherit; font-size: 14px; }
+.eg-it:hover { border-color: #2563eb; background: #f8fbff; } .eg-it .eg-c { flex: 0 0 auto; background: #1e3a8a; color: #fff; border-radius: 6px; padding: 2px 8px; font-weight: 800; font-size: 12.5px; }
+.eg-it .eg-nm { flex: 1; color: #111827; font-weight: 700; } .eg-it .eg-st { flex: 0 0 auto; font-size: 12.5px; font-weight: 800; color: #2563eb; } .eg-need { font-style: normal; font-size: 11.5px; color: #b91c1c; background: #fee2e2; border-radius: 999px; padding: 1px 7px; margin-left: 6px; }
+.eg-it.on { border-color: #16a34a; background: #f0fdf4; } .eg-it.on .eg-st { color: #15803d; }
+.a4ov.eg0 #vfGo, .a4ov.eg0 .vf-sec { display: none; }
 .eg-add { border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 800; font-size: 12.5px; padding: 5px 10px; margin: 2px 4px 2px 0; cursor: pointer; } .eg-n { font-size: 12.5px; color: #6b7280; margin-top: 6px; }
 .a4 input:disabled, .a4 select:disabled, .a4 textarea[readonly], .a4 input[readonly] { opacity: 1; color: #1e3a8a; -webkit-text-fill-color: #1e3a8a; }
 @media print {
@@ -5015,18 +5021,22 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
   };
   /* 進場申請表單上方的「使用時機」說明與快速加入按鈕 */
   function entryGuide() {
-    var b = function (t, l) { return '<button type="button" class="eg-add" data-addsheet="' + t + '">＋ ' + l + '</button>'; };
-    return '<div class="eg"><div class="eg-t">📋 ALP 表單使用時機（依永聯承攬商入廠施工規定）</div>' +
-      '<table class="eg-tb"><tr><th>流程</th><th>表單</th><th>重點</th><th></th></tr>' +
-      '<tr><td><b>入廠前</b></td><td>ALP-01、04、05、06、07、08</td><td>危害告知、施工許可、人員與保險</td><td>已放在下方，請逐張填寫' + b('a06', 'ALP-06 再加一位人員') + '</td></tr>' +
-      '<tr><td><b>每日施工前</b></td><td>ALP-02</td><td>危害預知、PPE、機具、警戒</td><td>已放在下方，每天施工前填</td></tr>' +
-      '<tr><td><b>特殊作業</b></td><td>ALP-03、09</td><td>動火、高架、吊掛、停送電等</td><td>' + b('a03', 'ALP-03 動火') + b('a09', 'ALP-09 高風險') + '</td></tr>' +
-      '<tr><td><b>事故違規</b></td><td>ALP-10</td><td>停工、改善、復工核准</td><td>' + b('a10', 'ALP-10 事故／違規') + '</td></tr></table>' +
-      '<div class="eg-n">紅框為必填；「（園區填寫）」的灰色格子由永聯填寫。ALP-04 工作許可申請單與 ALP-07 人員名冊一定要填，其他不需要的表單可以按該張底下的「🗑 刪除這張」。</div></div>';
+    var G = [['入廠前', '危害告知、施工許可、人員與保險', ['a01', 'a04', 'a05', 'a06', 'a07', 'a08']], ['每日施工前', '危害預知、PPE、機具、警戒', ['a02']], ['特殊作業', '動火、高架、吊掛、停送電等', ['a03', 'a09']], ['事故違規', '停工、改善、復工核准', ['a10']]];
+    var NEED = { a04: 1, a07: 1 };
+    return '<div class="eg"><div class="eg-t">📋 ALP 表單使用時機</div>' +
+      '<table class="eg-tb"><tr><th>流程</th><th>表單</th><th>重點</th></tr>' + G.map(function (g) { return '<tr><td><b>' + g[0] + '</b></td><td>' + g[2].map(function (t) { return 'ALP-' + t.slice(1); }).join('、') + '</td><td>' + g[1] + '</td></tr>'; }).join('') + '</table></div>' +
+      '<div class="eg"><div class="eg-t">👇 請點選這次要填寫的表單（可以選很多張）</div>' +
+      G.map(function (g) {
+        return '<div class="eg-g">' + g[0] + '</div>' + g[2].map(function (t) {
+          var nm = ALP10[t].name, code = nm.split(' ')[0], ti = nm.slice(code.length + 1);
+          return '<button type="button" class="eg-it" data-addsheet="' + t + '"><span class="eg-c">' + code + '</span><span class="eg-nm">' + ti + (NEED[t] ? '<i class="eg-need">必填</i>' : '') + '</span><span class="eg-st">＋ 點選加入</span></button>';
+        }).join('');
+      }).join('') +
+      '<div class="eg-n">點選後表單會出現在下方，填完再按最下面「送出進場申請」。ALP-04 與 ALP-07 一定要填；ALP-06 每位施工人員一張，可以再點一次加入下一位。不需要的表單可以按該張底下的「🗑 刪除這張」。</div></div>';
   }
   var COMMON = { permit: { name: '工作許可申請單（舊版）', html: sheetPermit }, roster: { name: '承攬商施工人員名冊（舊版）', html: sheetRoster } };
   var FORMS = {
-    v_entry: { icon: '📋', title: '進場申請表單', sub: 'ALP-01～10 承攬商入廠施工表單（進場施工前填寫）', entry: true, sheets: (function () { var o = {}; Object.keys(ALP10).forEach(function (k) { o[k] = ALP10[k]; }); o.permit = COMMON.permit; o.roster = COMMON.roster; return o; })(), init: ['a01', 'a04', 'a05', 'a06', 'a07', 'a08', 'a02'], pick: ['a01', 'a02', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a09', 'a10'], need: ['a04', 'a07'] },
+    v_entry: { icon: '📋', title: '進場申請表單', sub: 'ALP-01～10 承攬商入廠施工表單（進場施工前填寫）', entry: true, sheets: (function () { var o = {}; Object.keys(ALP10).forEach(function (k) { o[k] = ALP10[k]; }); o.permit = COMMON.permit; o.roster = COMMON.roster; return o; })(), init: [], pick: ['a01', 'a02', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a09', 'a10'], need: ['a04', 'a07'] },
     v_gen: { icon: '⚡', title: '發電機保養', sub: '用電裝置檢查記錄表＋發電機試運轉記錄表', sheets: { gen1: { name: '用電裝置檢查記錄表', html: sheetGen1 }, gen2: { name: '發電機試運轉記錄表', html: sheetGen2 } }, init: ['gen1', 'gen2'] },
     v_ac: { icon: '❄️', title: '空調保養', sub: '冰水主機定期檢查＋泵浦／空調箱保養運轉紀錄表（客戶名稱自行填寫）', sheets: { chiller: { name: '冰水主機定期檢查紀錄表', html: sheetChiller }, pump: { name: '泵浦保養運轉紀錄表', html: function () { return sheetEq('pump'); } }, ahu: { name: '空調箱保養運轉紀錄表', html: function () { return sheetEq('ahu'); } } }, init: ['chiller', 'pump', 'ahu'] },
     v_lift: { icon: '🛗', title: '貨梯保養', sub: '建築物昇降設備（客）貨梯維護保養記錄表', sheets: { lift: { name: '貨梯維護保養記錄表', html: sheetLift, cls: 'tight' } }, init: ['lift'] },
@@ -5177,7 +5187,7 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
     var F = FORMS[key], v = vinfo(), isEntry = !!F.entry; uid = 0;
     var ov = overlay('<div class="a4top"><div><h2 style="margin:0">' + F.icon + ' ' + esc(F.title) + '</h2><div class="vf-sub" style="margin:2px 0 0">' + (v ? '填寫廠商：' + esc(v.company || v.name) + '　' : '') + '<span id="a4Saved"></span></div></div>' +
       '<div class="a4tools"><button type="button" class="vf-allok" id="a4Zoom"></button><button type="button" class="vf-allok" id="a4Print" style="background:#e0e7ff;color:#3730a3">🖨 列印／存 PDF</button></div></div>' +
-      '<div class="vf-note a4tip">' + (isEntry ? '進場施工前請先填寫下方 ALP 表單，紅框為必填，全部填完再按最下面「送出進場申請」。送出後園區管理中心會收到通知。' : '表格裡的空白格子、底線都可以直接點選填寫（點到的格子會變藍），紅框為必填。一次保養有多台設備或多個區域，請在每張底下按「＋ 再填一張」，全部填完再一起送出。') + '</div>' +
+      '<div class="vf-note a4tip">' + (isEntry ? '先看「ALP 表單使用時機」，再從下方點選這次要填寫的表單。' : '表格裡的空白格子、底線都可以直接點選填寫（點到的格子會變藍），紅框為必填。一次保養有多台設備或多個區域，請在每張底下按「＋ 再填一張」，全部填完再一起送出。') + '</div>' +
       (isEntry ? entryGuide() : '') + '<div id="a4Sheets"></div>' +
       (isEntry ? '' : '<div class="vf-sec"><h3>現場照片（選填，最多 5 張）</h3><input type="file" id="vfPh" accept="image/*" multiple><div class="vf-note">照片會附在寄給園區管理中心的通知信裡。</div></div>') +
       '<div class="vf-sec"><h3 class="vf-req">' + (isEntry ? '申請人簽名' : '保養人員簽名') + '</h3><canvas class="vf-sig" id="vfSig"></canvas><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="vf-note">請用手指或滑鼠在框內簽名</span><button type="button" class="vf-allok" id="vfSigClr" style="background:#f1f5f9;color:#334155;margin:0">清除重簽</button></div>' +
@@ -5189,7 +5199,11 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
     function renumber() {
       var all = list.querySelectorAll('.a4wrap');
       all.forEach(function (s, i) { s.querySelector('.a4no').textContent = isEntry ? (i + 1) + ' / ' + all.length : '第 ' + (i + 1) + ' 張'; });
-      ov.querySelector('#vfGo').textContent = isEntry ? '送出進場申請' : '送出全部保養紀錄單（共 ' + all.length + ' 張）';
+      ov.querySelector('#vfGo').textContent = isEntry ? '送出進場申請（共 ' + all.length + ' 張）' : '送出全部保養紀錄單（共 ' + all.length + ' 張）';
+      if (isEntry) {
+        ov.classList.toggle('eg0', all.length === 0);
+        ov.querySelectorAll('.eg-it').forEach(function (b) { var n = list.querySelectorAll('.a4wrap[data-type=' + b.getAttribute('data-addsheet') + ']').length; b.classList.toggle('on', n > 0); b.querySelector('.eg-st').textContent = n ? (n > 1 ? '✓ 已加入 ' + n + ' 張' : '✓ 已加入，點此前往') + (b.getAttribute('data-addsheet') === 'a06' ? '（再點加一位）' : '') : '＋ 點選加入'; });
+      }
     }
     function addSheet(type, after, state) {
       var d = sheetEl(type, F.sheets[type]);
@@ -5226,7 +5240,8 @@ body.is-vendor #vendorZone, body.alp-admin #vendorZone, body.alp-vz #vendorZone 
       F.init.forEach(function (t) { addSheet(t); });
       if (v && isEntry) { var c = list.querySelector('[data-k="承攬廠商－商號名稱"]'); if (c) c.value = v.company || ''; }
     }
-    ov.querySelectorAll('[data-addsheet]').forEach(function (b) { b.onclick = function () { var n = addSheet(b.getAttribute('data-addsheet')); n.scrollIntoView({ behavior: 'smooth', block: 'start' }); save(); }; });
+    ov.querySelectorAll('[data-addsheet]').forEach(function (b) { b.onclick = function () { var t = b.getAttribute('data-addsheet'), ex = list.querySelector('.a4wrap[data-type=' + t + ']'); if (ex && t !== 'a06') { ex.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } var n = addSheet(t); n.scrollIntoView({ behavior: 'smooth', block: 'start' }); save(); }; });
+    renumber();
     if (false) {
     }
     ov.querySelector('#a4Zoom').onclick = function () { var m = ss(ZK) || 'full'; ss(ZK, m === 'fit' ? 'full' : 'fit'); applyZoom(ov); };
