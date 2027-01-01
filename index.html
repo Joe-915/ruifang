@@ -6168,7 +6168,14 @@ body.no-dash #warTile, body.no-dash #acWar { display: none !important; }
 .vis-box h3 { margin: 0 0 4px; font-size: 18px; }
 .vis-box .vis-tip { color: #64748b; font-size: 12.5px; line-height: 1.6; margin-bottom: 10px; }
 .vis-box .vis-g { font-weight: 800; color: #0f172a; margin: 14px 0 6px; font-size: 13.5px; }
-.vis-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #f1f5f9; flex-wrap: wrap; }
+.vis-row { border: 1px solid #e5e7eb; border-radius: 10px; margin: 0 0 6px; background: #fff; }
+.vis-h { display: flex; align-items: center; gap: 8px; padding: 9px 12px; cursor: pointer; }
+.vis-h .vis-n { flex: 1; } .vis-ar { color: #94a3b8; font-size: 12px; transition: transform .15s; } .vis-row.open .vis-ar { transform: rotate(180deg); }
+.vis-now { font-size: 12.5px; font-weight: 800; border-radius: 999px; padding: 3px 10px; background: #dcfce7; color: #166534; white-space: nowrap; } .vis-now[data-lv=staff] { background: #dbeafe; color: #1e40af; } .vis-now[data-lv=off] { background: #e2e8f0; color: #334155; }
+.vis-row.open { border-color: #0369a1; box-shadow: 0 0 0 2px #e0f2fe; } .vis-row.chg .vis-n::after { content: ' ●'; color: #f59e0b; font-size: 11px; }
+.vis-opts { display: none; padding: 0 12px 10px; } .vis-row.open .vis-opts { display: grid; gap: 6px; }
+.vis-opts button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 1.5px solid #e5e7eb; border-radius: 10px; background: #fff; padding: 8px 12px; cursor: pointer; font-family: inherit; font-size: 14px; color: #0f172a; }
+.vis-opts button small { color: #64748b; font-size: 12px; } .vis-opts button.on { border-color: #0369a1; background: #f0f9ff; } .vis-opts button.on b::before { content: '✓ '; color: #0369a1; }
 .vis-row .vis-n { font-weight: 600; }
 .vis-seg { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
 .vis-seg button { border: none; background: #fff; padding: 6px 10px; font-size: 12.5px; cursor: pointer; color: #334155; }
@@ -6202,6 +6209,8 @@ body.no-dash #warTile, body.no-dash #acWar { display: none !important; }
   ];
   var LBL = { all: '所有人', staff: '僅內部人員', off: '暫時隱藏' };
   var BADGE = { staff: '🔒 僅內部人員', off: '🙈 已隱藏' };
+  var NOW = { all: '🟢 所有人', staff: '🔒 僅內部人員', off: '🙈 暫時隱藏' };
+  var DESC = { all: '客戶、廠商、內部人員都看得到', staff: '客戶和廠商看不到，內部人員登入後才看得到', off: '只有最高管理員看得到（客戶用舊連結或 QR Code 也無法送出）' };
   function cfg() { try { return JSON.parse(localStorage.getItem('alp_cfg') || '{}') || {}; } catch (e) { return {}; } }
   function vis() { var v = cfg().vis; return v && typeof v === 'object' ? v : {}; }
   window.alpVis = vis;
@@ -6242,18 +6251,19 @@ body.no-dash #warTile, body.no-dash #acWar { display: none !important; }
     var cur = JSON.parse(JSON.stringify(vis()));
     var ov = document.createElement('div'); ov.className = 'vis-ov'; ov.setAttribute('data-noedit', '1');
     ov.innerHTML = '<div class="vis-box"><h3>👁️ 項目顯示設定</h3>' +
-      '<div class="vis-tip">選擇每個項目要給誰看：<br><b style="color:#16a34a">所有人</b>＝客戶、廠商、內部人員都看得到；<b style="color:#2563eb">僅內部人員</b>＝客戶和廠商看不到，內部人員登入後才看得到；<b style="color:#475569">暫時隱藏</b>＝只有最高管理員看得到。<br>隱藏的項目在您的畫面上會變淡並標示「已隱藏」，方便預覽。隱藏後，客戶就算從舊連結或 QR Code 進去也無法送出。</div>' +
+      '<div class="vis-tip">點一個項目，再選要給誰看。</div>' +
       ITEMS.map(function (it) {
         if (it[0] === 'g') return '<div class="vis-g">' + it[1] + '</div>';
         var lv = cur[it[0]] || 'all';
-        return '<div class="vis-row" data-k="' + it[0] + '"><span class="vis-n">' + it[1] + '</span><span class="vis-seg">' +
-          ['all', 'staff', 'off'].map(function (x) { return '<button type="button" data-v="' + x + '"' + (x === lv ? ' class="on"' : '') + '>' + LBL[x] + '</button>'; }).join('') + '</span></div>';
+        return '<div class="vis-row" data-k="' + it[0] + '"><div class="vis-h"><span class="vis-n">' + it[1] + '</span><span class="vis-now" data-lv="' + lv + '">' + NOW[lv] + '</span><span class="vis-ar">▼</span></div>' +
+          '<div class="vis-opts">' + ['all', 'staff', 'off'].map(function (x) { return '<button type="button" data-v="' + x + '"' + (x === lv ? ' class="on"' : '') + '><b>' + NOW[x] + '</b><small>' + DESC[x] + '</small></button>'; }).join('') + '</div></div>';
       }).join('') +
       '<div class="vis-act"><button type="button" id="visCancel" style="background:#e2e8f0;color:#0f172a">取消</button><button type="button" id="visSave" style="background:#0369a1;color:#fff">儲存並同步</button></div></div>';
     document.body.appendChild(ov);
     ov.querySelectorAll('.vis-row').forEach(function (r) {
-      r.querySelectorAll('button').forEach(function (b) {
-        b.onclick = function () { r.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); var k = r.getAttribute('data-k'), v = b.getAttribute('data-v'); if (v === 'all') delete cur[k]; else cur[k] = v; };
+      r.querySelector('.vis-h').onclick = function () { var on = !r.classList.contains('open'); ov.querySelectorAll('.vis-row.open').forEach(function (x) { x.classList.remove('open'); }); r.classList.toggle('open', on); };
+      r.querySelectorAll('.vis-opts button').forEach(function (b) {
+        b.onclick = function () { r.querySelectorAll('.vis-opts button').forEach(function (x) { x.classList.toggle('on', x === b); }); var k = r.getAttribute('data-k'), v = b.getAttribute('data-v'); if (v === 'all') delete cur[k]; else cur[k] = v; var nw = r.querySelector('.vis-now'); nw.textContent = NOW[v]; nw.setAttribute('data-lv', v); r.classList.add('chg'); setTimeout(function () { r.classList.remove('open'); }, 250); };
       });
     });
     ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
