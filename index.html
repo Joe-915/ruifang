@@ -1426,6 +1426,8 @@
     .alp-card dt { color: #6b7280; font-weight: 700; }
     .alp-card dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
     .alp-empty { text-align: center; color: #9ca3af; padding: 30px 0; }
+    .acc .acc-d { display: none; } .acc.open .acc-d { display: block; } .acc.open { border-color: #93c5fd !important; box-shadow: 0 0 0 2px #dbeafe; }
+    .acc-tg { flex: 0 0 auto; font-size: 12.5px; font-weight: 800; color: #2563eb; background: #eff6ff; border-radius: 999px; padding: 5px 11px; white-space: nowrap; } .acc.open .acc-tg { color: #475569; background: #f1f5f9; }
     .ar-m { border: 1px solid #e5e7eb; border-radius: 12px; margin-top: 10px; background: #fff; }
     .ar-m > summary { padding: 10px 12px; font-weight: 800; cursor: pointer; }
     .ar-m > summary span { font-weight: 400; color: #6b7280; }
@@ -1530,7 +1532,7 @@
   window.alpCanEditStatus = function () { return !(isSub() && !subEdit()); };
   function subExp() { try { return sessionStorage.getItem(SX) === '1'; } catch (e) { return false; } }
   window.alpSubExport = subExp;
-  window.alpCloudApply = function (email, name, hash, role) { return post({ action: 'apply', email: email, name: name, hash: hash, role: role === 'editor' ? 'editor' : 'sub' }); };
+  window.alpCloudApply = function (email, name, hash, role, ex) { ex = ex || {}; return post({ action: 'apply', email: email, name: name, hash: hash, role: role === 'editor' ? 'editor' : 'sub', company: ex.company || '', unit: ex.unit || '', title: ex.title || '', phone: ex.phone || '' }); };
   window.alpCloudSubLogin = function (email, hash) {
     return post({ action: 'login', email: email, hash: hash }).then(function (r) {
       if (r && r.ok && r.role === 'vendor') return { ok: false, error: 'vendor' };
@@ -1547,7 +1549,7 @@
     document.body.appendChild(ov);
     ov.querySelector('#acX').onclick = function () { ov.remove(); };
     ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
-    var body = ov.querySelector('#acBody'), tabs = ov.querySelector('#acTabs'), cur = 'pending', last = null;
+    var body = ov.querySelector('#acBody'), tabs = ov.querySelector('#acTabs'), cur = 'pending', last = null, openEm = [];
     var FORMS = (window.alpVendorForms || []);
     var RN = { senior: '高階管理員', editor: '次要管理員', sub: '內部人員' }, RC = { senior: '#b45309', editor: '#7c3aed', sub: '#2563eb' };
     var ERR = { full10: '高階管理員名額已滿（最多 10 位），請先把其中一位改成其他身分。', senior: '高階管理員只能由最高管理員調整。', readonly: '您的帳號沒有這個權限。', exists: '此 Email 已存在。' };
@@ -1578,15 +1580,17 @@
       return { export: false, edit: q('edit'), vendor: true, content: q('content') };
     }
     function card(x, pending) {
-      var title = (x.role === 'vendor' ? '🛠️ ' + esc(x.company || '') + '　' : (x.role === 'senior' ? '🎖️ ' : x.role === 'editor' ? '🛠️ ' : '👤 ')) + esc(x.name) + '　<span style="font-weight:400;color:#6b7280">' + esc(x.email) + '</span>';
+      var title = (x.role === 'vendor' ? '🛠️ ' + esc(x.company || '') + '　' : (x.role === 'senior' ? '🎖️ ' : x.role === 'editor' ? '🛠️ ' : '👤 ')) + esc(x.name) + (x.role !== 'vendor' && x.title ? ' <span style="font-weight:700;color:#0f766e">' + esc(x.title) + '</span>' : '') + '　<span style="font-weight:400;color:#6b7280">' + esc(x.email) + '</span>';
+      var orgL = x.role !== 'vendor' && (x.company || x.unit) ? '<div style="font-size:13px;color:#1f2937;margin-top:3px">🏢 ' + esc(x.company || '（未填公司）') + (x.unit ? '　／　' + esc(x.unit) : '') + '</div>' : (x.role !== 'vendor' ? '<div style="font-size:12px;color:#9ca3af;margin-top:3px">（舊帳號，未填公司／部門／職稱）</div>' : '');
       var locked = !boss() && x.role === 'senior';
       var sub = pending ? '申請時間：' + esc(x.t || '—') + (x.phone ? '　電話：' + esc(x.phone) : '') : ((x.status === 'disabled' ? '⛔ 已停用' : '🟢 使用中') + '　核准日：' + esc(x.added || '—') + (x.phone ? '　電話：' + esc(x.phone) : ''));
       var btns = pending ? btn('✅ 核准', '#16a34a', 'approve') + btn('✖ 拒絕', '#dc2626', 'reject') : btn(x.status === 'disabled' ? '啟用' : '停用', '#d97706', 'toggle') + btn('重設密碼', '#0ea5e9', 'reset') + btn('移除', '#dc2626', 'remove');
       if (locked) btns = '<span style="font-size:12px;color:#9ca3af">只有最高管理員可以調整</span>';
       var rline = x.role === 'vendor' ? '' : '<div style="margin-top:8px;font-size:12.5px;color:#6b7280;display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + (pending ? '申請身分：' : '身分：') + (locked ? '<b style="color:' + RC.senior + '">高階管理員</b>' : roleSel(x)) + (pending ? '<span style="color:#9ca3af">（可在核准前調整）</span>' : '') + '</div>';
-      return '<div class="acc" data-em="' + esc(x.email) + '" data-role="' + x.role + '"' + (locked ? ' data-locked="1"' : '') + ' style="border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff">' +
-        '<div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center"><div style="min-width:0;flex:1 1 220px"><div style="font-weight:700;font-size:14px;word-break:break-all">' + title + '</div><div style="font-size:12px;color:#6b7280">' + sub + '</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">' + btns + '</div></div>' +
-        rline + '<div class="pbx">' + permBox(x, x.want) + '</div>' + viewLine(x, pending) + (pending ? '<div style="font-size:12px;color:#9ca3af;margin-top:4px">先勾選要給的權限，再按「核准」。</div>' : '') + '</div>';
+      var op1 = openEm.indexOf(x.email) >= 0;
+      return '<div class="acc' + (op1 ? ' open' : '') + '" data-em="' + esc(x.email) + '" data-role="' + x.role + '"' + (locked ? ' data-locked="1"' : '') + ' style="border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff">' +
+        '<div class="acc-h" style="display:flex;gap:8px;justify-content:space-between;align-items:center;cursor:pointer"><div style="min-width:0;flex:1 1 220px"><div style="font-weight:700;font-size:14px;word-break:break-all">' + title + '</div>' + orgL + '<div style="font-size:12px;color:#6b7280">' + sub + '</div></div><span class="acc-tg">' + (op1 ? '▲ 收起' : '▼ 點開看資料') + '</span></div>' +
+        '<div class="acc-d"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px">' + btns + '</div>' + rline + '<div class="pbx">' + permBox(x, x.want) + '</div>' + viewLine(x, pending) + (pending ? '<div style="font-size:12px;color:#9ca3af;margin-top:4px">先勾選要給的權限，再按「核准」。</div>' : '') + '</div></div>';
     }
     function allF() { return (last && last.allForms) || []; }
     var SHORT = { 'dash:cafe': '☕ 訂餐', 'dash:repair': '🔧 報修', 'dash:plate': '🚗 車輛', 'dash:vendor': '🛠️ 廠商', 'dash:other': '📇 其他（聯絡人等）' };
@@ -1685,11 +1689,11 @@
       if (cur === 'vendor') h = '<div class="alp-sub" style="margin-top:8px">廠商從首頁上方「廠商登入」進入，只能填寫勾選的保養單，看不到其他資料。</div>' + (vend.length ? vend.map(function (x) { return card(x); }).join('') : '<div class="alp-empty">尚未有廠商帳號。</div>');
       if (cur === 'add') h = '<div class="alp-sub" style="margin-top:8px">不經申請直接建立帳號，建立後把 Email 與臨時密碼告訴對方即可登入。</div>' +
         '<select id="adR" style="' + IN + '"><option value="sub">👤 內部人員</option><option value="editor">🛠️ 次要管理員</option>' + (boss() ? '<option value="senior">🎖️ 高階管理員（名額 ' + nS + ' / ' + mx + '）</option>' : '') + '<option value="vendor">廠商</option></select>' +
-        '<input id="adC" placeholder="公司名稱（廠商才需要）" style="' + IN + '"><input id="adN" placeholder="姓名" style="' + IN + '"><input id="adT" placeholder="電話（選填）" style="' + IN + '"><input id="adE" type="email" placeholder="Email（登入帳號）" style="' + IN + '"><input id="adP" placeholder="臨時密碼（至少 8 碼）" style="' + IN + '">' +
-        '<div id="adPerm" class="acc" data-role="sub"></div><button id="adGo" style="width:100%;margin-top:10px;border:none;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;background:#16a34a;color:#fff;">建立帳號</button>';
+        '<input id="adC" placeholder="公司名稱" style="' + IN + '"><input id="adU" placeholder="部門" style="' + IN + '"><input id="adN" placeholder="姓名" style="' + IN + '"><input id="adTi" placeholder="職稱" style="' + IN + '"><input id="adT" placeholder="電話（選填）" style="' + IN + '"><input id="adE" type="email" placeholder="Email（登入帳號）" style="' + IN + '"><input id="adP" placeholder="臨時密碼（至少 8 碼）" style="' + IN + '">' +
+        '<div id="adPerm" class="acc open" data-role="sub"></div><button id="adGo" style="width:100%;margin-top:10px;border:none;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;background:#16a34a;color:#fff;">建立帳號</button>';
       body.innerHTML = h;
       if (cur === 'add') {
-        var pr = function () { var r = $('adR').value; $('adPerm').setAttribute('data-role', r); $('adPerm').innerHTML = permBox({ role: r, perms: r === 'vendor' ? { forms: [] } : {} }); $('adC').style.display = r === 'vendor' ? '' : 'none'; };
+        var pr = function () { var r = $('adR').value; $('adPerm').setAttribute('data-role', r); $('adPerm').innerHTML = permBox({ role: r, perms: r === 'vendor' ? { forms: [] } : {} }); $('adU').style.display = $('adTi').style.display = r === 'vendor' ? 'none' : ''; };
         $('adR').onchange = pr; pr();
         $('adGo').onclick = function () {
           var r = $('adR').value, n = $('adN').value.trim(), em = $('adE').value.trim().toLowerCase(), p = $('adP').value;
@@ -1697,12 +1701,13 @@
           if (r === 'vendor' && !$('adC').value.trim()) { alert('請填寫公司名稱。'); return; }
           if (p.length < 8) { alert('臨時密碼至少 8 碼。'); return; }
           if (r === 'senior' && nS >= mx) { alert(ERR.full10); return; }
-          op({ op: 'add', role: r, email: em, name: n, company: $('adC').value.trim(), phone: $('adT').value.trim(), hash: window.alpAcctHash(em, p), perms: readPerms($('adPerm'), r) }, '✅ 已建立，對方現在就可以登入').then(function () { cur = r === 'vendor' ? 'vendor' : 'staff'; draw(); });
+          op({ op: 'add', role: r, email: em, name: n, company: $('adC').value.trim(), unit: r === 'vendor' ? '' : $('adU').value.trim(), title: r === 'vendor' ? '' : $('adTi').value.trim(), phone: $('adT').value.trim(), hash: window.alpAcctHash(em, p), perms: readPerms($('adPerm'), r) }, '✅ 已建立，對方現在就可以登入').then(function () { cur = r === 'vendor' ? 'vendor' : 'staff'; draw(); });
         };
         return;
       }
       var fvb = body.querySelector('#fvDef'); if (fvb) fvb.onclick = function (e) { e.preventDefault(); openDefaults(); };
       body.querySelectorAll('.acc').forEach(function (c) {
+        var hd = c.querySelector('.acc-h'); if (hd) hd.onclick = function () { var e0 = c.getAttribute('data-em'), on = !c.classList.contains('open'); c.classList.toggle('open', on); openEm = openEm.filter(function (y) { return y !== e0; }); if (on) openEm.push(e0); c.querySelector('.acc-tg').textContent = on ? '▲ 收起' : '▼ 點開看資料'; };
         var em = c.getAttribute('data-em'), role = c.getAttribute('data-role'), pending = cur === 'pending';
         var rs = c.querySelector('[data-rs]');
         if (rs) rs.onchange = function () {
@@ -2823,14 +2828,22 @@
                     rOpt('sub', '👤 內部人員', '檢視表單資料；下載 Excel、更新處理狀態由管理員另外開放', true) +
                     rOpt('editor', '🛠️ 次要管理員', '可以修改網站內容（公告、文字、菜單、欄位）與處理狀態，每次修改都會記錄是誰改的', false);
                 m.box.appendChild(rW);
-                const nI = edField(m.box, '姓名／單位', '');
+                const cI = edField(m.box, '公司名稱 *', ''); cI.placeholder = '例如：永聯物流開發股份有限公司';
+                const uI = edField(m.box, '部門 *', ''); uI.placeholder = '例如：物業管理部、營運部';
+                const nI = edField(m.box, '姓名 *', '');
+                const tI = edField(m.box, '職稱 *', ''); tI.placeholder = '例如：專員、主任、經理';
+                const phI = edField(m.box, '聯絡電話（選填）', '');
                 const eI = edField(m.box, '公司 Email（登入帳號）', ''); eI.type = 'email';
                 const p1 = edField(m.box, '設定登入密碼（至少 8 碼）', ''); p1.type = 'password';
                 const p2 = edField(m.box, '再輸入一次密碼', ''); p2.type = 'password';
                 const err = el('div', 'color:#dc2626;font-size:13px;margin-top:10px;'); m.box.appendChild(err);
                 edButtons(m, '送出申請', () => {
                     const n = nI.value.trim(), em = eI.value.trim().toLowerCase();
-                    if (!n) { err.textContent = '請填寫姓名／單位。'; return; }
+                    const co = cI.value.trim(), un = uI.value.trim(), ti = tI.value.trim(), ph = phI.value.trim();
+                    if (!co) { err.textContent = '請填寫公司名稱。'; return; }
+                    if (!un) { err.textContent = '請填寫部門。'; return; }
+                    if (!n) { err.textContent = '請填寫姓名。'; return; }
+                    if (!ti) { err.textContent = '請填寫職稱。'; return; }
                     if (!validEmail(em)) { err.textContent = 'Email 格式不正確。'; return; }
                     if (!dbOn() && ADMIN_EMAILS.includes(em)) { err.textContent = '此 Email 為最高管理員帳號，無需申請。'; return; }
                     if (p1.value.length < 8) { err.textContent = '密碼至少需要 8 碼。'; return; }
@@ -2852,7 +2865,7 @@
                     if (window.alpCloudApply) {
                         err.textContent = '送出中…';
                         const apR = (m.box.querySelector('input[name="apRole"]:checked') || {}).value || 'sub';
-                        window.alpCloudApply(em, n, acctHash(em, p1.value), apR).then(r => {
+                        window.alpCloudApply(em, n, acctHash(em, p1.value), apR, { company: co, unit: un, title: ti, phone: ph }).then(r => {
                             m.box.innerHTML = '';
                             const h = el('div', 'font-size:17px;font-weight:800;margin-bottom:8px;');
                             const p = el('div', 'font-size:14px;color:#4b5563;line-height:1.8;');
